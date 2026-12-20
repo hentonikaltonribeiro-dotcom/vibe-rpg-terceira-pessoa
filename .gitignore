@@ -1,0 +1,22 @@
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/*.log
+
+# Dependências e builds
+node_modules/
+dist/
+build/
+
+# Logs e arquivos temporários
+*.log
+*.tmp
+*.temp
+
+# Dados locais de desenvolvimento
+.env
+.env.*
+!.env.example
+
+# Saídas temporárias do Codex
+work/
