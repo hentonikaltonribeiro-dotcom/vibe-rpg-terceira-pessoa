@@ -27,11 +27,24 @@ Abra o `index.html` no navegador (precisa de internet para carregar o three.js) 
 - **Inimigo (goblin):** persegue, faz golpe de clava (15 de dano) e investida (20 de dano), avisa o ataque com brilho laranja e fica cansado depois de atacar.
 - **Progressão:** XP por inimigo derrotado, 3 pontos por nível em Vida, Dano físico, Dano mágico, Stamina, Velocidade de ataque e Velocidade de corrida. O progresso fica salvo no navegador.
 
+## Como gerar o executável (.exe)
+
+Com o Node.js instalado (e o arquivo `three.min.js` local na mesma pasta do `index.html`), rode:
+
+```powershell
+npm install
+npm start       # testa em janela própria (Electron)
+npm run build   # gera o .exe portátil na pasta dist/
+```
+
 ## Estrutura
 
 ```
-index.html   o jogo inteiro (HTML, CSS e JavaScript em um arquivo)
-README.md    este arquivo
+index.html     o jogo inteiro (HTML, CSS e JavaScript em um arquivo)
+three.min.js   biblioteca Three.js r128 local (para rodar offline)
+main.js        janela do Electron
+package.json   configuração de execução e build do .exe
+README.md      este arquivo
 ```
 
 ## Ideias para os próximos passos
