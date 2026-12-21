@@ -70,3 +70,31 @@ Guarde as tabelas preenchidas em `testes/` (por exemplo `testes/2026-12-arqueiro
 - O Pull Request só entra na `main` depois de passar nos testes rápidos.
 - Se duas branches mexerem no mesmo trecho, escolham juntos qual ideia fica ou combinem as duas em uma nova branch.
 - Em caso de dúvida sobre equilíbrio do jogo, vale a opinião de quem jogou.
+
+## Como identificar quem mexeu em quê
+
+Toda mudança precisa deixar quatro marcas. Assim dá para saber sempre quem fez o quê, mesmo depois de semanas.
+
+1. **Etiqueta no commit.** A mensagem começa com `[claude]`, `[gpt]`, `[grok]` ou `[henton]`.
+   ```
+   git commit -m "[claude] inimigos: arqueiro com flechas" -m "Co-authored-by: Claude <noreply@anthropic.com>"
+   ```
+2. **Branch com o nome da IA** quando for teste comparativo (`teste-claude`, `teste-gpt`, `teste-grok`).
+3. **Linha no `CHANGELOG.md`** com data, quem, branch e o que mudou.
+4. **Etiqueta de versão no jogo.** Uma frase pequena no canto da tela, como `[claude] arqueiro · 2026-12-21`, para saber qual versão você está jogando. Quem alterar o jogo atualiza essa frase (procure por `id="ver"` no `index.html`).
+
+Consultar o histórico:
+```
+git log --oneline --grep="^\[claude\]"     # só o que o Claude fez
+git log --oneline --grep="^\[gpt\]"        # só o que o GPT fez
+git log --oneline --format="%h %s" -20      # os últimos 20 commits com a etiqueta
+```
+
+## Regra de entrega para as IAs
+
+Toda IA que alterar o jogo deve entregar, **sempre**:
+1. O **arquivo `index.html` completo** (para baixar, ou em um único bloco de código sem trechos omitidos como `...`).
+2. Um **resumo curto** do que mudou, com a lista de funções alteradas.
+3. A linha pronta para o `CHANGELOG.md` e a mensagem de commit já com a etiqueta.
+
+Se uma IA só consegue mostrar trechos, peça o arquivo completo em um único bloco de código e confira o que mudou com `git diff` antes de fazer o commit.
