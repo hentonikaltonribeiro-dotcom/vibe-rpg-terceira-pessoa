@@ -5,6 +5,7 @@ Etiquetas: `[claude]`, `[gpt]`, `[grok]`, `[henton]`.
 
 | Data | Quem | Branch | O que mudou |
 |---|---|---|---|
+| 2026-12-22 | [gpt] | teste-gpt | `v0.04`: portão aberto durante o dia, cristal mágico como objetivo da defesa, reinício da run no Dia 1 ao destruir o cristal e respawn do personagem após cooldown de 15 segundos |
 | 2026-12-22 | [gemini] | teste-gemini | `v0.03`: novo ciclo de Dia/Noite com invasões noturnas de goblins e arqueiros (Lobo Chefe a cada 3 noites), vida nas muralhas e no portão, ouro e menu de upgrades do castelo (`B`) com efeito visual (muralhas, portão, torres de balestra e sub-upgrade de atirador automático) |
 | 2026-12-22 | [gemini] | teste-gemini | `v0.02`: configurações de resolução (`1024×576` a `2560×1440`), modo de tela (`Janela`/`Tela cheia` via IPC Electron + fallback navegador) e opção de prender o mouse na tela (`cfg.lock`) |
 | 2026-12-22 | [gemini] | teste-gemini | `v0.01`: regra de versionamento do `.exe` (`Andarilho 3D v0.01.exe` → `v0.02`...) adicionada em `package.json`, `index.html` (`id="ver"`) e `CONTRIBUTING.md` |
