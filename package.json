@@ -1,6 +1,6 @@
 {
   "name": "andarilho-3d",
-  "version": "1.0.0",
+  "version": "0.0.3",
   "description": "RPG de ação em terceira pessoa em 3D (Three.js + Electron)",
   "main": "main.js",
   "scripts": {
@@ -13,14 +13,20 @@
     "files": [
       "index.html",
       "main.js",
-      "three.min.js"
+      "preload.js",
+      "three.min.js",
+      "GLTFLoader.js",
+      "models/**"
     ],
     "win": {
       "target": "portable"
+    },
+    "portable": {
+      "artifactName": "Andarilho 3D v0.03.exe"
     }
   },
   "devDependencies": {
-    "electron": "^35.0.0",
+    "electron": "^35.7.5",
     "electron-builder": "^26.0.0"
   }
 }

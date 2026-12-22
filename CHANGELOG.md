@@ -5,6 +5,14 @@ Etiquetas: `[claude]`, `[gpt]`, `[grok]`, `[henton]`.
 
 | Data | Quem | Branch | O que mudou |
 |---|---|---|---|
+| 2026-12-22 | [gemini] | teste-gemini | `v0.03`: novo ciclo de Dia/Noite com invasões noturnas de goblins e arqueiros (Lobo Chefe a cada 3 noites), vida nas muralhas e no portão, ouro e menu de upgrades do castelo (`B`) com efeito visual (muralhas, portão, torres de balestra e sub-upgrade de atirador automático) |
+| 2026-12-22 | [gemini] | teste-gemini | `v0.02`: configurações de resolução (`1024×576` a `2560×1440`), modo de tela (`Janela`/`Tela cheia` via IPC Electron + fallback navegador) e opção de prender o mouse na tela (`cfg.lock`) |
+| 2026-12-22 | [gemini] | teste-gemini | `v0.01`: regra de versionamento do `.exe` (`Andarilho 3D v0.01.exe` → `v0.02`...) adicionada em `package.json`, `index.html` (`id="ver"`) e `CONTRIBUTING.md` |
+| 2026-12-22 | [gemini] | teste-gemini | Menu de atributos (`P`, também `U`/`Tab`) redesenhado com ícones, barras de progresso e valores reais + novo menu de Inventário (`I`) com silhueta/arquétipo do herói e slots de equipamento (`Cabeça`, `Capa`, `Peito`, `Braço`, `Bota`) |
+| 2026-12-22 | [gemini] | teste-gemini | Menu de pausa ao apertar `Esc` com Continuar, Configurações (sensibilidade do mouse, inverter Y, mira central e sombras), Salvar agora (com aviso de autosave) e Sair do jogo |
+| 2026-12-22 | [gemini] | teste-gemini | Animação procedural na GPU (patas em trote diagonal, pescoço/cabeça seguindo o jogador, agachamento no bote/mordida, respiração e cauda) para o Lobo Negro `.glb` estático + suporte pronto a `THREE.AnimationMixer` para futuros `.glb` com rig/animações |
+| 2026-12-22 | [gemini] | teste-gemini | Integração do modelo 3D externo do Lobo Negro (`models/wolf_black_alpha.glb`, Tripo) via `GLTFLoader.js` com animação de corpo inteiro e fallback automático para o lobo procedural |
+| 2026-12-22 | [gemini] | teste-gemini | Câmera sempre centrada no personagem (`cam.lookAt`), ponto discreto de mira (`#dot`) acima do herói na linha central, ataques direcionados para a câmera com virada gradual (`pl.aimYaw`) e cabeça seguindo o olhar limitado a ±90° |
 | 2026-12-21 | [gemini] | teste-gemini | Estrutura Electron (`main.js`, `package.json`, `three.min.js` local, `dist/` no `.gitignore`), padronização para `index.html` e melhorias anteriores (texturas, herói arredondado, castelo com física e chefe Lobo Gigante) |
 | 2026-12-21 | [claude] | teste-claude | Inimigo arqueiro: modelo 3D, fuga, linha de mira, flecha de 12 de dano bloqueável e aparável, 40 XP |
 | 2026-12-20 | [claude] | main | Base do Andarilho 3D: movimento, rolagem, combo, defesa e aparo, goblin, vida e dano, nível e 6 atributos, bola de fogo |

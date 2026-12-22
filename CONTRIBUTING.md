@@ -73,15 +73,19 @@ Guarde as tabelas preenchidas em `testes/` (por exemplo `testes/2026-12-arqueiro
 
 ## Como identificar quem mexeu em quê
 
-Toda mudança precisa deixar quatro marcas. Assim dá para saber sempre quem fez o quê, mesmo depois de semanas.
+Toda mudança precisa deixar cinco marcas. Assim dá para saber sempre quem fez o quê, mesmo depois de semanas.
 
-1. **Etiqueta no commit.** A mensagem começa com `[claude]`, `[gpt]`, `[grok]` ou `[henton]`.
+1. **Etiqueta no commit.** A mensagem começa com `[gemini]`, `[claude]`, `[gpt]`, `[grok]` ou `[henton]`.
    ```
    git commit -m "[claude] inimigos: arqueiro com flechas" -m "Co-authored-by: Claude <noreply@anthropic.com>"
    ```
-2. **Branch com o nome da IA** quando for teste comparativo (`teste-claude`, `teste-gpt`, `teste-grok`).
-3. **Linha no `CHANGELOG.md`** com data, quem, branch e o que mudou.
-4. **Etiqueta de versão no jogo.** Uma frase pequena no canto da tela, como `[claude] arqueiro · 2026-12-21`, para saber qual versão você está jogando. Quem alterar o jogo atualiza essa frase (procure por `id="ver"` no `index.html`).
+2. **Branch com o nome da IA** quando for teste comparativo (`teste-gemini`, `teste-claude`, `teste-gpt`, `teste-grok`).
+3. **Linha no `CHANGELOG.md`** com data, quem, branch, versão do `.exe` e o que mudou.
+4. **Etiqueta de versão no jogo.** Uma frase pequena no canto da tela, como `v0.01 · [gemini] atributos P e inventario I · 2026-12-22`, para saber qual versão você está jogando. Quem alterar o jogo atualiza essa frase (procure por `id="ver"` no `index.html`).
+5. **Versionamento obrigatório do `.exe`.** Começando em `0.01`, toda nova atualização que gerar um `.exe` deve incrementar o número (`0.01` → `0.02` → `0.03`...) e atualizar o nome do arquivo gerado:
+   - No `package.json`: `"version"` em SemVer (`"0.0.1"`, `"0.0.2"`, `"0.0.3"`...) e `"build.portable.artifactName"` (`"Andarilho 3D v0.01.exe"`, `"Andarilho 3D v0.02.exe"`...).
+   - No `index.html`: incluir `v0.XX` no `id="ver"`.
+   - No `CHANGELOG.md`: citar a versão correspondente (`v0.01`, `v0.02`, ...).
 
 Consultar o histórico:
 ```
@@ -95,6 +99,7 @@ git log --oneline --format="%h %s" -20      # os últimos 20 commits com a etiqu
 Toda IA que alterar o jogo deve entregar, **sempre**:
 1. O **arquivo `index.html` completo** (para baixar, ou em um único bloco de código sem trechos omitidos como `...`).
 2. Um **resumo curto** do que mudou, com a lista de funções alteradas.
-3. A linha pronta para o `CHANGELOG.md` e a mensagem de commit já com a etiqueta.
+3. A **versão do `.exe` incrementada** (`package.json`, `id="ver"` e nome do arquivo `Andarilho 3D v0.XX.exe`).
+4. A linha pronta para o `CHANGELOG.md` e a mensagem de commit já com a etiqueta.
 
 Se uma IA só consegue mostrar trechos, peça o arquivo completo em um único bloco de código e confira o que mudou com `git diff` antes de fazer o commit.
