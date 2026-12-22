@@ -5,6 +5,7 @@ Etiquetas: `[claude]`, `[gpt]`, `[grok]`, `[henton]`.
 
 | Data | Quem | Branch | O que mudou |
 |---|---|---|---|
+| 2026-12-22 | [gpt] | teste-gpt | `v0.06`: slots vazios agora oferecem `Começar novo jogo`, iniciando uma run limpa no slot escolhido |
 | 2026-12-22 | [gpt] | teste-gpt | `v0.05`: cada nível concede 1 ponto de habilidade; menu `Carregar jogo` com 3 slots renomeáveis, salvamento manual e autosave do progresso da run |
 | 2026-12-22 | [gpt] | teste-gpt | `v0.04`: portão aberto durante o dia, cristal mágico como objetivo da defesa, reinício da run no Dia 1 ao destruir o cristal e respawn do personagem após cooldown de 15 segundos |
 | 2026-12-22 | [gemini] | teste-gemini | `v0.03`: novo ciclo de Dia/Noite com invasões noturnas de goblins e arqueiros (Lobo Chefe a cada 3 noites), vida nas muralhas e no portão, ouro e menu de upgrades do castelo (`B`) com efeito visual (muralhas, portão, torres de balestra e sub-upgrade de atirador automático) |

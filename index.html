@@ -122,7 +122,7 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 <div id="boss" hidden><small><b>Lobo Gigante das Sombras</b></small><div class="bar"><i id="bh"></i></div></div>
 <div id="msg" hidden></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E fogo · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.05 · [gpt] um ponto por nível e três slots de save · 2026-12-22</div>
+<div id="ver">v0.06 · [gpt] novo jogo nos slots vazios · 2026-12-22</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 15s</p></div></div>
 <div id="up" hidden><div>
@@ -1498,11 +1498,16 @@ function loadG(){
  const v=slots[activeSlot]||slots[0];if(v){if(!slots[activeSlot])activeSlot=0;applySave(v)}
  else{applyStats();pl.hp=pl.max;pl.stam=pl.smax}
 }
+function startNewGameSlot(i,name){
+ const label=(name||`Save ${i+1}`).trim()||`Save ${i+1}`;
+ activeSlot=i;pl.lv=1;pl.xp=0;pl.pts=0;pl.at={vida:0,fis:0,mag:0,sta:0,atq:0,cor:0};pl.max=100;pl.smax=100;pl.hp=100;pl.stam=100;
+ resetRun('Novo jogo iniciado. Prepare o castelo!');saveToSlot(i,label);$('saves').hidden=true;resumeGame();hud2();
+}
 function saveDate(v){return v?.savedAt?new Date(v.savedAt).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Vazio'}
 function saveText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderSaveSlots(){
  const root=$('save-slots');if(!root)return;const slots=readSaveSlots();
- root.innerHTML=slots.map((v,i)=>`<div class="save-slot"><div><input data-save-name="${i}" value="${saveText(v?.name||`Save ${i+1}`)}" maxlength="28"><small>${v?`Nv.${v.lv} · Dia ${v.day} · ${saveDate(v)}`:'Slot vazio'}</small></div><div class="save-slot-actions"><button data-save="${i}">Salvar</button><button data-load="${i}" ${v?'':'disabled'}>Carregar</button></div></div>`).join('');
+ root.innerHTML=slots.map((v,i)=>`<div class="save-slot"><div><input data-save-name="${i}" value="${saveText(v?.name||`Save ${i+1}`)}" maxlength="28"><small>${v?`Nv.${v.lv} · Dia ${v.day} · ${saveDate(v)}`:'Slot vazio · pronto para uma nova aventura'}</small></div><div class="save-slot-actions">${v?`<button data-save="${i}">Salvar</button><button data-load="${i}">Carregar</button>`:`<button data-new="${i}">Começar novo jogo</button>`}</div></div>`).join('');
 }
 function openSaveMenu(){paused=true;started=false;$('pause').hidden=true;$('saves').hidden=false;renderSaveSlots();try{document.exitPointerLock()}catch(e){}}
 function closeSaveMenu(){$('saves').hidden=true;$('pause').hidden=false}
@@ -1639,9 +1644,10 @@ $('btn-sav').onclick=()=>{saveG();showMsg('Progresso salvo!')};
 $('btn-load').onclick=openSaveMenu;
 $('btn-saves-back').onclick=closeSaveMenu;
 $('save-slots').onclick=e=>{
- const save=e.target.closest('[data-save]'),load=e.target.closest('[data-load]');
+ const save=e.target.closest('[data-save]'),load=e.target.closest('[data-load]'),fresh=e.target.closest('[data-new]');
  if(save){const i=+save.dataset.save,name=$(`[data-save-name="${i}"]`)?.value;saveToSlot(i,name);showMsg(`Salvo no slot ${i+1}!`)}
  if(load)loadSaveSlot(+load.dataset.load);
+ if(fresh){const i=+fresh.dataset.new,name=$(`[data-save-name="${i}"]`)?.value;startNewGameSlot(i,name);showMsg(`Novo jogo iniciado no slot ${i+1}!`)}
 };
 $('btn-exit').onclick=()=>{
  saveG();
