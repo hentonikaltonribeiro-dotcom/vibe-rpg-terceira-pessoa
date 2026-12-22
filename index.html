@@ -109,6 +109,8 @@ canvas{display:block;width:100%;height:100%;cursor:none}
  <div class="dh-bar"><i id="dh-wb" style="width:100%;background:#cbd5e1"></i></div>
  <div class="dh-row"><span>Portão</span><span id="dh-gt">200/200</span></div>
  <div class="dh-bar"><i id="dh-gb" style="width:100%;background:#f59e0b"></i></div>
+ <div class="dh-row"><span>Cristal mágico</span><span id="dh-ct">300/300</span></div>
+ <div class="dh-bar"><i id="dh-cb" style="width:100%;background:#67e8f9"></i></div>
  <small id="dh-sub">B castelo · N iniciar noite</small>
 </div>
 <div id="boss" hidden><small><b>Lobo Gigante das Sombras</b></small><div class="bar"><i id="bh"></i></div></div>
@@ -116,7 +118,7 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E fogo · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
 <div id="ver">v0.03 · [gemini] dia/noite e defesas do castelo · 2026-12-22</div>
 <div id="fl"></div>
-<div id="end" hidden><div><h2>Você caiu</h2><p>Clique ou aperte R para tentar de novo</p></div></div>
+<div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 15s</p></div></div>
 <div id="up" hidden><div>
  <div class="up-head"><div><h2 style="margin:0;font-size:1.25rem">Atributos</h2><small id="up-lv" style="opacity:.8">Nível 1</small></div><span class="pts-badge" id="pts">0 pontos</span></div>
  <div class="up-xp"><i id="up-xpb" style="width:0"></i></div>
@@ -428,7 +430,7 @@ for(const sx of[-1,1]){
  const b=tbox(1.1,2.6,.08,bannerMat,sx*(GATE_HW+1.3),WH+.6,CZ+HS+2.18);scene.add(b);
  scene.add(tbox(1.25,.14,.14,goldTrimMat,sx*(GATE_HW+1.3),WH+1.95,CZ+HS+2.18));
 }
-// Portão físico de madeira e barras de ferro (fechado até derrotar inimigos de fora)
+// Portão físico de madeira e barras de ferro (abre durante o dia e fecha à noite)
 const gateGrp=new T.Group();
 gateGrp.add(tbox(GATE_HW*2-.1,WH,0.35,CHAR_M.shieldWood,0,WH/2,CZ+HS));
 for(let gx=-3.5;gx<=3.5;gx+=1.0)gateGrp.add(tbox(.16,WH+.1,.48,CHAR_M.swordGuard,gx,WH/2,CZ+HS));
@@ -436,7 +438,17 @@ for(const gy of[.9,2.1,3.3])gateGrp.add(tbox(GATE_HW*2,.22,.5,CHAR_M.swordGuard,
 scene.add(gateGrp);
 const gatePlat={x:0,z:CZ+HS,hw:GATE_HW,hd:.6,top:WH+.4,off:false};
 plats.push(gatePlat);
-let gateOpen=false,phase='day';
+let gateOpen=true,phase='day';
+gateGrp.position.y=WH+.7;gatePlat.off=true;
+// Cristal mágico no centro do pátio: se for destruído, a run volta ao Dia 1.
+const CRYSTAL_X=0,CRYSTAL_Z=CZ;
+const crystalGrp=new T.Group();
+const crystalMat=new T.MeshStandardMaterial({color:0x55e8ff,emissive:0x087c9b,emissiveIntensity:1.8,metalness:.18,roughness:.2,transparent:true,opacity:.94});
+const crystalBase=tbox(2.5,.35,2.5,castleDarkMat,0,.18,0);
+const crystalCore=new T.Mesh(new T.OctahedronGeometry(1.05,1),crystalMat);
+crystalCore.position.y=1.55;crystalCore.scale.set(.72,1.45,.72);crystalCore.castShadow=true;
+crystalGrp.add(crystalBase,crystalCore);crystalGrp.position.set(CRYSTAL_X,0,CRYSTAL_Z);scene.add(crystalGrp);
+const crystalLight=new T.PointLight(0x35d9ff,2.2,10);crystalLight.position.set(CRYSTAL_X,2.1,CRYSTAL_Z);scene.add(crystalLight);
 // ---------- Melhorias visuais do castelo (Muralhas, Portão, Balestras e Atiradores) ----------
 const wallUpg=[new T.Group(),new T.Group(),new T.Group()];
 // Muralha Nv 2: contrafortes de pedra na frente e nas laterais
@@ -568,9 +580,17 @@ const updateHp=()=>{$('hp').style.width=pl.hp/pl.max*100+'%';$('hpt').textConten
 // ---------- Ciclo Dia/Noite, Ouro e Defesas do Castelo ----------
 let day=1,dayT=60,gold=120,defOpen=false;
 const def={wall:1,gate:1,bal:0,gun:0};
-let wallMax=250,wallHp=250,gateMax=200,gateHp=200,skyMix=0;
+let wallMax=250,wallHp=250,gateMax=200,gateHp=200,crystalMax=300,crystalHp=300,skyMix=0;
+let respawnT=0,respawnActive=false;
 const DAY_SKY=new T.Color(0x9ec9ee),NIGHT_SKY=new T.Color(0x111b33);
 const DAY_SUN=new T.Color(0xfff2d6),NIGHT_SUN=new T.Color(0x7aa2f7);
+function setGateOpen(open){
+ gateOpen=!!open;gatePlat.off=gateOpen;
+}
+function setCrystalVisible(){
+ const alive=crystalHp>0;crystalGrp.visible=alive;crystalLight.visible=alive;
+ crystalMat.emissiveIntensity=alive?1.8:.05;
+}
 function applyCastleVisuals(){
  wallUpg[0].visible=def.wall>=2;wallUpg[1].visible=def.wall>=3;wallUpg[2].visible=def.wall>=4;
  gateUpg[0].visible=def.gate>=2;gateUpg[1].visible=def.gate>=3;gateUpg[2].visible=def.gate>=4;
@@ -592,17 +612,38 @@ function updateDayHud(){
  $('dh-wb').style.width=`${Math.max(0,wallHp/wallMax*100)}%`;
  $('dh-gt').textContent=`${Math.ceil(gateHp)}/${gateMax}`;
  $('dh-gb').style.width=`${Math.max(0,gateHp/gateMax*100)}%`;
+ $('dh-ct').textContent=`${Math.ceil(crystalHp)}/${crystalMax}`;
+ $('dh-cb').style.width=`${Math.max(0,crystalHp/crystalMax*100)}%`;
  $('dh-sub').textContent=phase==='day'?'B castelo · N iniciar noite':(day%3===0?'Noite de Chefe!':'Defenda o castelo!');
 }
+function resetRun(reason){
+ for(const E of enemies){scene.remove(E.g);E.bar.remove()}enemies.length=0;
+ for(const a of arrows)scene.remove(a.m);arrows.length=0;
+ for(const w of waves)scene.remove(w.m);waves.length=0;
+ for(const bt of bolts)scene.remove(bt.m);bolts.length=0;
+ day=1;dayT=60;gold=120;phase='day';
+ def.wall=1;def.gate=1;def.bal=0;def.gun=0;
+ wallMax=250;wallHp=250;gateMax=200;gateHp=200;crystalHp=crystalMax;
+ setGateOpen(true);gateGrp.position.y=WH+.7;setCrystalVisible();applyCastleVisuals();
+ respawnActive=false;respawnT=0;
+ pl.hp=pl.max;pl.x=0;pl.z=0;pl.y=0;pl.vx=pl.vz=pl.vy=0;pl.state='move';pl.inv=1.5;pl.stam=pl.smax;
+ $('end').hidden=true;updateHp();showMsg(reason||'Dia 1: Prepare o castelo.');setInfo();updateDayHud();
+}
+function damageCrystal(amt){
+ if(phase!=='night'||crystalHp<=0)return;
+ crystalHp=Math.max(0,crystalHp-amt);crystalMat.emissiveIntensity=Math.max(.15,1.8*crystalHp/crystalMax);
+ pop(CRYSTAL_X,2.9,CRYSTAL_Z,`-${Math.round(amt)}`,'#67e8f9');shake=.22;
+ if(crystalHp<=0){setCrystalVisible();resetRun('O cristal mágico foi destruído! A run recomeça no Dia 1.');return}
+ updateDayHud();
+}
 function damageCastle(kind,amt){
- if(pl.state==='dead')return;
  if(kind==='gate'&&gateHp>0){
   gateHp=Math.max(0,gateHp-amt);
   pop(0,3.4,CZ+HS+1.2,`-${Math.round(amt)}`,'#fbbf24');
-  if(gateHp<=0){gateOpen=true;gatePlat.off=true;showMsg('O portão caiu! Os inimigos invadiram o pátio!');shake=.35}
+  if(gateHp<=0){setGateOpen(true);showMsg('O portão caiu! Os inimigos invadiram o pátio!');shake=.35}
  }else{
   wallHp=Math.max(0,wallHp-amt);
-  if(wallHp<=0){pl.state='dead';pl.t=0;$('end').hidden=false;showMsg('As muralhas ruíram!')}
+  if(wallHp<=0){beginRespawn('As muralhas ruíram!')}
  }
  updateDayHud();
 }
@@ -624,7 +665,7 @@ function startNight(){
  if(phase==='night')return;
  if(defOpen){defOpen=false;$('def').hidden=true}
  phase='night';
- if(gateHp>0&&pl.z<CZ+HS-1.5){gateOpen=false;gatePlat.off=false}
+ if(gateHp>0)setGateOpen(false);
  for(const E of enemies){scene.remove(E.g);E.bar.remove()}enemies.length=0;
  for(const a of arrows)scene.remove(a.m);arrows.length=0;
  for(const w of waves)scene.remove(w.m);waves.length=0;
@@ -649,7 +690,7 @@ function finishNight(){
  const bonus=60+day*20;
  gold+=bonus;day++;phase='day';dayT=60;
  for(const E of enemies){scene.remove(E.g);E.bar.remove()}enemies.length=0;
- if(gateHp>0){gateOpen=false;gatePlat.off=false}
+ if(gateHp>0)setGateOpen(true);
  showMsg(`Amanheceu! +${bonus} ouro. Prepare o castelo (B).`);
  setInfo();updateDayHud();
 }
@@ -707,9 +748,9 @@ function renderDef(){
 }
 function buyDef(act){
  if(act==='repW'&&gold>=25&&wallHp<wallMax){gold-=25;wallHp=Math.min(wallMax,wallHp+90)}
- else if(act==='repG'&&gold>=20&&gateHp<gateMax){gold-=20;gateHp=Math.min(gateMax,gateHp+80);if(gateOpen&&gateHp>0){gateOpen=false;gatePlat.off=false}}
+ else if(act==='repG'&&gold>=20&&gateHp<gateMax){gold-=20;gateHp=Math.min(gateMax,gateHp+80);if(phase==='day')setGateOpen(true)}
  else if(act==='wall'&&def.wall<4){const c=80*def.wall;if(gold>=c){gold-=c;def.wall++;wallMax+=120;wallHp=Math.min(wallMax,wallHp+120);applyCastleVisuals();showMsg(`Muralhas melhoradas para Nv.${def.wall}!`)}}
- else if(act==='gate'&&def.gate<4){const c=70*def.gate;if(gold>=c){gold-=c;def.gate++;gateMax+=100;gateHp=Math.min(gateMax,gateHp+100);gateOpen=false;gatePlat.off=false;applyCastleVisuals();showMsg(`Portão melhorado para Nv.${def.gate}!`)}}
+ else if(act==='gate'&&def.gate<4){const c=70*def.gate;if(gold>=c){gold-=c;def.gate++;gateMax+=100;gateHp=Math.min(gateMax,gateHp+100);setGateOpen(phase==='day');applyCastleVisuals();showMsg(`Portão melhorado para Nv.${def.gate}!`)}}
  else if(act==='bal'&&def.bal<3){const c=def.bal===0?90:100+def.bal*70;if(gold>=c){gold-=c;def.bal++;applyCastleVisuals();showMsg(`Torres de Balestra Nv.${def.bal}!`)}}
  else if(act==='gun'&&def.bal>=1&&def.gun<3){const c=def.gun===0?80:90+def.gun*65;if(gold>=c){gold-=c;def.gun++;applyCastleVisuals();showMsg(`Atirador Automático Nv.${def.gun}!`)}}
  renderDef();updateDayHud();
@@ -726,6 +767,25 @@ $('btn-night').onclick=()=>{if(phase==='day')startNight()};
 $('def').onclick=e=>{if(e.target===$('def'))toggleDef()};
 function scr(x,y,z){const v=new T.Vector3(x,y,z).project(cam);return[(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight,v.z<1]}
 function pop(x,y,z,txt,c){const el=document.createElement('div');el.className='dn';el.textContent=txt;el.style.color=c;document.body.append(el);pops.push({el,x,y,z,t:0})}
+function beginRespawn(reason){
+ if(respawnActive||pl.state==='dead')return;
+ pl.hp=0;pl.state='dead';pl.t=0;respawnActive=true;respawnT=15;
+ updateHp();
+ $('end').hidden=false;$('endmsg').textContent=`${reason||'Você caiu.'} Respawn disponível em 15s`;
+ showMsg(reason||'Você caiu!');
+}
+function respawnPlayer(){
+ if(!respawnActive||respawnT>0)return;
+ respawnActive=false;respawnT=0;
+ pl.hp=pl.max;pl.x=0;pl.z=0;pl.y=0;pl.vx=pl.vz=pl.vy=0;pl.state='move';pl.inv=1.5;pl.stam=pl.smax;
+ $('end').hidden=true;updateHp();
+}
+function updateRespawn(dt){
+ if(!respawnActive)return;
+ respawnT=Math.max(0,respawnT-dt);
+ if(respawnT>0)$('endmsg').textContent=`Respawn disponível em ${Math.ceil(respawnT)}s`;
+ else $('endmsg').textContent='Respawn disponível — clique ou aperte R';
+}
 // Dano no jogador: a rolagem tem quadros de invencibilidade e todo golpe dá um tempo de proteção
 function hurtPlayer(d,fx,fz,owner){
  if(pl.inv>0||pl.state==='dead')return;
@@ -746,7 +806,7 @@ function hurtPlayer(d,fx,fz,owner){
  pl.hp=Math.max(0,pl.hp-d);pl.inv=.8;
  const dx=pl.x-fx,dz=pl.z-fz,l=Math.hypot(dx,dz)||1;pl.vx=dx/l*7;pl.vz=dz/l*7;
  pop(pl.x,2.2,pl.z,d,'#ff6b6b');$('fl').style.opacity=1;setTimeout(()=>$('fl').style.opacity=0,120);shake=.3;
- if(pl.hp<=0){pl.state='dead';pl.t=0;$('end').hidden=false}else{pl.state='hurt';pl.t=0}
+ if(pl.hp<=0)beginRespawn('Você caiu!');else{pl.state='hurt';pl.t=0}
  updateHp();
 }
 // Dano no inimigo: empurra, brilha e interrompe quem não está atacando (chefe resiste a empurrão e atordoamento)
@@ -770,9 +830,9 @@ function spawnEnemies(keepGate=false){
  for(const bt of bolts)scene.remove(bt.m);bolts.length=0;
  if(!keepGate){
   day=1;dayT=60;gold=120;phase='day';
-  def.wall=1;def.gate=1;def.bal=0;def.gun=0;
-  wallMax=250;wallHp=250;gateMax=200;gateHp=200;
-  gateOpen=false;gatePlat.off=false;applyCastleVisuals();
+ def.wall=1;def.gate=1;def.bal=0;def.gun=0;
+  wallMax=250;wallHp=250;gateMax=200;gateHp=200;crystalHp=crystalMax;
+  setGateOpen(true);gateGrp.position.y=WH+.7;setCrystalVisible();applyCastleVisuals();
   showMsg('Dia 1: Prepare o castelo (B) ou aperte N para iniciar a noite!');
  }
  setInfo();updateDayHud();
@@ -1112,7 +1172,7 @@ function animWolf(E,dt){
   }
  }
 }
-function restart(){pl.hp=pl.max;pl.x=0;pl.z=0;pl.y=0;pl.vx=pl.vz=pl.vy=0;pl.state='move';pl.inv=1.5;pl.stam=pl.smax;$('end').hidden=true;updateHp();spawnEnemies(false)}
+function restart(){respawnPlayer()}
 $('end').onclick=restart;
 // IA do goblin: persegue e escolhe entre golpe de clava (perto) e investida (distância média)
 function updateEnemy(E,dt){
@@ -1123,14 +1183,19 @@ function updateEnemy(E,dt){
  // Durante a invasão noturna, inimigos de fora marcham para quebrar o portão/muralha se o jogador estiver protegido no castelo
  const gateIntact=gateHp>0&&!gateOpen;
  const siege=phase==='night'&&gateIntact&&E.z>CZ+HS+.6&&pl.z<CZ+HS;
- const tx=siege?0:pl.x,tz=siege?CZ+HS+1.6:pl.z;
+ const crystalSiege=phase==='night'&&crystalHp>0&&!siege&&(gateOpen||gateHp<=0)&&E.z<CZ+HS-1.5;
+ const tx=siege?0:crystalSiege?CRYSTAL_X:pl.x,tz=siege?CZ+HS+1.6:crystalSiege?CRYSTAL_Z:pl.z;
  const sdx=tx-E.x,sdz=tz-E.z,sd=Math.hypot(sdx,sdz),sto=Math.atan2(sdx,sdz);
- const turn=r=>{E.face+=ang(E.face,siege?sto:to)*Math.min(1,r*dt)},go=s=>{E.x+=Math.sin(E.face)*s*dt;E.z+=Math.cos(E.face)*s*dt};
+ const targetTo=siege||crystalSiege?sto:to;
+ const turn=r=>{E.face+=ang(E.face,targetTo)*Math.min(1,r*dt)},go=s=>{E.x+=Math.sin(E.face)*s*dt;E.z+=Math.cos(E.face)*s*dt};
  if(siege&&sd<2.6&&E.type!=='archer'){
   turn(6);E.state='slam';
   if(E.t>1.1){E.t=0;damageCastle('gate',E.type==='wolf'?32:12)}
- }else if(E.type==='archer')archerAI(E,dt,siege?sd:d,siege?sto:to,vivo||siege,turn,go);
- else if(E.type==='wolf')wolfAI(E,dt,siege?sd:d,siege?sto:to,vivo||siege,turn,go);
+ }else if(crystalSiege&&sd<2.6&&E.type!=='archer'){
+  turn(6);E.state='crystal';
+  if(E.t>1.1){E.t=0;damageCrystal(E.type==='wolf'?32:12)}
+ }else if(E.type==='archer')archerAI(E,dt,siege||crystalSiege?sd:d,targetTo,vivo||siege||crystalSiege,turn,go);
+ else if(E.type==='wolf')wolfAI(E,dt,siege||crystalSiege?sd:d,targetTo,vivo||siege||crystalSiege,turn,go);
  else switch(E.state){
   case'idle':E.face+=Math.sin(time*.7+E.sx)*dt*.3;if((vivo&&d<14)||phase==='night'){E.state='chase';E.t=0}break;
   case'chase':turn(6);go(3.2);
@@ -1197,6 +1262,7 @@ function updateArrows(dt){
  for(let i=arrows.length-1;i>=0;i--){
   const a=arrows[i],p=a.m.position;a.t+=dt;p.x+=a.vx*dt;p.z+=a.vz*dt;let used=a.t>2.2;
   if(!used&&pl.state!=='dead'&&Math.hypot(pl.x-p.x,pl.z-p.z)<.7&&Math.abs(p.y-(pl.y+.9))<.9){hurtPlayer(12,p.x,p.z,a.owner);used=true}
+  if(!used&&phase==='night'&&crystalHp>0&&Math.hypot(p.x-CRYSTAL_X,p.z-CRYSTAL_Z)<1.5){damageCrystal(12);used=true}
   if(!used&&hitCastle(p.x,p.y,p.z,.08))used=true;
   if(!used)for(const o of obst)if(Math.hypot(o.x-p.x,o.z-p.z)<o.r){used=true;break}
   if(used){scene.remove(a.m);arrows.splice(i,1)}
@@ -1611,6 +1677,7 @@ function collide(){resolveWallColl(pl,.35,pl.y)}
 const ang=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
 function update(dt){
  time+=dt;pl.comboT-=dt;pl.buf-=dt;
+ updateRespawn(dt);
  const [dx,dz]=moveDir(),moving=dx||dz;
  // Defesa: segurar o botão esquerdo (ou K) levanta o escudo
  const wantG=(keys.Guard||keys.KeyK)&&pl.ground&&(pl.state==='move'||pl.state==='guard');
