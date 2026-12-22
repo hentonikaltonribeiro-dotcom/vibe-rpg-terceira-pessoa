@@ -5,6 +5,7 @@ Etiquetas: `[claude]`, `[gpt]`, `[grok]`, `[henton]`.
 
 | Data | Quem | Branch | O que mudou |
 |---|---|---|---|
+| 2026-12-22 | [gpt] | teste-gpt | `v0.07`: Puglin e Imp dos pacotes Bestiary integrados como modelos dos inimigos, com fallback procedural; GLB de Orc, Elf e biblioteca UAL2 adicionados para a próxima etapa de personagens/animações |
 | 2026-12-22 | [gpt] | teste-gpt | `v0.06`: slots vazios agora oferecem `Começar novo jogo`, iniciando uma run limpa no slot escolhido |
 | 2026-12-22 | [gpt] | teste-gpt | `v0.05`: cada nível concede 1 ponto de habilidade; menu `Carregar jogo` com 3 slots renomeáveis, salvamento manual e autosave do progresso da run |
 | 2026-12-22 | [gpt] | teste-gpt | `v0.04`: portão aberto durante o dia, cristal mágico como objetivo da defesa, reinício da run no Dia 1 ao destruir o cristal e respawn do personagem após cooldown de 15 segundos |
