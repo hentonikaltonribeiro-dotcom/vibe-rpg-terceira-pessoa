@@ -122,7 +122,7 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 <div id="boss" hidden><small><b>Lobo Gigante das Sombras</b></small><div class="bar"><i id="bh"></i></div></div>
 <div id="msg" hidden></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E fogo · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.07 · [gpt] modelos Puglin e Imp dos pacotes 3D · 2026-12-22</div>
+<div id="ver">v0.08 · [gpt] fallback visível para inimigos 3D · 2026-12-22</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 15s</p></div></div>
 <div id="up" hidden><div>
@@ -1277,7 +1277,9 @@ function applyEnemyAsset(E,data,targetHeight){
  const mdl=data.scene.clone(true),box=new T.Box3().setFromObject(mdl),height=Math.max(.001,box.max.y-box.min.y),scale=targetHeight/height;
  mdl.scale.setScalar(scale);mdl.position.set(0,-box.min.y*scale,0);
  const mats=[];mdl.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(o.material){o.material=o.material.clone();mats.push(o.material)}}});
- E.asset=mdl;E.assetMats=mats;E.mats=mats;E.b.visible=false;E.g.add(mdl);
+ E.asset=mdl;E.assetMats=mats;E.mats=mats;E.b.visible=true;E.g.add(mdl);
+ // Os GLB skinned serão ativados após a clonagem de esqueleto; o modelo procedural permanece como fallback visível.
+ mdl.visible=false;
 }
 function attachEnemyAsset(E,url,targetHeight){
  E.assetUrl=url;
