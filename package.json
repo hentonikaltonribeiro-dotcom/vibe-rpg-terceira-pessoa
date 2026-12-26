@@ -31,7 +31,8 @@
     "win": {
       "target": [
         "nsis"
-      ]
+      ],
+      "icon": "assets/game-icon.svg"
     },
     "nsis": {
       "oneClick": false,
