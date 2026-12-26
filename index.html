@@ -159,7 +159,7 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 <div id="status-fx"></div>
 <div id="skbar"></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.13 · [gemini] instalador NSIS e atualização automática · 2026-12-25</div>
+<div id="ver">v0.14 · [gemini] melhorias de habilidades, bola de fogo e balestras · 2026-12-25</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p></div></div>
 <div id="credits" hidden><div>
@@ -803,8 +803,9 @@ function updateBallistas(dt){
  if(def.bal<1)return;
  const hasGun=def.gun>=1;
  const range=hasGun?(26+def.gun*6):20;
- const cdMax=hasGun?Math.max(.55,1.65-.32*def.gun):2.8;
- const dmg=(18+def.bal*12)*(hasGun?(1+.18*def.gun):1);
+ const cdMax=hasGun?Math.max(.75,1.9-.3*def.gun):3.2;
+ const dmg=(6+def.bal*7)*(hasGun?(1+.12*def.gun):1);
+ const boltSpd=26,grav=18;
  for(const b of ballistas){
   b.cd-=dt;
   let best=null,bd=range;
@@ -818,16 +819,24 @@ function updateBallistas(dt){
   if(b.cd<=0&&Math.abs(ang(b.head.rotation.y,to))<.35){
    b.cd=cdMax;
    const col=def.bal>=3?0xff8a2a:0xffe6a0;
-   const m=new T.Mesh(new T.BoxGeometry(.12,.12,1.1),new T.MeshBasicMaterial({color:col}));
-   m.position.set(b.x,b.y,b.z);m.rotation.y=to;scene.add(m);
-   bolts.push({m,vx:Math.sin(to)*30,vz:Math.cos(to)*30,dmg,crit:def.gun>=3&&Math.random()<.25,t:0});
+   const m=new T.Mesh(new T.BoxGeometry(.12,.12,1.15),new T.MeshBasicMaterial({color:col}));
+   m.position.set(b.x,b.y,b.z);m.rotation.order='YXZ';m.rotation.y=to;scene.add(m);
+   const targetY=isBoss(best)?1.8:best.type==='spider'?.45:1.0;
+   const tof=Math.max(.22,bd/boltSpd);
+   const vy=(targetY-b.y+.5*grav*tof*tof)/tof;
+   bolts.push({m,vx:Math.sin(to)*boltSpd,vy,vz:Math.cos(to)*boltSpd,g:grav,dmg,crit:def.gun>=3&&Math.random()<.22,t:0});
   }
  }
 }
 function updateBolts(dt){
  for(let i=bolts.length-1;i>=0;i--){
-  const bt=bolts[i],p=bt.m.position;bt.t+=dt;p.x+=bt.vx*dt;p.z+=bt.vz*dt;let used=bt.t>1.8;
-  for(const E of enemies)if(!used&&E.state!=='dead'&&Math.hypot(E.x-p.x,E.z-p.z)<(isBoss(E)?2.3:1.1)){
+  const bt=bolts[i],p=bt.m.position;bt.t+=dt;
+  bt.vy-=(bt.g||18)*dt;
+  p.x+=bt.vx*dt;p.y+=bt.vy*dt;p.z+=bt.vz*dt;
+  const horiz=Math.hypot(bt.vx,bt.vz)||1;
+  bt.m.rotation.x=-Math.atan2(bt.vy,horiz);
+  let used=bt.t>2.4||p.y<=.15;
+  for(const E of enemies)if(!used&&E.state!=='dead'&&Math.hypot(E.x-p.x,E.z-p.z)<(isBoss(E)?2.3:1.15)&&p.y<=(isBoss(E)?3.8:2.3)){
    hurtEnemy(E,bt.dmg*(bt.crit?1.5:1),bt.crit,bt.crit?'#ffd23f':'#fde68a');used=true;
   }
   if(used){scene.remove(bt.m);bolts.splice(i,1)}
@@ -1300,6 +1309,10 @@ $('end').onclick=restart;
 // Ordem de alvo: Herói (se vivo e dentro do raio de aggro) -> Portão -> Cristal mágico (coração)
 function updateEnemy(E,dt){
  if(E.chillT>0)E.chillT=Math.max(0,E.chillT-dt);
+ if(E.burnT>0){
+  E.burnT=Math.max(0,E.burnT-dt);E.burnTick=(E.burnTick||0)+dt;
+  if(E.burnTick>=1&&E.state!=='dead'){E.burnTick=0;hurtEnemy(E,4,false,'#fb923c')}
+ }
  const slow=E.chillT>0?.45:1;
  const sdt=dt*slow;
  E.t+=sdt;E.x+=E.vx*dt;E.z+=E.vz*dt;E.vx*=.88;E.vz*=.88;
@@ -1909,45 +1922,63 @@ const COMBO=[[1.0,-.5,-1.9,.4],[-1.7,.9,-.2,-.8],[-3,0,-.4,0]];   // armR: x,z i
 // ---------- Árvore de Habilidades (jogador começa sem poderes e sem golpes especiais) ----------
 const SKILLS={
  sword:[
-  {id:'combo',name:'Combo Duplo',ic:'⚔',cost:1,req:null,desc:'Encadeia um 2º golpe rápido após o ataque básico.'},
-  {id:'combo3',name:'Golpe Final',ic:'🗡',cost:1,req:'combo',desc:'Libera o 3º golpe pesado (24 dano base, mais crítico).'},
-  {id:'spin',name:'Corte Giratório',ic:'🌀',key:'F',cd:4.5,cost:1,req:'combo',desc:'Gira 360° atingindo todos ao redor (26 base, 24 STA).'},
-  {id:'dash',name:'Investida Cortante',ic:'💨',key:'C',cd:5.5,cost:2,req:'combo3',desc:'Avança em linha cortando inimigos (38 base, 28 STA).'}
+  {id:'combo',name:'Combo Duplo',ic:'⚔',cost:1,upCost:1,maxLv:3,req:null,
+   lvDesc:['2º golpe rápido (14 base).','+18% dano no 2º golpe.','+35% dano e +10% crítico no 2º golpe.']},
+  {id:'combo3',name:'Golpe Final',ic:'🗡',cost:1,upCost:1,maxLv:3,req:'combo',
+   lvDesc:['3º golpe pesado (24 base).','+25% dano e maior empurrão.','+45% dano e +20% crítico no 3º golpe.']},
+  {id:'spin',name:'Corte Giratório',ic:'🌀',key:'F',cds:[4.5,3.4,2.4],cost:1,upCost:1,maxLv:3,req:'combo',
+   lvDesc:['Giro 360° (26 base, 3.8m, 4.5s).','+dano (34), 4.6m, empurrão radial e 3.4s.','+dano (44), 5.4m, anel duplo e 2.4s.']},
+  {id:'dash',name:'Investida Cortante',ic:'💨',key:'C',cds:[5.5,4.1,2.9],cost:2,upCost:1,maxLv:3,req:'combo3',
+   lvDesc:['Avanço cortante (38 base, 5.5s).','+dano (48), invuln. maior e 4.1s.','+dano (62), atordoa alvos e 2.9s.']}
  ],
  magic:[
-  {id:'fireball',name:'Bola de Fogo',ic:'🔥',key:'E',cd:1.2,cost:1,req:null,desc:'Lança esfera flamejante (30 base mágico, 15 STA).'},
-  {id:'frost',name:'Lança de Gelo',ic:'❄',key:'R',cd:2.2,cost:1,req:'fireball',desc:'Projétil rápido que causa 24 base e desacelera inimigos.'},
-  {id:'nova',name:'Onda de Fogo',ic:'💥',key:'G',cd:7,cost:2,req:'fireball',desc:'Explosão radial de fogo ao redor (38 base, 6.5m, 32 STA).'},
-  {id:'heal',name:'Luz Restauradora',ic:'✨',key:'H',cd:12,cost:2,req:'frost',desc:'Cura 45% da vida e remove queimadura/gelo (30 STA).'}
+  {id:'fireball',name:'Bola de Fogo',ic:'🔥',key:'E',cds:[3.0,2.3,1.6],cost:1,upCost:1,maxLv:3,req:null,
+   lvDesc:['Esfera lenta (30 base, cast maior, 3.0s).','+dano (38), QUEIMA inimigos e 2.3s.','+dano (48), EXPLODE em área (3.6m) e 1.6s.']},
+  {id:'frost',name:'Lança de Gelo',ic:'❄',key:'R',cds:[2.6,1.9,1.3],cost:1,upCost:1,maxLv:3,req:'fireball',
+   lvDesc:['24 base e desacelera (3.2s, cd 2.6s).','32 base, perfura 2 alvos e cd 1.9s.','42 base, gelo longo (5.2s), +dano em lentos e 1.3s.']},
+  {id:'nova',name:'Onda de Fogo',ic:'💥',key:'G',cds:[7.5,5.6,4.0],cost:2,upCost:1,maxLv:3,req:'fireball',
+   lvDesc:['Explosão radial (38 base, 6.5m, 7.5s).','50 base, 7.6m, QUEIMA e cd 5.6s.','64 base, 8.8m, empurrão forte e cd 4.0s.']},
+  {id:'heal',name:'Luz Restauradora',ic:'✨',key:'H',cds:[13,9.5,6.5],cost:2,upCost:1,maxLv:3,req:'frost',
+   lvDesc:['Cura 45% HP e limpa efeitos (13s).','Cura 58% HP, +25 STA e cd 9.5s.','Cura 72% HP, +45 STA, 1.5s invuln. e 6.5s.']}
  ]
 };
 const ALL_SKILLS=[...SKILLS.sword,...SKILLS.magic];
 const ACTIVE_SKILLS=ALL_SKILLS.filter(s=>s.key);
-function hasSkill(id){return !!pl.skills[id]}
+function skillLv(id){const v=pl.skills[id];return v===true?1:(typeof v==='number'&&v>0?Math.min(3,Math.floor(v)):0)}
+function hasSkill(id){return skillLv(id)>0}
 function skillById(id){return ALL_SKILLS.find(s=>s.id===id)}
+function skillCd(id){const s=skillById(id),lv=Math.max(1,skillLv(id));return s&&s.cds?s.cds[Math.min(s.cds.length-1,lv-1)]:(s?.cd||0)}
 function renderTree(){
  const badge=$('sk-pts');
  if(badge){badge.textContent=pl.skPts?`${pl.skPts} pt${pl.skPts>1?'s':''} hab.`:'0 pts hab.';badge.classList.toggle('zero',!pl.skPts)}
  const col=(title,list)=>`<div class="tree-col"><h3>${title}</h3>${list.map((s,i)=>{
-  const owned=hasSkill(s.id),reqOk=!s.req||hasSkill(s.req),can=reqOk&&!owned&&pl.skPts>=s.cost;
+  const lv=skillLv(s.id),maxLv=s.maxLv||3,owned=lv>0,maxed=lv>=maxLv,reqOk=!s.req||hasSkill(s.req);
+  const price=owned?(s.upCost||1):s.cost;
+  const can=reqOk&&!maxed&&pl.skPts>=price;
   const reqName=s.req?(skillById(s.req)?.name||s.req):'';
-  return `${i?'<div class="sk-link '+(reqOk?'on':'')+'"></div>':''}<div class="sk-node ${owned?'owned':reqOk?'':'locked'}"><span class="sk-ic">${s.ic}</span><span class="sk-mid"><b>${s.name}${s.key?` <span style="opacity:.7">[${s.key}]</span>`:''}</b><small>${s.desc}</small>${!owned&&s.req&&!reqOk?`<div class="sk-req">Requer: ${reqName}</div>`:''}</span><button data-sk="${s.id}" ${owned||!can?'disabled':''}>${owned?'APRENDIDA':`Aprender (${s.cost})`}</button></div>`;
+  const curDesc=owned?s.lvDesc[lv-1]:s.lvDesc[0];
+  const nextDesc=owned&&!maxed?`<div class="sk-req" style="color:#93c5fd">Próx. Nv.${lv+1}: ${s.lvDesc[lv]}</div>`:'';
+  const btnTxt=maxed?'MÁX':owned?`Melhorar Nv.${lv+1} (${price})`:`Aprender (${price})`;
+  return `${i?'<div class="sk-link '+(reqOk?'on':'')+'"></div>':''}<div class="sk-node ${owned?'owned':reqOk?'':'locked'}"><span class="sk-ic">${s.ic}</span><span class="sk-mid"><b>${s.name}${s.key?` <span style="opacity:.7">[${s.key}]</span>`:''}${owned?` <span style="color:#86efac">Nv.${lv}/${maxLv}</span>`:''}</b><small>${curDesc}</small>${nextDesc}${!owned&&s.req&&!reqOk?`<div class="sk-req">Requer: ${reqName}</div>`:''}</span><button data-sk="${s.id}" ${!can?'disabled':''}>${btnTxt}</button></div>`;
  }).join('')}</div>`;
  if($('tree-grid'))$('tree-grid').innerHTML=col('⚔ Arte da Espada',SKILLS.sword)+col('✦ Artes Arcanas',SKILLS.magic);
 }
 function buySkill(id){
- const s=skillById(id);if(!s||hasSkill(id))return;
- if(s.req&&!hasSkill(s.req))return;
- if(pl.skPts<s.cost){showMsg('Pontos de habilidade insuficientes.');return}
- pl.skPts-=s.cost;pl.skills[id]=true;
- pop(pl.x,2.8,pl.z,`Aprendeu: ${s.name}!`,'#4ade80');
+ const s=skillById(id);if(!s)return;
+ const lv=skillLv(id),maxLv=s.maxLv||3;
+ if(lv>=maxLv)return;
+ if(lv===0&&s.req&&!hasSkill(s.req))return;
+ const price=lv===0?s.cost:(s.upCost||1);
+ if(pl.skPts<price){showMsg('Pontos de habilidade insuficientes.');return}
+ pl.skPts-=price;pl.skills[id]=lv+1;
+ pop(pl.x,2.8,pl.z,lv===0?`Aprendeu: ${s.name}!`:`${s.name} Nv.${lv+1}!`,'#4ade80');
  renderTree();updateSkBar();hud2();saveG();
 }
 function updateSkBar(){
  const el=$('skbar');if(!el)return;
  el.innerHTML=ACTIVE_SKILLS.map(s=>{
-  const owned=hasSkill(s.id),cd=pl.cds[s.id]||0;
-  return `<div class="sk-slot ${owned?'':'locked'}" title="${s.name}"><span>${owned?s.ic:'🔒'}</span><small>${s.key}</small><div class="cd" ${cd>0&&owned?'':'hidden'}>${Math.ceil(cd)}</div></div>`;
+  const lv=skillLv(s.id),owned=lv>0,cd=pl.cds[s.id]||0;
+  return `<div class="sk-slot ${owned?'':'locked'}" title="${s.name}${owned?` Nv.${lv}`:''}"><span>${owned?s.ic:'🔒'}</span><small>${s.key}${owned?`·${lv}`:''}</small><div class="cd" ${cd>0&&owned?'':'hidden'}>${Math.ceil(cd)}</div></div>`;
  }).join('');
 }
 function updateStatusFx(){
@@ -2146,64 +2177,105 @@ function cast(kind='fireball'){
  if((pl.state!=='move'&&pl.state!=='guard')||pl.cds[kind]>0||pl.stam<15)return;
  pl.aimYaw=yaw+Math.PI;
  pl.castKind=kind;
- pl.state='cast';pl.t=0;pl.shot=false;pl.stam-=15;pl.idle=0;pl.cds[kind]=kind==='frost'?2.2:1.2;
+ pl.state='cast';pl.t=0;pl.shot=false;pl.stam-=15;pl.idle=0;pl.cds[kind]=skillCd(kind);
 }
 function fire(kind='fireball'){
  const f=pl.aimYaw!==undefined?pl.aimYaw:pl.face;
- const isIce=kind==='frost';
- const m=new T.Mesh(isIce?new T.OctahedronGeometry(.26):new T.SphereGeometry(.28,12,8),new T.MeshBasicMaterial({color:isIce?0x67e8f9:0xff8a2a}));
+ const isIce=kind==='frost',lv=Math.max(1,skillLv(kind));
+ const m=new T.Mesh(isIce?new T.OctahedronGeometry(.26+.04*(lv-1)):new T.SphereGeometry(.28+.06*(lv-1),12,8),new T.MeshBasicMaterial({color:isIce?0x67e8f9:(lv>=3?0xff4500:0xff8a2a)}));
  m.position.set(pl.x+Math.sin(f)*.8,pl.y+1.3,pl.z+Math.cos(f)*.8);scene.add(m);
- const spd=isIce?24:18;
- shots.push({m,vx:Math.sin(f)*spd,vz:Math.cos(f)*spd,t:0,kind});
+ const spd=isIce?(24+2*(lv-1)):(17+2*(lv-1));
+ shots.push({m,vx:Math.sin(f)*spd,vz:Math.cos(f)*spd,t:0,kind,lv,pierce:isIce&&lv>=2?2:1,hitIds:[]});
 }
 function spinSlash(){
  if(!hasSkill('spin')){showMsg('Aprenda Corte Giratório na Árvore de Habilidades (T)!');return}
  if((pl.state!=='move'&&pl.state!=='guard')||pl.cds.spin>0||pl.stam<24)return;
- pl.state='spin';pl.t=0;pl.stam-=24;pl.idle=0;pl.cds.spin=4.5;pl.swingId++;
- const ring=new T.Mesh(new T.RingGeometry(1.2,3.6,28),new T.MeshBasicMaterial({color:0xfbbf24,side:T.DoubleSide,transparent:true,opacity:.7}));
+ const lv=skillLv('spin');
+ const rng=lv>=3?5.4:lv>=2?4.6:3.8;
+ const dmg=(lv>=3?44:lv>=2?34:26)*(1+.12*pl.at.fis);
+ pl.state='spin';pl.t=0;pl.stam-=24;pl.idle=0;pl.cds.spin=skillCd('spin');pl.swingId++;
+ const ring=new T.Mesh(new T.RingGeometry(1.1,rng-.2,28),new T.MeshBasicMaterial({color:lv>=3?0xff6a1a:0xfbbf24,side:T.DoubleSide,transparent:true,opacity:.72}));
  ring.rotation.x=-Math.PI/2;ring.position.set(pl.x,.18,pl.z);scene.add(ring);
- setTimeout(()=>scene.remove(ring),220);
- const dmg=26*(1+.12*pl.at.fis);
- for(const E of enemies)if(E.state!=='dead'&&Math.hypot(E.x-pl.x,E.z-pl.z)<3.8){
-  hurtEnemy(E,dmg,Math.random()<.2,'#fbbf24');
+ setTimeout(()=>scene.remove(ring),240);
+ if(lv>=3){
+  const r2=new T.Mesh(new T.RingGeometry(rng-.7,rng+.1,28),new T.MeshBasicMaterial({color:0xfef08a,side:T.DoubleSide,transparent:true,opacity:.65}));
+  r2.rotation.x=-Math.PI/2;r2.position.set(pl.x,.24,pl.z);scene.add(r2);
+  setTimeout(()=>scene.remove(r2),260);
  }
- shake=.2;
+ for(const E of enemies)if(E.state!=='dead'){
+  const dx=E.x-pl.x,dz=E.z-pl.z,d=Math.hypot(dx,dz);
+  if(d<rng){
+   hurtEnemy(E,dmg,Math.random()<(.2+.08*(lv-1)),lv>=3?'#ff8a2a':'#fbbf24');
+   if(lv>=2&&d>.1&&!isBoss(E)){E.vx+=dx/d*(lv>=3?9:6);E.vz+=dz/d*(lv>=3?9:6)}
+  }
+ }
+ shake=.2+.06*(lv-1);
 }
 function dashSlash(){
  if(!hasSkill('dash')){showMsg('Aprenda Investida Cortante na Árvore de Habilidades (T)!');return}
  if((pl.state!=='move'&&pl.state!=='guard')||pl.cds.dash>0||pl.stam<28)return;
+ const lv=skillLv('dash');
  pl.aimYaw=yaw+Math.PI;pl.face=pl.aimYaw;
- pl.state='dash';pl.t=0;pl.stam-=28;pl.idle=0;pl.cds.dash=5.5;pl.swingId++;pl.inv=.35;
+ pl.state='dash';pl.t=0;pl.stam-=28;pl.idle=0;pl.cds.dash=skillCd('dash');pl.swingId++;pl.inv=.35+.12*(lv-1);
 }
 function castNova(){
  if(!hasSkill('nova')){showMsg('Aprenda Onda de Fogo na Árvore de Habilidades (T)!');return}
  if(pl.state==='dead'||pl.cds.nova>0||pl.stam<32)return;
- pl.stam-=32;pl.idle=0;pl.cds.nova=7;shake=.28;
- const ring=new T.Mesh(new T.RingGeometry(.8,6.2,36),new T.MeshBasicMaterial({color:0xff6a1a,side:T.DoubleSide,transparent:true,opacity:.8}));
+ const lv=skillLv('nova'),rng=lv>=3?8.8:lv>=2?7.6:6.5;
+ pl.stam-=32;pl.idle=0;pl.cds.nova=skillCd('nova');shake=.28+.06*(lv-1);
+ const ring=new T.Mesh(new T.RingGeometry(.8,rng-.3,36),new T.MeshBasicMaterial({color:lv>=3?0xff3b00:0xff6a1a,side:T.DoubleSide,transparent:true,opacity:.82}));
  ring.rotation.x=-Math.PI/2;ring.position.set(pl.x,.2,pl.z);scene.add(ring);
- setTimeout(()=>scene.remove(ring),320);
- const dmg=38*(1+.15*pl.at.mag);
- for(const E of enemies)if(E.state!=='dead'&&Math.hypot(E.x-pl.x,E.z-pl.z)<6.5){
-  hurtEnemy(E,dmg,false,'#fb923c');
+ setTimeout(()=>scene.remove(ring),340);
+ const dmg=(lv>=3?64:lv>=2?50:38)*(1+.15*pl.at.mag);
+ for(const E of enemies)if(E.state!=='dead'){
+  const dx=E.x-pl.x,dz=E.z-pl.z,d=Math.hypot(dx,dz);
+  if(d<rng){
+   hurtEnemy(E,dmg,false,'#fb923c');
+   if(lv>=2){E.burnT=3.2;E.burnTick=0}
+   if(lv>=3&&d>.1&&!isBoss(E)){E.vx+=dx/d*11;E.vz+=dz/d*11}
+  }
  }
- pop(pl.x,2.6,pl.z,'ONDA DE FOGO!','#fb923c');
+ pop(pl.x,2.6,pl.z,lv>=3?'ONDA INFERNAL!':'ONDA DE FOGO!','#fb923c');
 }
 function castHeal(){
  if(!hasSkill('heal')){showMsg('Aprenda Luz Restauradora na Árvore de Habilidades (T)!');return}
  if(pl.state==='dead'||pl.cds.heal>0||pl.stam<30)return;
- pl.stam-=30;pl.idle=0;pl.cds.heal=12;
- const amt=Math.round(pl.max*.45);
+ const lv=skillLv('heal');
+ pl.stam-=30;pl.idle=0;pl.cds.heal=skillCd('heal');
+ const pct=lv>=3?.72:lv>=2?.58:.45;
+ const amt=Math.round(pl.max*pct);
  pl.hp=Math.min(pl.max,pl.hp+amt);pl.burnT=0;pl.chillT=0;updateHp();
+ if(lv>=2)pl.stam=Math.min(pl.smax,pl.stam+(lv>=3?45:25));
+ if(lv>=3)pl.inv=Math.max(pl.inv,1.5);
  pop(pl.x,2.6,pl.z,`+${amt} HP`,'#4ade80');
 }
 function updateShots(dt){
  for(let i=shots.length-1;i>=0;i--){
-  const s=shots[i],p=s.m.position;s.t+=dt;p.x+=s.vx*dt;p.z+=s.vz*dt;let used=s.t>1.6;
-  for(const E of enemies)if(!used&&E.state!=='dead'&&Math.hypot(E.x-p.x,E.z-p.z)<(isBoss(E)?2.2:1.1)){
-   const dmg=(s.kind==='frost'?24:MAGIC)*(1+.15*pl.at.mag);
-   hurtEnemy(E,dmg,false,s.kind==='frost'?'#7dd3fc':'#fb923c');
-   if(s.kind==='frost'){E.chillT=3.2;pop(E.x,2.4,E.z,'LENTO','#7dd3fc')}
-   used=true;
+  const s=shots[i],p=s.m.position;s.t+=dt;p.x+=s.vx*dt;p.z+=s.vz*dt;let used=s.t>1.8;
+  for(const E of enemies)if(!used&&E.state!=='dead'&&!s.hitIds.includes(E)&&Math.hypot(E.x-p.x,E.z-p.z)<(isBoss(E)?2.2:1.1)){
+   s.hitIds.push(E);
+   const lv=s.lv||1;
+   if(s.kind==='frost'){
+    const bonus=lv>=3&&E.chillT>0?1.35:1;
+    const dmg=(lv>=3?42:lv>=2?32:24)*(1+.15*pl.at.mag)*bonus;
+    hurtEnemy(E,dmg,bonus>1,'#7dd3fc');
+    E.chillT=lv>=3?5.2:lv>=2?4.2:3.2;
+    pop(E.x,2.4,E.z,bonus>1?'CONGELADO!':'LENTO','#7dd3fc');
+   }else{
+    const baseDmg=lv>=3?48:lv>=2?38:MAGIC;
+    const dmg=baseDmg*(1+.15*pl.at.mag);
+    hurtEnemy(E,dmg,false,'#fb923c');
+    if(lv>=2){E.burnT=3.0;E.burnTick=0}
+    if(lv>=3){
+     const ring=new T.Mesh(new T.RingGeometry(.4,3.5,24),new T.MeshBasicMaterial({color:0xff5a1a,side:T.DoubleSide,transparent:true,opacity:.75}));
+     ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.2,p.z);scene.add(ring);
+     setTimeout(()=>scene.remove(ring),240);
+     for(const E2 of enemies)if(E2!==E&&E2.state!=='dead'&&Math.hypot(E2.x-p.x,E2.z-p.z)<3.6){
+      hurtEnemy(E2,dmg*.6,false,'#fb923c');E2.burnT=3.0;E2.burnTick=0;
+     }
+    }
+   }
+   if(s.hitIds.length>=(s.pierce||1))used=true;
   }
   for(const d of dummies)if(!used&&Math.hypot(d.x-p.x,d.z-p.z)<.9){d.wob=1;d.flash=1;used=true}
   if(!used&&hitCastle(p.x,p.y,p.z,.28))used=true;
@@ -2474,15 +2546,24 @@ function update(dt){
  if(pl.state==='spin'){pl.t+=dt;if(pl.t>.42)pl.state='move'}
  if(pl.state==='dash'){
   pl.t+=dt;
+  const lv=skillLv('dash'),dd=lv>=3?62:lv>=2?48:38;
   for(const E of enemies)if(E.state!=='dead'&&E.hitId!==pl.swingId&&Math.hypot(E.x-pl.x,E.z-pl.z)<(isBoss(E)?3.0:2.1)){
-   E.hitId=pl.swingId;pl.hits++;hurtEnemy(E,38*(1+.12*pl.at.fis),Math.random()<.25,'#38bdf8');
+   E.hitId=pl.swingId;pl.hits++;hurtEnemy(E,dd*(1+.12*pl.at.fis),Math.random()<.25,'#38bdf8');
+   if(lv>=3&&!isBoss(E)){E.state='stagger';E.t=0;pop(E.x,2.4,E.z,'ATORDOADO','#fde047')}
   }
   if(pl.t>.32)pl.state='move';
  }
  if(pl.state==='roll'){pl.t+=dt;if(pl.t>.55){pl.state='move'}}
  if(pl.state==='hurt'){pl.t+=dt;if(pl.t>.35)pl.state='move'}
  pl.inv=Math.max(0,pl.inv-dt);pl.cd=Math.max(0,pl.cd-dt);updateShots(dt);updateArrows(dt);updateSpells(dt);updateWaves(dt);
- if(pl.state==='cast'){pl.t+=dt;if(pl.aimYaw!==undefined)pl.face+=ang(pl.face,pl.aimYaw)*Math.min(1,16*dt);if(!pl.shot&&pl.t>.12){pl.shot=true;fire(pl.castKind||'fireball')}if(pl.t>.35)pl.state='move'}
+ if(pl.state==='cast'){
+  pl.t+=dt;if(pl.aimYaw!==undefined)pl.face+=ang(pl.face,pl.aimYaw)*Math.min(1,16*dt);
+  const isFire=(pl.castKind||'fireball')==='fireball';
+  const rel=isFire?(.38-.05*(Math.max(1,skillLv('fireball'))-1)):.14;
+  const end=isFire?(.62-.06*(Math.max(1,skillLv('fireball'))-1)):.35;
+  if(!pl.shot&&pl.t>rel){pl.shot=true;fire(pl.castKind||'fireball')}
+  if(pl.t>end)pl.state='move';
+ }
  for(const E of enemies)updateEnemy(E,dt);
  // Animação do portão (sobe ao abrir, desce ao fechar quando o jogador está fora)
  const wantClose=!gateOpen&&(pl.z>CZ+HS+2.4||pl.z<CZ+HS-2.4);
@@ -2516,11 +2597,18 @@ function update(dt){
   d.g.rotation.z=Math.sin(time*30)*.25*d.wob;d.mt.emissive.setRGB(d.flash,0,0)}
 }
 function hitTest(){
- const DMG=[12,14,24];                                   // dano de cada golpe do combo (15% de chance de crítico, x1,5)
+ const DMG=[12,14,24];                                   // dano base de cada golpe do combo
+ const c2=skillLv('combo'),c3=skillLv('combo3');
+ const mul=pl.combo===1?(c2>=3?1.35:c2>=2?1.18:1):pl.combo===2?(c3>=3?1.45:c3>=2?1.25:1):1;
+ const critCh=.15+(pl.combo===1&&c2>=3?.1:0)+(pl.combo===2&&c3>=3?.2:0);
  for(const E of enemies){
   if(E.state==='dead'||E.hitId===pl.swingId)continue;
   const dx=E.x-pl.x,dz=E.z-pl.z,dist=Math.hypot(dx,dz);
-  if(dist<(isBoss(E)?4.0:2.9)&&(dx*Math.sin(pl.face)+dz*Math.cos(pl.face))/dist>.2){E.hitId=pl.swingId;pl.hits++;const c=Math.random()<.15;hurtEnemy(E,DMG[pl.combo]*(1+.12*pl.at.fis)*(c?1.5:1),c)}
+  if(dist<(isBoss(E)?4.0:2.9)&&(dx*Math.sin(pl.face)+dz*Math.cos(pl.face))/dist>.2){
+   E.hitId=pl.swingId;pl.hits++;const c=Math.random()<critCh;
+   hurtEnemy(E,DMG[pl.combo]*mul*(1+.12*pl.at.fis)*(c?1.5:1),c);
+   if(pl.combo===2&&c3>=2&&!isBoss(E)&&dist>.1){E.vx+=dx/dist*5;E.vz+=dz/dist*5}
+  }
  }
  for(const d of dummies){
   if(d.hitId===pl.swingId)continue;
