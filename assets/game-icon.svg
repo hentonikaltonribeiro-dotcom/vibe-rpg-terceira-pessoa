@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Ícone do RPG</title>
+  <desc id="desc">Escudo dourado com espada e olhos de criatura em um cenário medieval fantástico.</desc>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="34%" r="72%">
+      <stop offset="0" stop-color="#263a63"/>
+      <stop offset=".62" stop-color="#10182d"/>
+      <stop offset="1" stop-color="#070b17"/>
+    </radialGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9a0"/>
+      <stop offset=".28" stop-color="#d99b35"/>
+      <stop offset=".7" stop-color="#9d5c18"/>
+      <stop offset="1" stop-color="#542b12"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5e6e85"/>
+      <stop offset=".45" stop-color="#f4fbff"/>
+      <stop offset="1" stop-color="#7d8da4"/>
+    </linearGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#9a6034"/>
+      <stop offset="1" stop-color="#3f1d16"/>
+    </linearGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#000" flood-opacity=".65"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" rx="190" fill="url(#bg)"/>
+  <path d="M0 760 Q260 590 512 720 T1024 690 V1024 H0Z" fill="#080d1b" opacity=".82"/>
+  <path d="M0 810 Q220 670 430 790 T1024 760" fill="none" stroke="#30466c" stroke-width="12" opacity=".5"/>
+
+  <g filter="url(#glow)" opacity=".75">
+    <path d="M162 214 L246 122 M862 214 L778 122" stroke="#ffd66a" stroke-width="10" stroke-linecap="round"/>
+    <path d="M512 76 V168" stroke="#ffd66a" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <path d="M512 205 L790 300 V528 C790 704 675 829 512 903 C349 829 234 704 234 528 V300Z" fill="#160f16" stroke="#f4c75d" stroke-width="24" stroke-linejoin="round"/>
+    <path d="M512 244 L744 321 V525 C744 671 650 776 512 844 C374 776 280 671 280 525 V321Z" fill="url(#shield)" stroke="#6b3516" stroke-width="12"/>
+    <path d="M512 274 V809 M306 470 H718" stroke="#ffe596" stroke-width="9" opacity=".5"/>
+    <path d="M512 287 L560 414 L694 414 L586 492 L627 620 L512 545 L397 620 L438 492 L330 414 L464 414Z" fill="#f7d26b" stroke="#7c4518" stroke-width="10"/>
+  </g>
+
+  <g transform="rotate(-35 512 520)" filter="url(#shadow)">
+    <path d="M512 160 L544 207 L530 616 L512 654 L494 616 L480 207Z" fill="url(#steel)" stroke="#263448" stroke-width="10"/>
+    <path d="M512 178 L512 612" stroke="#fff" stroke-width="8" opacity=".7"/>
+    <path d="M445 635 H579 L600 672 H424Z" fill="#d69734" stroke="#4d2915" stroke-width="10"/>
+    <path d="M484 680 H540 V790 H484Z" fill="url(#leather)" stroke="#351b17" stroke-width="10"/>
+    <path d="M472 790 H552 L512 842Z" fill="#d69734" stroke="#4d2915" stroke-width="10"/>
+  </g>
+
+  <g transform="translate(0 12)">
+    <path d="M330 810 Q350 670 430 626 Q512 580 594 626 Q674 670 694 810 Q612 862 512 872 Q412 862 330 810Z" fill="#11101a" stroke="#07080f" stroke-width="12"/>
+    <path d="M378 736 Q420 674 470 686" fill="none" stroke="#713c28" stroke-width="34" stroke-linecap="round"/>
+    <path d="M646 736 Q604 674 554 686" fill="none" stroke="#713c28" stroke-width="34" stroke-linecap="round"/>
+    <path d="M405 755 Q454 711 488 738" fill="none" stroke="#ffcf49" stroke-width="18" stroke-linecap="round" filter="url(#glow)"/>
+    <path d="M619 755 Q570 711 536 738" fill="none" stroke="#ffcf49" stroke-width="18" stroke-linecap="round" filter="url(#glow)"/>
+    <circle cx="455" cy="746" r="8" fill="#fff4b0"/>
+    <circle cx="569" cy="746" r="8" fill="#fff4b0"/>
+  </g>
+
+  <circle cx="512" cy="512" r="457" fill="none" stroke="#f2c45a" stroke-width="12" opacity=".8"/>
+  <circle cx="512" cy="512" r="476" fill="none" stroke="#6c4825" stroke-width="5" opacity=".8"/>
+</svg>
