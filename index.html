@@ -159,7 +159,7 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 <div id="status-fx"></div>
 <div id="skbar"></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.15 · [gemini] lobo chefe articulado, sons, fix noite 15/ctrl+w e mouse · 2026-12-26</div>
+<div id="ver">v0.16 · [claude] castelo: cristal sólido, trono, mezanino com escada, tochas e móveis · 2026-12-27</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p></div></div>
 <div id="credits" hidden><div>
@@ -468,7 +468,7 @@ const castleDarkMat=tmat(castleDarkTex,{bumpMap:bmpStone,bumpScale:.03,roughness
 const castleFloorMat=tmat(castleFloorTex,{bumpMap:bmpStone,bumpScale:.018,roughness:.92});
 const bannerMat=tmat(paintCloth('#2d5ec4','#4b7ee6','#1d3f8a',84,{border:true,stitch:true}),{bumpMap:bmpCloth,bumpScale:.015,roughness:.76});
 const goldTrimMat=CHAR_M.heroGold;
-const obst=[],plats=[],dummies=[];                  // obstáculos redondos, plataformas/muralhas e bonecos (removidos)
+const obst=[],plats=[],rails=[],dummies=[];     // rails: grades que bloqueiam movimento mas não projéteis                  // obstáculos redondos, plataformas/muralhas e bonecos (removidos)
 // Castelo com pátio grande para boss fight (centro 0, -42; área interna 41x41 m)
 const CZ=-42,HS=22,HT=1.5,WH=4.2,GATE_HW=4;
 function addSolid(x,z,hw,hd,top,m){
@@ -526,6 +526,7 @@ const crystalBase=tbox(2.5,.35,2.5,castleDarkMat,0,.18,0);
 const crystalCore=new T.Mesh(new T.OctahedronGeometry(1.05,1),crystalMat);
 crystalCore.position.y=1.55;crystalCore.scale.set(.72,1.45,.72);crystalCore.castShadow=true;
 crystalGrp.add(crystalBase,crystalCore);crystalGrp.position.set(CRYSTAL_X,0,CRYSTAL_Z);scene.add(crystalGrp);
+const crystalObst={x:CRYSTAL_X,z:CRYSTAL_Z,r:1.15,off:false};obst.push(crystalObst);   // o cristal agora bloqueia herói e inimigos
 const crystalLight=new T.PointLight(0x35d9ff,2.2,10);crystalLight.position.set(CRYSTAL_X,2.1,CRYSTAL_Z);scene.add(crystalLight);
 // ---------- Melhorias visuais do castelo (Muralhas, Portão, Balestras e Atiradores) ----------
 const wallUpg=[new T.Group(),new T.Group(),new T.Group()];
@@ -624,6 +625,94 @@ for(const sx of[-1,1]){
  // Patamar superior ligando a escada diretamente ao passadiço da muralha
  addSolid(sx*(HS-2.25),startZ-steps*stepD-.9,2.25,1.4,WH,castleDarkMat);
 }
+// ---------- Interior do castelo: salão do trono, mezanino (2º andar), pilares, tochas e móveis ----------
+const redClothMat=tmat(paintCloth('#a31d2a','#c83a47','#6e1119',90,{border:true,stitch:true}),{bumpMap:bmpCloth,bumpScale:.015,roughness:.78});
+const rugMat=tmat(paintCloth('#8e1b26','#b02e3a','#5e0f18',91,{border:true,stitch:true}),{bumpMap:bmpCloth,bumpScale:.012,roughness:.85});
+const woodMat=CHAR_M.shieldWood,ironMat=CHAR_M.swordGuard,leatherMat=CHAR_M.heroLeather;
+const MZ0=CZ-HS+HT,MZF=-52,MZ=(MZ0+MZF)/2,MHD=(MZF-MZ0)/2,MTOP=WH,MBOT=3.7;   // mezanino: laje a 4,2 m, do fundo até z=-52
+const decor={flames:[],lights:[]};
+const flameOuter=new T.MeshBasicMaterial({color:0xffa030}),flameInner=new T.MeshBasicMaterial({color:0xffe08a});
+function addFlame(g,x,y,z,s=1){
+ const o=new T.Mesh(new T.ConeGeometry(.14*s,.42*s,7),flameOuter),i=new T.Mesh(new T.ConeGeometry(.08*s,.26*s,6),flameInner);
+ o.position.set(x,y+.21*s,z);i.position.set(x,y+.14*s,z);g.add(o,i);decor.flames.push({m:o,ph:Math.random()*6},{m:i,ph:Math.random()*6});
+}
+function addFireLight(g,x,y,z,base){const l=new T.PointLight(0xff9a3c,base,14,2);l.position.set(x,y,z);g.add(l);decor.lights.push({l,base,ph:Math.random()*6})}
+// Tocha de parede: ry gira para o lado do pátio (0 = olha para +z)
+function addWallTorch(x,y,z,ry,light){
+ const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;
+ g.add(tbox(.14,.14,.4,ironMat,0,0,.2),new T.Mesh(new T.CylinderGeometry(.05,.07,.75,8),leatherMat));
+ g.children[1].position.set(0,.3,.4);g.children[1].castShadow=true;
+ addFlame(g,0,.68,.4);if(light)addFireLight(g,0,1.1,.5,light);scene.add(g);
+}
+function addBrazier(x,z,y,light){
+ const g=new T.Group();g.position.set(x,y,z);
+ const bowl=new T.Mesh(new T.CylinderGeometry(.6,.35,.5,10),ironMat);bowl.position.y=.85;bowl.castShadow=true;g.add(bowl);
+ for(const[lx,lz]of[[.3,.3],[-.3,.3],[.3,-.3],[-.3,-.3]])g.add(tbox(.1,.7,.1,ironMat,lx,.35,lz));
+ addFlame(g,0,1.1,0,1.7);if(light)addFireLight(g,0,1.8,0,light);scene.add(g);obst.push({x,z,r:.6,top:y+1.4,bot:y>0?y:undefined});
+}
+// Laje do mezanino com vão livre embaixo (fica transparente quando o herói está debaixo dela)
+const slabTex=castleFloorTex.clone();slabTex.wrapS=slabTex.wrapT=T.RepeatWrapping;slabTex.repeat.set(8,2);slabTex.needsUpdate=true;
+const slabMat=tmat(slabTex,{roughness:.9,transparent:true});
+scene.add(tbox(HS*2-HT*2,MTOP-MBOT,MHD*2,slabMat,0,(MTOP+MBOT)/2,MZ));
+plats.push({x:0,z:MZ,hw:HS-HT,hd:MHD,top:MTOP,bot:MBOT});
+// Duas escadas de 14 degraus de 0,30 m até o mezanino
+for(const sx of[-1,1])for(let i=0;i<14;i++)addSolid(sx*14,-40-(i+.5)*.9,1.5,.47,(i+1)*.3,i%2?castleDarkMat:castleMat);
+// Grade na frente do mezanino, com abertura para as escadas
+for(const[a,b]of[[-20.5,-15.5],[-12.5,12.5],[15.5,20.5]]){
+ const len=b-a,cx=(a+b)/2;
+ scene.add(tbox(len,.12,.14,goldTrimMat,cx,MTOP+1.05,MZF),tbox(len,.08,.1,ironMat,cx,MTOP+.55,MZF));
+ for(let px=a;px<=b+.01;px+=2.5)scene.add(tbox(.14,1.1,.14,castleDarkMat,px,MTOP+.55,MZF));
+ rails.push({x:cx,z:MZF,hw:len/2,hd:.14,base:MTOP,top:MTOP+2.3});   // base: só bloqueia quem está no andar de cima
+}
+// Pilares sob a borda do mezanino, com tochas nos do meio
+for(const px of[-18,-10,-3,3,10,18]){
+ const c=new T.Mesh(new T.CylinderGeometry(.5,.58,3.3,12),castleMat);c.position.set(px,2.05,-52.5);c.castShadow=c.receiveShadow=true;
+ scene.add(c,tbox(1.5,.4,1.5,castleDarkMat,px,.2,-52.5),tbox(1.5,.4,1.5,castleDarkMat,px,3.5,-52.5));
+ obst.push({x:px,z:-52.5,r:.7,top:MBOT});
+ if(Math.abs(px)===3||Math.abs(px)===10)addWallTorch(px,2.4,-51.85,Math.PI,Math.abs(px)===3?1.2:0);
+}
+// Tapete real do portão até o trono
+scene.add(tbox(3.2,.04,35,rugMat,0,.05,-39.5),tbox(.1,.05,35,goldTrimMat,-1.55,.05,-39.5),tbox(.1,.05,35,goldTrimMat,1.55,.05,-39.5));
+// Trono sobre um pedestal de dois degraus, junto à muralha norte
+addSolid(0,-59.6,4.4,2.9,.3,castleDarkMat);addSolid(0,-60.6,3.2,1.9,.6,castleMat);
+{
+ const t=new T.Group();t.position.set(0,.6,-61.2);
+ t.add(tbox(1.5,.55,1.1,woodMat,0,.28,0),tbox(1.1,.16,.9,redClothMat,0,.62,.02),tbox(1.6,2.6,.3,woodMat,0,1.6,-.5),tbox(1.3,2.2,.06,redClothMat,0,1.6,-.33));
+ t.add(tbox(.22,.7,.9,woodMat,-.78,.7,0),tbox(.22,.7,.9,woodMat,.78,.7,0),tbox(1.7,.14,.34,goldTrimMat,0,2.95,-.5),tbox(.18,.5,.34,goldTrimMat,-.8,2.7,-.5),tbox(.18,.5,.34,goldTrimMat,.8,2.7,-.5),tbox(.18,.5,.34,goldTrimMat,0,3.1,-.5));
+ scene.add(t);plats.push({x:0,z:-61.2,hw:.95,hd:.85,top:1.2});
+}
+addBrazier(-6.2,-59.4,0,1.4);addBrazier(6.2,-59.4,0,1.4);
+// Estandartes na muralha norte e tochas de parede
+for(const bx of[-14,-8.5,8.5,14]){scene.add(tbox(1.5,3,.08,redClothMat,bx,1.95,MZ0+.05),tbox(1.7,.14,.14,goldTrimMat,bx,3.5,MZ0+.1))}
+for(const tx of[-17,-11,11,17])addWallTorch(tx,2.4,MZ0+.05,0,0);
+for(const sx of[-1,1])for(const tz of[-47,-56])addWallTorch(sx*(HS-HT)-sx*.05,2.4,tz,-sx*Math.PI/2,0);
+for(const tx of[-16,-9,9,16])addWallTorch(tx,2.6,CZ+HS-HT-.05,Math.PI,0);
+// Móveis do salão
+function addTable(x,z,len,wid,y,m){
+ const g=new T.Group();g.position.set(x,y,z);
+ g.add(tbox(len,.12,wid,m,0,.9,0));
+ for(const[lx,lz]of[[1,1],[1,-1],[-1,1],[-1,-1]])g.add(tbox(.14,.9,.14,m,lx*(len/2-.2),.45,lz*(wid/2-.15)));
+ scene.add(g);plats.push({x,z,hw:len/2,hd:wid/2,top:y+.96,bot:y>0?y:undefined});
+}
+function addBench(x,z,len,y){addTable(x,z,len,.5,y,woodMat);plats[plats.length-1].top=y+.5;const g=scene.children[scene.children.length-1];g.children[0].position.y=.4;g.children.slice(1).forEach(c=>{c.scale.y=.5;c.position.y=.22})}
+function addBarrel(x,z,y){const b=new T.Mesh(new T.CylinderGeometry(.45,.4,.9,10),woodMat);b.position.set(x,y+.45,z);b.castShadow=true;scene.add(b,tbox(.95,.07,.95,ironMat,x,y+.55,z));obst.push({x,z,r:.5,top:y+.9,bot:y>0?y:undefined})}
+function addChest(x,z,y,ry){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;g.add(tbox(1.2,.6,.7,woodMat,0,.3,0),tbox(1.24,.16,.74,goldTrimMat,0,.65,0),tbox(.16,.2,.04,goldTrimMat,0,.5,.37));scene.add(g);plats.push({x,z,hw:.65,hd:.4,top:y+.7,bot:y>0?y:undefined})}
+function addRack(x,z,y,ry){const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;g.add(tbox(2,.1,.5,woodMat,0,.3,0),tbox(2,.1,.1,woodMat,0,1.6,-.2),tbox(.12,1.7,.12,woodMat,-.95,.85,-.2),tbox(.12,1.7,.12,woodMat,.95,.85,-.2));
+ for(const sx of[-.6,0,.6]){g.add(tbox(.08,1.3,.04,CHAR_M.swordBlade,sx,.95,-.1),tbox(.3,.07,.07,ironMat,sx,1.55,-.1))}scene.add(g);plats.push({x,z,hw:1,hd:.3,top:y+1.7,bot:y>0?y:undefined})}
+// Térreo, sob o mezanino
+addRack(-17,-60,0,0);addRack(17,-60,0,0);addBarrel(-18.5,-55,0);addBarrel(-17.4,-56,0);addBarrel(18.4,-55,0);addChest(-12,-61.5,0,0);addChest(12,-61.5,0,0);
+// Mezanino (2º andar): mesa de banquete, bancos, tochas e baús
+addTable(0,-58,9,1.5,MTOP,woodMat);addBench(0,-59.3,9,MTOP);addBench(0,-56.7,9,MTOP);
+for(const dx of[-3,0,3]){scene.add(tbox(.3,.05,.3,CHAR_M.shieldBoss,dx,MTOP+.98,-58),tbox(.12,.3,.12,castleMat,dx+1.2,MTOP+1.1,-58.1));addFlame(scene,dx+1.2,MTOP+1.25,-58.1,.35)}
+addBrazier(-9,-55,MTOP,1.1);addBrazier(9,-55,MTOP,1.1);
+addBarrel(-18.8,-60,MTOP);addBarrel(-17.7,-61,MTOP);addChest(18,-60,MTOP,0);addRack(-14,-61.7,MTOP,0);addRack(14,-61.7,MTOP,0);
+function updateDecor(dt){
+ const t=performance.now()/1000;
+ for(const f of decor.flames)f.m.scale.set(1+.1*Math.sin(t*14+f.ph),1+.22*Math.sin(t*11+f.ph*2),1+.1*Math.cos(t*13+f.ph));
+ for(const L of decor.lights)L.l.intensity=L.base*(.7+1.3*skyMix)*(.92+.08*Math.sin(t*9+L.ph)+.04*Math.sin(t*23+L.ph));
+ const sob=Math.abs(pl.x)<HS-HT&&pl.z<MZF&&pl.z>MZ0&&pl.y<3.3;   // herói debaixo do mezanino: a laje fica transparente
+ slabMat.opacity+=((sob?.2:1)-slabMat.opacity)*Math.min(1,dt*6);
+}
 // Árvores apenas fora do castelo e da área inicial
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 for(let i=0;i<45;i++){
@@ -666,7 +755,7 @@ function setGateOpen(open){
  gateOpen=!!open;gatePlat.off=gateOpen;
 }
 function setCrystalVisible(){
- const alive=crystalHp>0;crystalGrp.visible=alive;crystalLight.visible=alive;
+ const alive=crystalHp>0;crystalGrp.visible=alive;crystalLight.visible=alive;crystalObst.off=!alive;
  crystalMat.emissiveIntensity=alive?1.8:.05;
 }
 function applyCastleVisuals(){
@@ -738,6 +827,7 @@ function updateDayNight(dt){
  sun.color.copy(DAY_SUN).lerp(NIGHT_SUN,skyMix);
  sun.intensity=.9-.55*skyMix;
  hemi.intensity=.9-.52*skyMix;
+ updateDecor(dt);
  updateDayHud();
 }
 function startNight(){
@@ -2884,15 +2974,21 @@ function moveDir(){
 }
 // ---------- Física e colisões ----------
 function resolveWallColl(ent,r,y){
- for(const o of obst){const dx=ent.x-o.x,dz=ent.z-o.z,d=Math.hypot(dx,dz),m=o.r+r;if(d<m&&d>0){ent.x=o.x+dx/d*m;ent.z=o.z+dz/d*m}}
+ for(const o of obst){if(o.off||(o.top!==undefined&&y>=o.top-.35)||(o.bot!==undefined&&y+1.9<=o.bot))continue;const dx=ent.x-o.x,dz=ent.z-o.z,d=Math.hypot(dx,dz),m=o.r+r;if(d<m&&d>0){ent.x=o.x+dx/d*m;ent.z=o.z+dz/d*m}}
  for(const p of plats){                     // bate de lado nas paredes, torres e degraus mais altos que o pé
   if(p.off||y>=p.top-.35)continue;
+  if(p.bot!==undefined&&y+1.9<=p.bot)continue;      // passa por baixo de lajes (andar de cima)
+  const ox=p.hw+r-Math.abs(ent.x-p.x),oz=p.hd+r-Math.abs(ent.z-p.z);
+  if(ox>0&&oz>0){if(ox<oz)ent.x+=Math.sign(ent.x-p.x||1)*ox;else ent.z+=Math.sign(ent.z-p.z||1)*oz}
+ }
+ for(const p of rails){                     // grades do andar de cima: bloqueiam quem está no andar, não os projéteis
+  if(y<p.base-.35||y>=p.top-.35)continue;
   const ox=p.hw+r-Math.abs(ent.x-p.x),oz=p.hd+r-Math.abs(ent.z-p.z);
   if(ox>0&&oz>0){if(ox<oz)ent.x+=Math.sign(ent.x-p.x||1)*ox;else ent.z+=Math.sign(ent.z-p.z||1)*oz}
  }
 }
 function hitCastle(px,py,pz,r){
- for(const p of plats)if(!p.off&&py<=p.top+r&&Math.abs(px-p.x)<p.hw+r&&Math.abs(pz-p.z)<p.hd+r)return true;
+ for(const p of plats)if(!p.off&&py<=p.top+r&&!(p.bot!==undefined&&py<p.bot-r)&&Math.abs(px-p.x)<p.hw+r&&Math.abs(pz-p.z)<p.hd+r)return true;
  return false;
 }
 function floorAt(x,z,y){let f=0;for(const p of plats)if(!p.off&&Math.abs(x-p.x)<p.hw&&Math.abs(z-p.z)<p.hd&&y>=p.top-.35)f=Math.max(f,p.top);return f}
