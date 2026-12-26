@@ -17,13 +17,43 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 .box{background:var(--panel);border-radius:10px;padding:8px 12px}
 .bar{width:180px;height:12px;background:#0006;border-radius:6px;overflow:hidden}
 #st{display:block;height:100%;width:100%;background:#7ddc6a}
-#ov,#end,#up,#inv,#def,#pause,#cfg,#saves{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0008;cursor:pointer;text-align:center}
+#ov,#end,#up,#inv,#def,#tree,#credits,#pause,#cfg,#saves{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0008;cursor:pointer;text-align:center}
 #ov div,#end div{background:var(--panel);padding:20px 28px;border-radius:14px}
-#ov[hidden],#end[hidden],#up[hidden],#inv[hidden],#def[hidden],#pause[hidden],#cfg[hidden],#saves[hidden]{display:none}
-#up>div,#inv>div,#def>div,#pause>div,#cfg>div,#saves>div{background:var(--panel);padding:20px 26px;border-radius:14px;min-width:290px;cursor:default;box-shadow:0 12px 36px #0008;border:1px solid #ffffff1c}
+#ov[hidden],#end[hidden],#up[hidden],#inv[hidden],#def[hidden],#tree[hidden],#credits[hidden],#pause[hidden],#cfg[hidden],#saves[hidden]{display:none}
+#up>div,#inv>div,#def>div,#tree>div,#credits>div,#pause>div,#cfg>div,#saves>div{background:var(--panel);padding:20px 26px;border-radius:14px;min-width:290px;cursor:default;box-shadow:0 12px 36px #0008;border:1px solid #ffffff1c}
+#credits>div{max-width:520px;padding:32px 36px;border-color:#ffd23f55;box-shadow:0 16px 48px #000c}
+#credits h2{margin:0 0 12px;font-size:1.85rem;color:#ffd23f;text-shadow:0 2px 10px #ffd23f44}
+#credits .cr-msg{font-size:1.15rem;line-height:1.5;margin:14px 0 22px;color:#e2f0ff}
 #up>div{min-width:390px;max-width:92vw}
 #inv>div{min-width:520px;max-width:94vw}
 #def>div{min-width:440px;max-width:94vw}
+#tree>div{min-width:600px;max-width:95vw}
+.tree-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;text-align:left}
+.tree-col{background:#0004;border:1px solid #ffffff16;border-radius:12px;padding:12px}
+.tree-col h3{margin:0 0 10px;font-size:.98rem;display:flex;align-items:center;gap:6px}
+.sk-node{position:relative;display:flex;align-items:center;gap:10px;background:#ffffff0d;border:1px solid #ffffff1e;border-radius:10px;padding:9px 10px;margin:10px 0 0}
+.sk-node.owned{border-color:#4ade80aa;background:#16a34a24}
+.sk-node.locked{opacity:.52}
+.sk-node .sk-ic{width:34px;height:34px;border-radius:9px;background:#0006;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.sk-node .sk-mid{flex:1;min-width:0}
+.sk-node b{display:block;font-size:.88rem}
+.sk-node small{display:block;font-size:.73rem;opacity:.78;line-height:1.25}
+.sk-node .sk-req{color:#fbbf24;font-size:.69rem;margin-top:2px}
+.sk-node button{border:0;border-radius:8px;padding:7px 10px;background:#3b82f6;color:#fff;font:700 11px/1 system-ui,sans-serif;cursor:pointer;flex:none}
+.sk-node button:hover:not(:disabled){background:#2563eb}
+.sk-node button:disabled{opacity:.4;cursor:default;background:#ffffff22}
+.sk-node.owned button{background:#16a34a99;opacity:1}
+.sk-link{width:2px;height:10px;background:#ffffff30;margin:0 auto 0 26px}
+.sk-link.on{background:#4ade80}
+#skbar{position:fixed;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:7px;pointer-events:none}
+.sk-slot{width:48px;height:48px;border-radius:10px;background:var(--panel);border:1px solid #ffffff28;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-size:18px;overflow:hidden}
+.sk-slot.locked{opacity:.32;filter:grayscale(1)}
+.sk-slot small{font-size:9px;line-height:1;opacity:.85;font-weight:700;margin-top:1px}
+.sk-slot .cd{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+.sk-slot .cd[hidden]{display:none}
+#status-fx{position:fixed;left:12px;top:calc(68px + env(safe-area-inset-top,0px));display:flex;gap:6px;pointer-events:none}
+.fx-pill{padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:700;background:#000a;border:1px solid #ffffff30}
+.fx-burn{color:#fb923c;border-color:#fb923c88}.fx-chill{color:#7dd3fc;border-color:#7dd3fc88}
 #dayhud{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));background:var(--panel);padding:9px 13px;border-radius:10px;min-width:205px;font-size:.82rem;pointer-events:none;border:1px solid #ffffff1a}
 #dayhud .dh-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;margin-bottom:4px}
 #dayhud .dh-gold{color:#ffd23f}
@@ -103,6 +133,11 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 #msg[hidden]{display:none}
 #fl{position:fixed;inset:0;pointer-events:none;background:radial-gradient(transparent 40%,#d00a);opacity:0;transition:opacity .3s}
 #dot{position:fixed;left:50%;top:38%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 0 3px rgba(0,0,0,.7);pointer-events:none}
+#upd-box{margin:8px 0 4px;padding:8px 10px;border:1px solid #ffffff24;border-radius:8px;background:#0e1420cc;font-size:.82rem;text-align:center}
+#upd-box .upd-bar{height:6px;margin-top:6px;background:#263042;border-radius:4px;overflow:hidden}
+#upd-box .upd-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#60a5fa);transition:width .2s}
+#upd-toast{position:fixed;left:16px;bottom:34px;z-index:25;max-width:300px;padding:10px 14px;border:1px solid #38bdf888;border-radius:10px;background:#0e1420ee;color:#eef4ff;font-size:.85rem;box-shadow:0 8px 24px #00000080}
+#upd-toast .mbtn{margin-top:8px;padding:7px 10px;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -119,17 +154,32 @@ canvas{display:block;width:100%;height:100%;cursor:none}
  <div class="dh-bar"><i id="dh-cb" style="width:100%;background:#67e8f9"></i></div>
  <small id="dh-sub">B castelo · N iniciar noite</small>
 </div>
-<div id="boss" hidden><small><b>Lobo Gigante das Sombras</b></small><div class="bar"><i id="bh"></i></div></div>
+<div id="boss" hidden><small><b id="boss-name">Lobo Gigante das Sombras</b></small><div class="bar"><i id="bh"></i></div></div>
 <div id="msg" hidden></div>
-<div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E fogo · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.08 · [gpt] fallback visível para inimigos 3D · 2026-12-22</div>
+<div id="status-fx"></div>
+<div id="skbar"></div>
+<div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
+<div id="ver">v0.13 · [gemini] instalador NSIS e atualização automática · 2026-12-25</div>
 <div id="fl"></div>
-<div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 15s</p></div></div>
+<div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p></div></div>
+<div id="credits" hidden><div>
+ <h2>Vitória!</h2>
+ <p style="margin:0;opacity:.85">Você derrotou o Troll Gigante e protegeu o castelo nas 15 noites!</p>
+ <p class="cr-msg">obrigado por jogar esse jogo feito sem IAs</p>
+ <button class="mbtn pri" id="btn-cr-replay">Jogar novamente</button>
+ <button class="mbtn" id="btn-cr-close">Continuar no castelo</button>
+</div></div>
 <div id="up" hidden><div>
  <div class="up-head"><div><h2 style="margin:0;font-size:1.25rem">Atributos</h2><small id="up-lv" style="opacity:.8">Nível 1</small></div><span class="pts-badge" id="pts">0 pontos</span></div>
  <div class="up-xp"><i id="up-xpb" style="width:0"></i></div>
  <div id="rows"></div>
- <small style="display:block;margin-top:10px;opacity:.75">P, U, Tab ou Esc fecha · teclas 1 a 6 distribuem os pontos</small>
+ <button class="mbtn" id="btn-open-tree" style="margin-top:10px;background:#3b82f633;border:1px solid #6bb6ff55">Abrir Árvore de Habilidades (T)</button>
+ <small style="display:block;margin-top:6px;opacity:.75">P, U, Tab ou Esc fecha · teclas 1 a 6 distribuem os pontos</small>
+</div></div>
+<div id="tree" hidden><div>
+ <div class="up-head"><div><h2 style="margin:0;font-size:1.25rem">Árvore de Habilidades</h2><small style="opacity:.8">Comece sem poderes e evolua golpes de espada e magias</small></div><span class="pts-badge" id="sk-pts">0 pts hab.</span></div>
+ <div class="tree-grid" id="tree-grid"></div>
+ <small style="display:block;margin-top:10px;opacity:.75">T ou Esc fecha · ganha +1 ponto de atributo e +1 de habilidade por nível</small>
 </div></div>
 <div id="inv" hidden><div>
  <div class="up-head"><h2 style="margin:0;font-size:1.25rem">Inventário</h2><small style="opacity:.75">I ou Esc fecha</small></div>
@@ -171,17 +221,20 @@ canvas{display:block;width:100%;height:100%;cursor:none}
  <div class="up-head"><div><h2 style="margin:0;font-size:1.25rem">Defesas do Castelo</h2><small id="def-day" style="opacity:.8">Dia 1 · Preparação</small></div><span class="pts-badge" id="def-gold" style="border-color:#ffd23f88;color:#ffd23f;background:#ffd23f22">120 ouro</span></div>
  <div id="def-rows"></div>
  <button class="mbtn pri" id="btn-night" style="margin-top:10px">Iniciar Noite (N)</button>
- <small style="display:block;margin-top:6px;opacity:.75">B ou Esc fecha · a cada 3 noites o Lobo Chefe invade junto da horda</small>
+ <small style="display:block;margin-top:6px;opacity:.75">B ou Esc fecha · chefes a cada 5 noites: Lobo (5), Aranha (10) e Troll (15)</small>
 </div></div>
 <div id="pause" hidden><div>
  <h2>Pausado</h2>
  <button class="mbtn pri" id="btn-res">Continuar</button>
  <button class="mbtn" id="btn-cfg">Configurações</button>
+ <button class="mbtn" id="btn-upd">Verificar atualização</button>
+ <div id="upd-box" hidden><span id="upd-msg"></span><div class="upd-bar" id="upd-bar-wrap" hidden><i id="upd-bar"></i></div></div>
  <button class="mbtn" id="btn-sav">Salvar agora</button>
  <button class="mbtn" id="btn-load">Carregar jogo</button>
  <button class="mbtn dng" id="btn-exit">Sair do jogo</button>
  <small class="save-note">Três slots disponíveis. O slot ativo salva automaticamente.</small>
 </div></div>
+<div id="upd-toast" hidden><div id="upd-toast-msg"></div><button class="mbtn pri" id="btn-upd-install">Atualizar e reiniciar</button></div>
 <div id="saves" hidden><div>
  <h2 id="saves-title">Salvar / carregar jogo</h2>
  <p class="save-note">Renomeie um slot e escolha Salvar ou Carregar.</p>
@@ -373,6 +426,18 @@ const CHAR_M={
  wolfDark:tmat(paintWolfFur('#202329','#3f4450','#111317','#5c6373',63,{thick:true}),{bumpMap:bmpFur,bumpScale:.044,roughness:.8}),
  wolfNose:new T.MeshStandardMaterial({color:0x141518,roughness:.2,metalness:.08}),
  wolfEye:tmat(paintEye('#ff5020','#180202',true,true),{roughness:.12,metalness:.06}),
+ spiderBody:new T.MeshStandardMaterial({color:0x231b29,roughness:.55,metalness:.18}),
+ spiderMark:new T.MeshStandardMaterial({color:0x9b1c1c,emissive:0x2a0404,roughness:.45}),
+ spiderEye:new T.MeshStandardMaterial({color:0xff2a2a,emissive:0xff1111,roughness:.1}),
+ goblinBand:new T.MeshStandardMaterial({color:0xb91c1c,roughness:.75}),
+ goblinDarkArmor:tmat(paintMetal('#424852','#6b7280','#22262e',91,{boss:true}),{bumpMap:bmpMetal,bumpScale:.02,roughness:.4,metalness:.72}),
+ fireRobe:tmat(paintCloth('#7f1d1d','#b91c1c','#450a0a',92,{folds:true,border:true}),{bumpMap:bmpCloth,bumpScale:.02,roughness:.8}),
+ iceRobe:tmat(paintCloth('#1e3a8a','#2563eb','#172554',93,{folds:true,border:true}),{bumpMap:bmpCloth,bumpScale:.02,roughness:.8}),
+ fireOrb:new T.MeshStandardMaterial({color:0xff9a2a,emissive:0xff4500,emissiveIntensity:1.5,roughness:.2}),
+ iceOrb:new T.MeshStandardMaterial({color:0x7dd3fc,emissive:0x0284c7,emissiveIntensity:1.5,roughness:.15}),
+ mageSkin:tmat(paintSkin('#d8c4b0','#efe0cf','#ad9884',94),{bumpMap:bmpSkin,bumpScale:.006,roughness:.65}),
+ trollSkin:tmat(paintSkin('#4e6644','#68835b','#34472c',95),{bumpMap:bmpSkin,bumpScale:.024,roughness:.78}),
+ trollClub:tmat(paintWood('#5c524a','#7a6e64','#3a332d',96,{bands:true,wrap:true}),{bumpMap:bmpWood,bumpScale:.04,roughness:.92}),
  dummyTex:paintWood('#c79a5b','#dfb578','#9a713c',31,{planks:true,wrap:true})
 };
 
@@ -572,7 +637,7 @@ for(let i=0;i<45;i++){
 }
 
 // ---------- Inimigos ----------
-const enemies=[],pops=[],arrows=[],SPAWNS=[[-10,-9],[10,-9],[0,-12]],ARCHERS=[[-16,-14],[16,-14]];
+const enemies=[],pops=[],arrows=[],espells=[],SPAWNS=[[-10,-9],[10,-9],[0,-12]],ARCHERS=[[-16,-14],[16,-14]];
 // Goblin: 60 de vida. Golpe de clava causa 15 de dano e a investida causa 20.
 function makeEnemy(x,z){
  const g=new T.Group(),b=new T.Group();b.position.y=.8;g.add(b);
@@ -627,11 +692,12 @@ function updateDayHud(){
  $('dh-gb').style.width=`${Math.max(0,gateHp/gateMax*100)}%`;
  $('dh-ct').textContent=`${Math.ceil(crystalHp)}/${crystalMax}`;
  $('dh-cb').style.width=`${Math.max(0,crystalHp/crystalMax*100)}%`;
- $('dh-sub').textContent=phase==='day'?'B castelo · N iniciar noite':(day%3===0?'Noite de Chefe!':'Defenda o castelo!');
+ $('dh-sub').textContent=phase==='day'?'B castelo · N iniciar noite':(day%5===0?'Noite de Chefe!':'Defenda o castelo!');
 }
 function resetRun(reason){
  for(const E of enemies){scene.remove(E.g);E.bar.remove()}enemies.length=0;
  for(const a of arrows)scene.remove(a.m);arrows.length=0;
+ for(const sp of espells)scene.remove(sp.m);espells.length=0;
  for(const w of waves)scene.remove(w.m);waves.length=0;
  for(const bt of bolts)scene.remove(bt.m);bolts.length=0;
  day=1;dayT=60;gold=120;phase='day';
@@ -681,21 +747,47 @@ function startNight(){
  if(gateHp>0)setGateOpen(false);
  for(const E of enemies){scene.remove(E.g);E.bar.remove()}enemies.length=0;
  for(const a of arrows)scene.remove(a.m);arrows.length=0;
+ for(const sp of espells)scene.remove(sp.m);espells.length=0;
  for(const w of waves)scene.remove(w.m);waves.length=0;
- const nGob=Math.min(10,2+day),nArc=Math.min(6,1+Math.floor(day/2));
- for(let i=0;i<nGob;i++){
-  const x=(Math.random()-.5)*28,z=-6-Math.random()*9;
-  makeEnemy(x,z);
- }
- for(let i=0;i<nArc;i++){
-  const x=(Math.random()-.5)*30,z=-11-Math.random()*6;
-  makeArcher(x,z);
- }
- if(day%3===0){
+ const rx=()=>((Math.random()-.5)*30),rz=()=>(-6-Math.random()*11);
+ // Noites de chefe: cada chefe vem SOMENTE com sua variante menor como escolta.
+ if(day===5){
   makeWolfBoss(0,-4);
-  showMsg(`Noite ${day}: Invasão com o Lobo Gigante!`);
+  for(let i=0;i<5;i++)makeWolfPup(rx(),rz());
+  showMsg('Noite 5 · CHEFE: Lobo Gigante das Sombras + 5 lobinhos!');
+ }else if(day===10){
+  makeSpiderBoss(0,-4);
+  for(let i=0;i<7;i++)makeSpider(rx(),rz());
+  showMsg('Noite 10 · CHEFE: Aranha Articulada Gigante + 7 aranhinhas!');
+ }else if(day===15){
+  makeTrollBoss(0,-4);
+  for(let i=0;i<3;i++)makeEnemy(rx(),rz());
+  for(let i=0;i<2;i++)makeGoblinVariant(rx(),rz(),'goblin_shield');
+  for(let i=0;i<2;i++)makeGoblinVariant(rx(),rz(),'goblin_greatsword');
+  for(let i=0;i<2;i++)makeGoblinVariant(rx(),rz(),'goblin_dual');
+  showMsg('Noite 15 · CHEFE FINAL: Troll Gigante + 9 goblins!');
  }else{
-  showMsg(`Noite ${day}: ${nGob} goblins e ${nArc} arqueiros!`);
+  // Progressão gradual das noites: poucos monstros/variantes no início, mais inimigos e novas variantes a cada noite.
+  const nGob=Math.min(6,1+Math.ceil(day/3));
+  const nSpid=Math.min(7,1+Math.ceil(day/2));
+  const nArc=day>=2?Math.min(4,Math.floor((day+1)/3)):0;
+  const nPup=day>=3?Math.min(4,Math.floor((day-1)/2)):0;
+  const nShield=day>=4?Math.min(3,Math.floor((day-2)/2)):0;
+  const nLong=day>=6?Math.min(3,Math.floor((day-4)/2)):0;
+  const nDual=day>=7?Math.min(3,Math.floor((day-5)/2)):0;
+  const nFire=day>=8?Math.min(3,Math.floor((day-6)/3)):0;
+  const nIce=day>=9?Math.min(3,Math.floor((day-7)/3)):0;
+  for(let i=0;i<nGob;i++)makeEnemy(rx(),rz());
+  for(let i=0;i<nShield;i++)makeGoblinVariant(rx(),rz(),'goblin_shield');
+  for(let i=0;i<nLong;i++)makeGoblinVariant(rx(),rz(),'goblin_greatsword');
+  for(let i=0;i<nDual;i++)makeGoblinVariant(rx(),rz(),'goblin_dual');
+  for(let i=0;i<nSpid;i++)makeSpider(rx(),rz());
+  for(let i=0;i<nPup;i++)makeWolfPup(rx(),rz());
+  for(let i=0;i<nArc;i++)makeArcher(rx(),-11-Math.random()*6);
+  for(let i=0;i<nFire;i++)makeMage(rx(),-12-Math.random()*6,'mage_fire');
+  for(let i=0;i<nIce;i++)makeMage(rx(),-12-Math.random()*6,'mage_ice');
+  const total=nGob+nShield+nLong+nDual+nSpid+nPup+nArc+nFire+nIce;
+  showMsg(`Noite ${day}: ${total} inimigos invadem o castelo!`);
  }
  setInfo();updateDayHud();
 }
@@ -735,7 +827,7 @@ function updateBallistas(dt){
 function updateBolts(dt){
  for(let i=bolts.length-1;i>=0;i--){
   const bt=bolts[i],p=bt.m.position;bt.t+=dt;p.x+=bt.vx*dt;p.z+=bt.vz*dt;let used=bt.t>1.8;
-  for(const E of enemies)if(!used&&E.state!=='dead'&&Math.hypot(E.x-p.x,E.z-p.z)<(E.type==='wolf'?2.1:1.1)){
+  for(const E of enemies)if(!used&&E.state!=='dead'&&Math.hypot(E.x-p.x,E.z-p.z)<(isBoss(E)?2.3:1.1)){
    hurtEnemy(E,bt.dmg*(bt.crit?1.5:1),bt.crit,bt.crit?'#ffd23f':'#fde68a');used=true;
   }
   if(used){scene.remove(bt.m);bolts.splice(i,1)}
@@ -771,6 +863,7 @@ function buyDef(act){
 function toggleDef(){
  if(panel){panel=false;$('up').hidden=true}
  if(invOpen){invOpen=false;$('inv').hidden=true}
+ if(treeOpen){treeOpen=false;$('tree').hidden=true}
  defOpen=!defOpen;$('def').hidden=!defOpen;for(const k in keys)keys[k]=false;
  if(defOpen){renderDef();try{document.exitPointerLock()}catch(e){}}
  else if(started&&!noLock&&!paused){try{$('c').requestPointerLock()}catch(e){}}
@@ -782,9 +875,9 @@ function scr(x,y,z){const v=new T.Vector3(x,y,z).project(cam);return[(v.x*.5+.5)
 function pop(x,y,z,txt,c){const el=document.createElement('div');el.className='dn';el.textContent=txt;el.style.color=c;document.body.append(el);pops.push({el,x,y,z,t:0})}
 function beginRespawn(reason){
  if(respawnActive||pl.state==='dead')return;
- pl.hp=0;pl.state='dead';pl.t=0;respawnActive=true;respawnT=15;
+ pl.hp=0;pl.state='dead';pl.t=0;respawnActive=true;respawnT=10;
  updateHp();
- $('end').hidden=false;$('endmsg').textContent=`${reason||'Você caiu.'} Respawn disponível em 15s`;
+ $('end').hidden=false;$('endmsg').textContent=`${reason||'Você caiu.'} Respawn disponível em 10s`;
  showMsg(reason||'Você caiu!');
 }
 function respawnPlayer(){
@@ -822,23 +915,39 @@ function hurtPlayer(d,fx,fz,owner){
  if(pl.hp<=0)beginRespawn('Você caiu!');else{pl.state='hurt';pl.t=0}
  updateHp();
 }
-// Dano no inimigo: empurra, brilha e interrompe quem não está atacando (chefe resiste a empurrão e atordoamento)
+const isBoss=E=>E.type==='wolf'||E.type==='spider_boss'||E.type==='troll_boss';
+function showCredits(){
+ paused=true;started=false;
+ for(const k in keys)keys[k]=false;
+ $('credits').hidden=false;
+ try{document.exitPointerLock()}catch(e){}
+}
+// Dano no inimigo: empurra, brilha e interrompe quem não está atacando (chefes resistem a empurrão e atordoamento)
 function hurtEnemy(E,dmg,crit,col){
+ if(E.type==='goblin_shield'&&E.state!=='stagger'&&E.state!=='recover'){
+  const fx=pl.x-E.x,fz=pl.z-E.z,fl=Math.hypot(fx,fz)||1;
+  if((fx*Math.sin(E.face)+fz*Math.cos(E.face))/fl>.35){
+   dmg*=.4;col='#cbd5e1';crit=false;pop(E.x,2.4,E.z,'BLOQ','#cbd5e1');
+  }
+ }
  E.hp-=dmg;E.flash=1;
- const kb=E.type==='wolf'?.25:1,dx=E.x-pl.x,dz=E.z-pl.z,l=Math.hypot(dx,dz)||1;
+ const kb=isBoss(E)?.2:E.type==='goblin_shield'?.45:E.type==='goblin_greatsword'?.7:1,dx=E.x-pl.x,dz=E.z-pl.z,l=Math.hypot(dx,dz)||1;
  E.vx=dx/l*(crit?9:6)*kb;E.vz=dz/l*(crit?9:6)*kb;
- pop(E.x,E.type==='wolf'?3.2:1.9,E.z,Math.round(dmg)+(crit?'!':''),col||(crit?'#ffd23f':'#fff'));
+ pop(E.x,E.type==='troll_boss'?4.6:isBoss(E)?3.2:E.type==='spider'?1.1:1.9,E.z,Math.round(dmg)+(crit?'!':''),col||(crit?'#ffd23f':'#fff'));
  if(E.hp<=0){
   E.state='dead';E.t=0;gainXp(E.xp);
-  const g=E.type==='wolf'?150:E.type==='archer'?20:15;gold+=g;
+  const gMap={wolf:150,spider_boss:260,troll_boss:400,archer:20,spider:10,wolf_pup:18,goblin_shield:25,goblin_greatsword:28,goblin_dual:28,mage_fire:32,mage_ice:32};
+  const g=gMap[E.type]||15;gold+=g;
   pop(E.x,2.7,E.z,`+${g} ouro`,'#ffd23f');updateDayHud();
+  if(E.type==='troll_boss'){setTimeout(showCredits,1200)}
  }
- else if(E.type!=='wolf'&&['idle','chase','kite','flee','aim','stagger','recover'].includes(E.state)){E.state='stagger';E.t=0}
+ else if(!isBoss(E)&&E.type!=='goblin_shield'&&['idle','chase','kite','flee','aim','stagger','recover'].includes(E.state)){E.state='stagger';E.t=0}
  setInfo();
 }
 function spawnEnemies(keepGate=false){
  for(const E of enemies){scene.remove(E.g);E.bar.remove()}enemies.length=0;
  for(const a of arrows)scene.remove(a.m);arrows.length=0;
+ for(const sp of espells)scene.remove(sp.m);espells.length=0;
  for(const w of waves)scene.remove(w.m);waves.length=0;
  for(const bt of bolts)scene.remove(bt.m);bolts.length=0;
  if(!keepGate){
@@ -1187,45 +1296,327 @@ function animWolf(E,dt){
 }
 function restart(){respawnPlayer()}
 $('end').onclick=restart;
-// IA do goblin: persegue e escolhe entre golpe de clava (perto) e investida (distância média)
+// IA geral dos inimigos (goblin, variantes, aranha, lobo pequeno, arqueiro, magos e chefe lobo)
+// Ordem de alvo: Herói (se vivo e dentro do raio de aggro) -> Portão -> Cristal mágico (coração)
 function updateEnemy(E,dt){
- E.t+=dt;E.x+=E.vx*dt;E.z+=E.vz*dt;E.vx*=.88;E.vz*=.88;
+ if(E.chillT>0)E.chillT=Math.max(0,E.chillT-dt);
+ const slow=E.chillT>0?.45:1;
+ const sdt=dt*slow;
+ E.t+=sdt;E.x+=E.vx*dt;E.z+=E.vz*dt;E.vx*=.88;E.vz*=.88;
  if(E.state==='dead')return;
  const dx=pl.x-E.x,dz=pl.z-E.z,d=Math.hypot(dx,dz),to=Math.atan2(dx,dz),vivo=pl.state!=='dead';
- E.flash=Math.max(0,E.flash-dt*4);E.ph+=dt*8;
- // Durante a invasão noturna, inimigos de fora marcham para quebrar o portão/muralha se o jogador estiver protegido no castelo
+ E.flash=Math.max(0,E.flash-dt*4);E.ph+=sdt*(E.type==='spider'?18:E.type==='wolf_pup'?13:8);
+ const isRanged=E.type==='archer'||E.type==='mage_fire'||E.type==='mage_ice';
+ const boss=isBoss(E);
+ const aggroDist=isRanged?24:(boss?14:10);
  const gateIntact=gateHp>0&&!gateOpen;
- const siege=phase==='night'&&gateIntact&&E.z>CZ+HS+.6&&pl.z<CZ+HS;
- const crystalSiege=phase==='night'&&crystalHp>0&&!siege&&(gateOpen||gateHp<=0)&&E.z<CZ+HS-1.5;
+ const heroTarget=vivo&&d<=aggroDist;
+ const siege=phase==='night'&&!heroTarget&&gateIntact;
+ const crystalSiege=phase==='night'&&!heroTarget&&!siege&&crystalHp>0;
  const tx=siege?0:crystalSiege?CRYSTAL_X:pl.x,tz=siege?CZ+HS+1.6:crystalSiege?CRYSTAL_Z:pl.z;
  const sdx=tx-E.x,sdz=tz-E.z,sd=Math.hypot(sdx,sdz),sto=Math.atan2(sdx,sdz);
  const targetTo=siege||crystalSiege?sto:to;
- const turn=r=>{E.face+=ang(E.face,targetTo)*Math.min(1,r*dt)},go=s=>{E.x+=Math.sin(E.face)*s*dt;E.z+=Math.cos(E.face)*s*dt};
- if(siege&&sd<2.6&&E.type!=='archer'){
+ const td=siege||crystalSiege?sd:d;
+ const objTarget=siege||crystalSiege;
+ const turn=r=>{E.face+=ang(E.face,targetTo)*Math.min(1,r*sdt)},go=s=>{E.x+=Math.sin(E.face)*s*sdt;E.z+=Math.cos(E.face)*s*sdt};
+ const siegeDmg=E.type==='troll_boss'?46:E.type==='spider_boss'?38:E.type==='wolf'?32:E.type==='goblin_greatsword'?18:E.type==='spider'?6:12;
+ if(siege&&sd<(boss?3.6:2.6)&&!isRanged){
   turn(6);E.state='slam';
-  if(E.t>1.1){E.t=0;damageCastle('gate',E.type==='wolf'?32:12)}
- }else if(crystalSiege&&sd<2.6&&E.type!=='archer'){
+  if(E.t>1.1){E.t=0;damageCastle('gate',siegeDmg)}
+ }else if(crystalSiege&&sd<(boss?3.6:2.6)&&!isRanged){
   turn(6);E.state='crystal';
-  if(E.t>1.1){E.t=0;damageCrystal(E.type==='wolf'?32:12)}
- }else if(E.type==='archer')archerAI(E,dt,siege||crystalSiege?sd:d,targetTo,vivo||siege||crystalSiege,turn,go);
- else if(E.type==='wolf')wolfAI(E,dt,siege||crystalSiege?sd:d,targetTo,vivo||siege||crystalSiege,turn,go);
- else switch(E.state){
-  case'idle':E.face+=Math.sin(time*.7+E.sx)*dt*.3;if((vivo&&d<14)||phase==='night'){E.state='chase';E.t=0}break;
-  case'chase':turn(6);go(3.2);
-   if(!vivo&&phase!=='night'||(!siege&&phase!=='night'&&d>22))E.state='idle';
-   else if(!siege&&d<3&&E.t>.5){E.state='slam';E.t=0;E.did=false}
-   else if(!siege&&d>5&&d<12&&E.t>1.5&&Math.random()<dt*.9){E.state='charge-w';E.t=0;E.did=false}break;
-  case'slam':if(E.t<.45)turn(3);                       // 0-0,6s: levanta a clava (aviso); depois o golpe acerta
-   if(E.t>=.6&&!E.did){E.did=true;if(d<2.9&&Math.cos(ang(E.face,to))>.3)hurtPlayer(15,E.x,E.z)}
-   if(E.t>1.4){E.state='chase';E.t=0}break;
-  case'charge-w':if(E.t<.5)turn(5);if(E.t>.8){E.state='charge';E.t=0}break;   // mira e depois trava a direção
-  case'charge':go(13);if(!E.did&&d<1.4){E.did=true;hurtPlayer(20,E.x,E.z)}if(E.t>.55){E.state='recover';E.t=0}break;
-  case'recover':if(E.t>1){E.state='chase';E.t=0}break;                         // cansado: hora de atacar
-  case'stagger':if(E.t>.45){E.state='chase';E.t=0}break;
+  if(E.t>1.1){E.t=0;damageCrystal(siegeDmg)}
+ }else if(E.type==='archer')archerAI(E,sdt,td,targetTo,heroTarget||objTarget,turn,go);
+ else if(E.type==='mage_fire'||E.type==='mage_ice')mageAI(E,sdt,td,targetTo,heroTarget||objTarget,turn,go);
+ else if(E.type==='wolf')wolfAI(E,sdt,td,targetTo,heroTarget||objTarget,turn,go);
+ else if(E.type==='spider_boss'||E.type==='troll_boss')bossAI(E,sdt,td,targetTo,heroTarget||objTarget,turn,go);
+ else if(E.type==='spider'||E.type==='wolf_pup'){
+  const spd=E.type==='spider'?5.8:5.2,rng=E.type==='spider'?2.0:2.4,dmg=E.type==='spider'?10:14,wind=E.type==='spider'?.38:.45;
+  switch(E.state){
+   case'idle':if(heroTarget||objTarget){E.state='chase';E.t=0}break;
+   case'chase':turn(10);go(spd);
+    if(!heroTarget&&!objTarget)E.state='idle';
+    else if(heroTarget&&d<rng&&E.t>.25){E.state='slam';E.t=0;E.did=false}break;
+   case'slam':if(E.t<wind*.7)turn(6);
+    if(E.t>=wind&&!E.did){E.did=true;go(3.5);if(vivo&&d<rng+.6&&Math.cos(ang(E.face,to))>.15)hurtPlayer(dmg,E.x,E.z,E)}
+    if(E.t>wind+.48){E.state='chase';E.t=0}break;
+   case'stagger':if(E.t>.35){E.state='chase';E.t=0}break;
+  }
+ }else{
+  const spd=E.type==='goblin_dual'?4.1:E.type==='goblin_greatsword'?2.9:E.type==='goblin_shield'?2.5:3.2;
+  const rng=E.type==='goblin_greatsword'?4.0:3.0;
+  const wind=E.type==='goblin_greatsword'?.75:E.type==='goblin_dual'?.38:.6;
+  const dmg=E.type==='goblin_greatsword'?24:E.type==='goblin_shield'?16:E.type==='goblin_dual'?10:15;
+  switch(E.state){
+   case'idle':E.face+=Math.sin(time*.7+E.sx)*sdt*.3;if(heroTarget||objTarget){E.state='chase';E.t=0}break;
+   case'chase':turn(6);go(spd);
+    if(!heroTarget&&!objTarget)E.state='idle';
+    else if(heroTarget&&d<rng&&E.t>.45){E.state='slam';E.t=0;E.did=false;E.did2=false}
+    else if(heroTarget&&E.type==='goblin'&&d>5&&d<12&&E.t>1.5&&Math.random()<sdt*.9){E.state='charge-w';E.t=0;E.did=false}break;
+   case'slam':if(E.t<wind*.75)turn(3.5);
+    if(E.t>=wind&&!E.did){E.did=true;if(vivo&&d<rng+.15&&Math.cos(ang(E.face,to))>.25)hurtPlayer(dmg,E.x,E.z,E)}
+    if(E.type==='goblin_dual'&&E.t>=wind+.28&&!E.did2){E.did2=true;if(vivo&&d<rng+.15&&Math.cos(ang(E.face,to))>.2)hurtPlayer(dmg,E.x,E.z,E)}
+    if(E.t>(E.type==='goblin_greatsword'?1.65:E.type==='goblin_dual'?1.1:1.4)){E.state='chase';E.t=0}break;
+   case'charge-w':if(E.t<.5)turn(5);if(E.t>.8){E.state='charge';E.t=0}break;
+   case'charge':go(13);if(!E.did&&d<1.4){E.did=true;hurtPlayer(20,E.x,E.z,E)}if(E.t>.55){E.state='recover';E.t=0}break;
+   case'recover':if(E.t>1){E.state='chase';E.t=0}break;
+   case'stagger':if(E.t>.45){E.state='chase';E.t=0}break;
+  }
  }
- const minD=E.type==='wolf'?1.9:1;
+ const minD=E.type==='troll_boss'?2.3:E.type==='spider_boss'?2.2:E.type==='wolf'?1.9:E.type==='spider'?.72:E.type==='wolf_pup'?.9:1;
  if(d<minD&&d>0){E.x-=dx/d*(minD-d)*.35;E.z-=dz/d*(minD-d)*.35;pl.x+=dx/d*(minD-d)*.65;pl.z+=dz/d*(minD-d)*.65}
- resolveWallColl(E,E.type==='wolf'?1.35:.45,0);
+ resolveWallColl(E,boss?1.5:E.type==='spider'?.35:.45,0);
+}
+// ---------- Aranha Pequena: 30 HP, rápida, ataca em bando (10 dano) ----------
+function makeSpider(x,z){
+ const g=new T.Group(),b=new T.Group();b.position.y=.34;g.add(b);
+ const E={g,b,x,z,sx:x,type:'spider',xp:20,hp:30,max:30,state:'idle',t:0,face:0,vx:0,vz:0,flash:0,hitId:-1,did:false,ph:Math.random()*6,legs:[]};
+ b.add(
+  mkMesh(new T.SphereGeometry(.28,12,10),CHAR_M.spiderBody,0,.02,-.24,0,0,0,1.05,.82,1.25),
+  mkMesh(new T.SphereGeometry(.12,8,8),CHAR_M.spiderMark,0,.16,-.28,0,0,0,.9,.5,1.2),
+  mkMesh(new T.SphereGeometry(.18,12,10),CHAR_M.spiderBody,0,.01,.16,0,0,0,1.05,.78,1),
+  mkMesh(new T.SphereGeometry(.045,8,8),CHAR_M.spiderEye,-.08,.07,.31),
+  mkMesh(new T.SphereGeometry(.045,8,8),CHAR_M.spiderEye,.08,.07,.31),
+  mkMesh(new T.SphereGeometry(.028,6,6),CHAR_M.spiderEye,-.13,.04,.27),
+  mkMesh(new T.SphereGeometry(.028,6,6),CHAR_M.spiderEye,.13,.04,.27)
+ );
+ for(const sx of[-1,1])for(let i=0;i<4;i++){
+  const lg=new T.Group(),zOff=.18-i*.14;
+  lg.position.set(sx*.18,0,zOff);
+  const seg1=mkMesh(new T.CylinderGeometry(.026,.02,.28,6),CHAR_M.spiderBody,sx*.12,.08,0,0,0,sx*-1.05);
+  const seg2=mkMesh(new T.CylinderGeometry(.02,.012,.34,6),CHAR_M.spiderBody,sx*.28,-.08,0,0,0,sx*.42);
+  lg.add(seg1,seg2);b.add(lg);E.legs.push({lg,sx,i});
+ }
+ g.position.set(x,0,z);scene.add(g);
+ E.mats=[];g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();E.mats.push(o.material)}});
+ E.bar=document.createElement('div');E.bar.className='eb';E.bar.innerHTML='<i></i>';document.body.append(E.bar);
+ enemies.push(E);
+}
+// ---------- Chefe Aranha Articulada Gigante (Noite 10): 680 HP ----------
+function makeSpiderBoss(x,z){
+ const g=new T.Group(),b=new T.Group();b.position.y=1.65;g.add(b);
+ const E={g,b,x,z,sx:x,type:'spider_boss',xp:320,hp:680,max:680,state:'idle',t:0,face:0,vx:0,vz:0,flash:0,hitId:-1,did:false,ph:0,waveCd:6,enraged:false,legs:[]};
+ b.add(
+  mkMesh(new T.SphereGeometry(1.18,16,12),CHAR_M.spiderBody,0,.22,-1.15,0,0,0,1.08,.85,1.28),
+  mkMesh(new T.SphereGeometry(.48,10,10),CHAR_M.spiderMark,0,.82,-1.25,0,0,0,.9,.5,1.35),
+  mkMesh(new T.SphereGeometry(.32,10,10),CHAR_M.spiderMark,-.42,.72,-.8,0,0,0,.7,.4,.9),
+  mkMesh(new T.SphereGeometry(.32,10,10),CHAR_M.spiderMark,.42,.72,-.8,0,0,0,.7,.4,.9),
+  mkMesh(new T.SphereGeometry(.76,14,12),CHAR_M.spiderBody,0,.08,.7,0,0,0,1.08,.78,1.05),
+  mkMesh(new T.ConeGeometry(.14,.55,8),CHAR_M.wolfNose,-.28,-.14,1.42,2.4,0,.2),
+  mkMesh(new T.ConeGeometry(.14,.55,8),CHAR_M.wolfNose,.28,-.14,1.42,2.4,0,-.2),
+  mkMesh(new T.SphereGeometry(.16,10,8),CHAR_M.spiderEye,-.32,.34,1.32),
+  mkMesh(new T.SphereGeometry(.16,10,8),CHAR_M.spiderEye,.32,.34,1.32),
+  mkMesh(new T.SphereGeometry(.1,8,8),CHAR_M.spiderEye,-.52,.22,1.16),
+  mkMesh(new T.SphereGeometry(.1,8,8),CHAR_M.spiderEye,.52,.22,1.16),
+  mkMesh(new T.SphereGeometry(.07,8,8),CHAR_M.spiderEye,-.18,.48,1.36),
+  mkMesh(new T.SphereGeometry(.07,8,8),CHAR_M.spiderEye,.18,.48,1.36)
+ );
+ for(const sx of[-1,1])for(let i=0;i<4;i++){
+  const hip=new T.Group(),zOff=.72-i*.56;
+  hip.position.set(sx*.72,.08,zOff);
+  const femur=new T.Group();
+  const seg1=mkMesh(new T.CylinderGeometry(.12,.09,1.45,8),CHAR_M.spiderBody,sx*.62,.36,0,0,0,sx*-1.08);
+  const joint=mkMesh(new T.SphereGeometry(.12,8,8),CHAR_M.spiderMark,sx*1.25,.66,0);
+  const tibia=new T.Group();tibia.position.set(sx*1.25,.66,0);
+  const seg2=mkMesh(new T.CylinderGeometry(.095,.055,2.25,8),CHAR_M.spiderBody,sx*.48,-.98,0,0,0,sx*.42);
+  tibia.add(seg2);femur.add(seg1,joint,tibia);hip.add(femur);b.add(hip);
+  E.legs.push({hip,femur,tibia,sx,i});
+ }
+ g.position.set(x,0,z);scene.add(g);
+ E.mats=[];g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();E.mats.push(o.material)}});
+ E.bar=document.createElement('div');E.bar.className='eb';E.bar.innerHTML='<i></i>';E.bar.style.display='none';document.body.append(E.bar);
+ enemies.push(E);
+}
+// ---------- Chefe Final Troll Gigante (Noite 15): 980 HP ----------
+function makeTrollBoss(x,z){
+ const g=new T.Group(),b=new T.Group();b.position.y=2.25;g.add(b);
+ const E={g,b,x,z,sx:x,type:'troll_boss',xp:500,hp:980,max:980,state:'idle',t:0,face:0,vx:0,vz:0,flash:0,hitId:-1,did:false,ph:0,waveCd:5.5,enraged:false};
+ b.add(
+  mkMesh(new T.SphereGeometry(1.15,14,12),CHAR_M.trollSkin,0,.78,0,0,0,0,1.15,1.2,.85),
+  mkMesh(new T.BoxGeometry(2.1,.45,1.2),CHAR_M.goblinDarkArmor,0,1.55,0),
+  mkMesh(new T.SphereGeometry(.55,10,8),CHAR_M.goblinDarkArmor,-1.18,1.5,0,0,0,0,1.1,.8,1.1),
+  mkMesh(new T.SphereGeometry(.55,10,8),CHAR_M.goblinDarkArmor,1.18,1.5,0,0,0,0,1.1,.8,1.1),
+  mkMesh(new T.BoxGeometry(1.9,.7,1.05),CHAR_M.goblinLoin,0,-.15,0),
+  mkMesh(new T.SphereGeometry(.56,12,10),CHAR_M.trollSkin,0,2.15,.15,0,0,0,1,.95,1.05),
+  mkMesh(new T.BoxGeometry(.42,.18,.28),CHAR_M.wolfNose,0,1.95,.64),
+  mkMesh(new T.ConeGeometry(.07,.24,6),CHAR_M.archerTip,-.16,1.96,.72,.2,0,.15),
+  mkMesh(new T.ConeGeometry(.07,.24,6),CHAR_M.archerTip,.16,1.96,.72,.2,0,-.15),
+  mkMesh(new T.SphereGeometry(.08,8,8),CHAR_M.spiderEye,-.22,2.24,.64),
+  mkMesh(new T.SphereGeometry(.08,8,8),CHAR_M.spiderEye,.22,2.24,.64)
+ );
+ const arm=sx=>{const a=new T.Group();a.position.set(sx*1.32,1.35,0);a.add(mkMesh(new T.CylinderGeometry(.32,.26,1.9,10),CHAR_M.trollSkin,0,-.88,0),mkMesh(new T.SphereGeometry(.3,8,8),CHAR_M.trollSkin,0,-1.85,0));return a};
+ E.armL=arm(-1);E.armR=arm(1);
+ const club=new T.Group();club.position.set(0,-1.8,.2);
+ club.add(mkMesh(new T.CylinderGeometry(.16,.24,2.8,8),CHAR_M.trollClub,0,.4,1.25,Math.PI/2,0,0),mkMesh(new T.SphereGeometry(.46,10,8),CHAR_M.goblinDarkArmor,0,.4,2.45,0,0,0,1,1,1.35));
+ E.armR.add(club);
+ const leg=sx=>{const l=new T.Group();l.position.set(sx*.56,-.35,0);l.add(mkMesh(new T.CylinderGeometry(.36,.3,1.85,10),CHAR_M.trollSkin,0,-.95,0),mkMesh(new T.BoxGeometry(.58,.28,.85),CHAR_M.goblinDarkArmor,0,-1.8,.15));return l};
+ E.legL=leg(-1);E.legR=leg(1);
+ b.add(E.armL,E.armR,E.legL,E.legR);
+ g.position.set(x,0,z);scene.add(g);
+ E.mats=[];g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();E.mats.push(o.material)}});
+ E.bar=document.createElement('div');E.bar.className='eb';E.bar.innerHTML='<i></i>';E.bar.style.display='none';document.body.append(E.bar);
+ enemies.push(E);
+}
+function bossAI(E,dt,d,to,vivo,turn,go){
+ const isTroll=E.type==='troll_boss';
+ const spd=E.enraged?1.22:1;
+ E.waveCd=Math.max(0,(E.waveCd||0)-dt);
+ if(!E.enraged&&E.hp<E.max*.5&&E.state!=='dead'){
+  E.enraged=true;E.state='howl';E.t=0;E.did=false;
+  showMsg(isTroll?'O Troll Gigante entrou em fúria!':'A Aranha Articulada entrou em fúria!');
+  return;
+ }
+ const moveSpd=(isTroll?3.6:4.8)*spd;
+ const atkRng=isTroll?5.2:4.6;
+ const dmg=isTroll?38:30;
+ switch(E.state){
+  case'idle':if(vivo&&d<40){E.state='chase';E.t=0}break;
+  case'chase':turn(4.8*spd);go(moveSpd);
+   if(!vivo)E.state='idle';
+   else if(d<atkRng&&E.t>.35){E.state='slam';E.t=0;E.did=false}
+   else if(E.waveCd<=0&&d<11&&E.t>.8){E.state='howl';E.t=0;E.did=false;E.waveCd=E.enraged?5.5:8.5}
+   break;
+  case'slam':
+   if(E.t<.55/spd)turn(3.5);
+   if(E.t>=.72/spd&&!E.did){
+    E.did=true;
+    if(isTroll){spawnWave(E.x+Math.sin(E.face)*2.2,E.z+Math.cos(E.face)*2.2);shake=.28}
+    if(pl.state!=='dead'&&Math.hypot(pl.x-E.x,pl.z-E.z)<atkRng+.6&&Math.cos(ang(E.face,Math.atan2(pl.x-E.x,pl.z-E.z)))>.1)hurtPlayer(dmg,E.x,E.z,E);
+   }
+   if(E.t>1.45/spd){E.state='recover';E.t=0}
+   break;
+  case'howl':
+   if(E.t>=.65&&!E.did){E.did=true;spawnWave(E.x,E.z);shake=.32}
+   if(E.t>1.2){E.state='recover';E.t=0}
+   break;
+  case'recover':if(E.t>(E.enraged?.65:.95)){E.state='chase';E.t=0}break;
+  case'stagger':if(E.t>.42){E.state='chase';E.t=0}break;
+ }
+}
+// ---------- Lobo Pequeno: 55 HP, ágil, bote rápido (14 dano) ----------
+function makeWolfPup(x,z){
+ const g=new T.Group(),b=new T.Group();b.position.y=.52;g.add(b);
+ const E={g,b,x,z,sx:x,type:'wolf_pup',xp:35,hp:55,max:55,state:'idle',t:0,face:0,vx:0,vz:0,flash:0,hitId:-1,did:false,ph:Math.random()*6};
+ b.add(
+  mkMesh(new T.SphereGeometry(.34,12,10),CHAR_M.wolfFur,0,.02,.22,0,0,0,.9,.85,1.25),
+  mkMesh(new T.CylinderGeometry(.25,.22,.62,10),CHAR_M.wolfFur,0,0,-.15,Math.PI/2,0,0),
+  mkMesh(new T.SphereGeometry(.26,10,8),CHAR_M.wolfFur,0,0,-.45,0,0,0,.9,.85,1.1),
+  mkMesh(new T.SphereGeometry(.26,10,8),CHAR_M.wolfMane,0,.08,.38,0,0,0,.95,.85,.8),
+  mkMesh(new T.ConeGeometry(.12,.26,6),CHAR_M.wolfDark,-.14,.42,.62,-.1,0,.2),
+  mkMesh(new T.ConeGeometry(.12,.26,6),CHAR_M.wolfDark,.14,.42,.62,-.1,0,-.2),
+  mkMesh(new T.SphereGeometry(.21,12,10),CHAR_M.wolfFur,0,.2,.66,0,0,0,1,.9,1.15),
+  mkMesh(new T.CylinderGeometry(.07,.12,.3,8),CHAR_M.wolfFur,0,.17,.92,Math.PI/2,0,0),
+  mkMesh(new T.SphereGeometry(.05,8,6),CHAR_M.wolfNose,0,.18,1.08),
+  mkMesh(new T.SphereGeometry(.04,8,6),CHAR_M.wolfEye,-.1,.26,.82),
+  mkMesh(new T.SphereGeometry(.04,8,6),CHAR_M.wolfEye,.1,.26,.82)
+ );
+ const wLeg=(px,pz)=>{const q=new T.Group();q.position.set(px,-.1,pz);q.add(mkMesh(new T.CylinderGeometry(.07,.055,.46,8),CHAR_M.wolfDark,0,-.22,0));return q};
+ E.legFL=wLeg(-.2,.32);E.legFR=wLeg(.2,.32);E.legBL=wLeg(-.18,-.34);E.legBR=wLeg(.18,-.34);
+ E.tail=new T.Group();E.tail.position.set(0,.08,-.62);E.tail.add(mkMesh(new T.ConeGeometry(.09,.44,6),CHAR_M.wolfMane,0,.14,-.14,-1.1,0,0));
+ b.add(E.legFL,E.legFR,E.legBL,E.legBR,E.tail);
+ g.position.set(x,0,z);scene.add(g);
+ E.mats=[];g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();E.mats.push(o.material)}});
+ E.bar=document.createElement('div');E.bar.className='eb';E.bar.innerHTML='<i></i>';document.body.append(E.bar);
+ enemies.push(E);
+}
+// ---------- Variantes de Goblin: Escudo, Espada Longa e Duas Espadas ----------
+function makeGoblinVariant(x,z,type){
+ const isShield=type==='goblin_shield',isLong=type==='goblin_greatsword',isDual=type==='goblin_dual';
+ const g=new T.Group(),b=new T.Group();b.position.y=.8;g.add(b);
+ const hp=isShield?95:isLong?80:65,xp=isShield?45:50;
+ const E={g,b,x,z,sx:x,type,xp,hp,max:hp,state:'idle',t:0,face:0,vx:0,vz:0,flash:0,hitId:-1,did:false,did2:false,ph:Math.random()*6};
+ if(isLong)g.scale.setScalar(1.12);
+ b.add(tbox(.7,.7,.45,isShield?CHAR_M.goblinDarkArmor:CHAR_M.goblinVest,0,.4,0));
+ E.head=new T.Group();E.head.position.y=1;
+ E.head.add(tbox(.42,.4,.4,CHAR_M.goblinHeadSkin),tbox(.12,.3,.08,CHAR_M.goblinSkin,-.3,.05,0),tbox(.12,.3,.08,CHAR_M.goblinSkin,.3,.05,0),tbox(.07,.07,.02,CHAR_M.goblinEye,-.1,.04,.21),tbox(.07,.07,.02,CHAR_M.goblinEye,.1,.04,.21));
+ if(isDual)E.head.add(tbox(.46,.1,.44,CHAR_M.goblinBand,0,.14,0));
+ if(isShield)E.head.add(tbox(.46,.14,.46,CHAR_M.goblinDarkArmor,0,.22,0));
+ b.add(E.head);
+ const lb=(len,w,m,px,py)=>{const q=new T.Group();q.position.set(px,py,0);q.add(tbox(w,len,w,m,0,-len/2,0));return q};
+ E.armL=lb(.6,.18,CHAR_M.goblinSkin,-.45,.7);E.armR=lb(.6,.18,CHAR_M.goblinSkin,.45,.7);E.legL=lb(.8,.2,CHAR_M.goblinPants,-.17,0);E.legR=lb(.8,.2,CHAR_M.goblinPants,.17,0);
+ const mkSw=(len,w)=>{const sw=new T.Group();sw.position.y=-.58;sw.rotation.x=-1.28;sw.add(tbox(.18,.08,.08,CHAR_M.swordGuard,0,0,0),tbox(w,len,.03,CHAR_M.swordBlade,0,-len/2-.04,0));return sw};
+ if(isShield){
+  E.armR.add(mkSw(.85,.075));
+  const sh=makeRoundShield(.46);sh.position.set(-.18,-.28,.22);sh.rotation.y=-.15;E.armL.add(sh);
+ }else if(isLong){
+  E.armR.add(mkSw(1.75,.11));
+  b.add(tbox(.24,.18,.34,CHAR_M.goblinDarkArmor,-.48,.76,0),tbox(.24,.18,.34,CHAR_M.goblinDarkArmor,.48,.76,0));
+ }else if(isDual){
+  E.armR.add(mkSw(.82,.07));E.armL.add(mkSw(.82,.07));
+ }
+ b.add(E.armL,E.armR,E.legL,E.legR);g.position.set(x,0,z);scene.add(g);
+ E.mats=[];g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();E.mats.push(o.material)}});
+ E.bar=document.createElement('div');E.bar.className='eb';E.bar.innerHTML='<i></i>';document.body.append(E.bar);
+ enemies.push(E);
+}
+// ---------- Magos inimigos: Fogo (queimadura) e Gelo (lentidão) ----------
+function makeMage(x,z,type){
+ const isFire=type==='mage_fire';
+ const g=new T.Group(),b=new T.Group();b.position.y=.8;g.add(b);
+ const E={g,b,x,z,sx:x,type,xp:55,hp:48,max:48,state:'idle',t:0,face:0,vx:0,vz:0,flash:0,hitId:-1,did:false,ph:Math.random()*6};
+ const robe=isFire?CHAR_M.fireRobe:CHAR_M.iceRobe,orb=isFire?CHAR_M.fireOrb:CHAR_M.iceOrb;
+ b.add(
+  mkMesh(new T.CylinderGeometry(.24,.46,1.18,12),robe,0,.18,0),
+  tbox(.54,.36,.36,robe,0,.62,0)
+ );
+ E.head=new T.Group();E.head.position.y=1.02;
+ E.head.add(
+  mkMesh(new T.SphereGeometry(.2,12,10),CHAR_M.mageSkin,0,0,0),
+  mkMesh(new T.CylinderGeometry(.42,.42,.06,14),robe,0,.16,0),
+  mkMesh(new T.ConeGeometry(.24,.64,12),robe,0,.48,-.03,-.12,0,0),
+  mkMesh(new T.SphereGeometry(.045,8,6),orb,-.08,.03,.18),
+  mkMesh(new T.SphereGeometry(.045,8,6),orb,.08,.03,.18)
+ );
+ b.add(E.head);
+ const lb=(len,w,m,px,py)=>{const q=new T.Group();q.position.set(px,py,0);q.add(tbox(w,len,w,m,0,-len/2,0));return q};
+ E.armL=lb(.58,.15,robe,-.38,.66);E.armR=lb(.58,.15,robe,.38,.66);E.legL=lb(.5,.16,robe,-.14,0);E.legR=lb(.5,.16,robe,.14,0);
+ const staff=new T.Group();staff.position.y=-.5;staff.rotation.x=-.35;
+ staff.add(tbox(.06,1.85,.06,CHAR_M.clubHandle,0,-.2,0),mkMesh(isFire?new T.SphereGeometry(.17,12,10):new T.OctahedronGeometry(.18),orb,0,.8,0));
+ E.armR.add(staff);
+ b.add(E.armL,E.armR,E.legL,E.legR);g.position.set(x,0,z);scene.add(g);
+ E.mats=[];g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();E.mats.push(o.material)}});
+ E.bar=document.createElement('div');E.bar.className='eb';E.bar.innerHTML='<i></i>';document.body.append(E.bar);
+ enemies.push(E);
+}
+function mageAI(E,dt,d,to,vivo,turn,go){
+ switch(E.state){
+  case'idle':if(vivo&&d<24){E.state='kite';E.t=0}break;
+  case'kite':turn(6);
+   if(!vivo||d>32){E.state='idle';break}
+   if(d<6.5){E.state='flee';E.t=0;break}
+   if(d>14)go(2.8);else if(d<9){E.x-=Math.sin(E.face)*2.0*dt;E.z-=Math.cos(E.face)*2.0*dt}
+   {const s=Math.sin(time*.7+E.sx)*1.1*dt;E.x+=Math.cos(E.face)*s;E.z-=Math.sin(E.face)*s}
+   if(E.t>1.8&&d>6&&d<21){E.state='aim';E.t=0}break;
+  case'flee':E.face+=ang(E.face,to+Math.PI)*Math.min(1,9*dt);go(4.6);if(d>10.5||E.t>1.2){E.state='kite';E.t=.8}break;
+  case'aim':if(E.t<.65)turn(5);
+   if(E.t>=.9){shootSpell(E);E.state='recover';E.t=0}break;
+  case'recover':turn(2);if(E.t>1.2){E.state='kite';E.t=0}break;
+  case'stagger':if(E.t>.45){E.state='kite';E.t=0}break;
+ }
+}
+function shootSpell(E){
+ const isFire=E.type==='mage_fire';
+ const geo=isFire?new T.SphereGeometry(.26,10,8):new T.OctahedronGeometry(.26);
+ const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:isFire?0xff6a1a:0x67e8f9}));
+ m.position.set(E.x+Math.sin(E.face)*.9,1.3,E.z+Math.cos(E.face)*.9);scene.add(m);
+ espells.push({m,vx:Math.sin(E.face)*13.5,vz:Math.cos(E.face)*13.5,t:0,kind:isFire?'fire':'ice',owner:E});
+}
+function updateSpells(dt){
+ for(let i=espells.length-1;i>=0;i--){
+  const sp=espells[i],p=sp.m.position;sp.t+=dt;p.x+=sp.vx*dt;p.z+=sp.vz*dt;sp.m.rotation.y+=dt*8;let used=sp.t>2.6;
+  if(!used&&pl.state!=='dead'&&Math.hypot(pl.x-p.x,pl.z-p.z)<.85&&Math.abs(p.y-(pl.y+.9))<1.05){
+   const dmg=sp.kind==='fire'?18:14;
+   hurtPlayer(dmg,p.x,p.z,sp.owner);
+   if(sp.kind==='fire'){pl.burnT=3.2;pl.burnTick=0;pop(pl.x,2.9,pl.z,'QUEIMANDO','#fb923c')}
+   else{pl.chillT=3.5;pop(pl.x,2.9,pl.z,'CONGELADO','#7dd3fc')}
+   used=true;
+  }
+  if(!used&&phase==='night'&&gateHp>0&&!gateOpen&&Math.abs(p.x)<GATE_HW+.6&&Math.abs(p.z-(CZ+HS))<1.1){damageCastle('gate',sp.kind==='fire'?14:10);used=true}
+  if(!used&&phase==='night'&&crystalHp>0&&Math.hypot(p.x-CRYSTAL_X,p.z-CRYSTAL_Z)<1.5){damageCrystal(sp.kind==='fire'?16:12);used=true}
+  if(!used&&hitCastle(p.x,p.y,p.z,.22))used=true;
+  if(!used)for(const o of obst)if(Math.hypot(o.x-p.x,o.z-p.z)<o.r+.15){used=true;break}
+  if(used){scene.remove(sp.m);espells.splice(i,1)}
+ }
 }
 // ---------- Arqueiro: 40 de vida, fica longe, foge se chegam perto e atira flechas (12 de dano) ----------
 function makeArcher(x,z){
@@ -1295,6 +1686,7 @@ function updateArrows(dt){
  for(let i=arrows.length-1;i>=0;i--){
   const a=arrows[i],p=a.m.position;a.t+=dt;p.x+=a.vx*dt;p.z+=a.vz*dt;let used=a.t>2.2;
   if(!used&&pl.state!=='dead'&&Math.hypot(pl.x-p.x,pl.z-p.z)<.7&&Math.abs(p.y-(pl.y+.9))<.9){hurtPlayer(12,p.x,p.z,a.owner);used=true}
+  if(!used&&phase==='night'&&gateHp>0&&!gateOpen&&Math.abs(p.x)<GATE_HW+.6&&Math.abs(p.z-(CZ+HS))<1.1){damageCastle('gate',10);used=true}
   if(!used&&phase==='night'&&crystalHp>0&&Math.hypot(p.x-CRYSTAL_X,p.z-CRYSTAL_Z)<1.5){damageCrystal(12);used=true}
   if(!used&&hitCastle(p.x,p.y,p.z,.08))used=true;
   if(!used)for(const o of obst)if(Math.hypot(o.x-p.x,o.z-p.z)<o.r){used=true;break}
@@ -1303,20 +1695,83 @@ function updateArrows(dt){
 }
 function animEnemy(E,dt){
  if(E.type==='wolf'){animWolf(E,dt);return}
- const k=Math.min(1,14*dt),s=E.state,t=E.t,sw=Math.sin(E.ph);let by=.8,bx=0;
+ const k=Math.min(1,14*dt),s=E.state,t=E.t,sw=Math.sin(E.ph);
  E.g.position.set(E.x,0,E.z);E.g.rotation.y=E.face;E.g.visible=!(s==='dead'&&t>2.5);
+ const chillB=E.chillT>0?.38:0;
+ if(E.type==='spider'){
+  if(s==='dead'){E.g.rotation.z+=(Math.PI-E.g.rotation.z)*Math.min(1,6*dt);return}
+  E.b.position.y=.34+(s==='chase'?Math.abs(sw)*.06:0)+(s==='slam'?.14:0);
+  E.b.rotation.x=s==='slam'?-.25:0;
+  for(const l of E.legs)l.lg.rotation.y=Math.sin(E.ph+l.i*1.6)*l.sx*(s==='chase'?.32:.08);
+  E.mats.forEach(m=>m.emissive.setRGB(Math.max(E.flash,s==='slam'?.4:0),chillB*.5,chillB));
+  return;
+ }
+ if(E.type==='wolf_pup'){
+  if(s==='dead'){E.g.rotation.z+=(-Math.PI/2-E.g.rotation.z)*Math.min(1,6*dt);return}
+  const w=s==='chase'?1:.15;
+  E.legFL.rotation.x=sw*w*.65;E.legBR.rotation.x=sw*w*.65;
+  E.legFR.rotation.x=-sw*w*.65;E.legBL.rotation.x=-sw*w*.65;
+  E.tail.rotation.y=Math.sin(E.ph*1.2)*.4;
+  E.b.position.y=.52+(s==='chase'?Math.abs(sw)*.08:0)+(s==='slam'?.2:0);
+  E.b.rotation.x=s==='slam'?-.2:0;
+  E.mats.forEach(m=>m.emissive.setRGB(Math.max(E.flash,s==='slam'?.45:0),chillB*.5,chillB));
+  return;
+ }
+ if(E.type==='spider_boss'){
+  if(s==='dead'){E.g.rotation.z+=(Math.PI-E.g.rotation.z)*Math.min(1,5*dt);E.b.position.y+=(1.1-E.b.position.y)*Math.min(1,5*dt);return}
+  const w=s==='chase'?1:.15;
+  E.b.position.y=1.65+(s==='chase'?Math.abs(sw)*.18:0)+(s==='slam'?.55:0)+(s==='howl'?.35:0);
+  E.b.rotation.x=s==='slam'?(t<.6?-.38:.42):s==='howl'?-.4:0;
+  for(const l of E.legs){
+   const ph=E.ph+l.i*1.55+(l.sx>0?Math.PI:0);
+   l.hip.rotation.y=Math.sin(ph)*l.sx*(s==='chase'?.36:.1);
+   l.femur.rotation.z=l.sx*Math.max(0,Math.cos(ph))*w*.28+(s==='slam'?.35*l.sx:0);
+   l.tibia.rotation.z=-l.sx*Math.max(0,Math.cos(ph))*w*.42+(s==='slam'?-.25*l.sx:0);
+  }
+  const tele=(s==='slam'&&t<.65)||s==='howl';
+  E.mats.forEach(m=>m.emissive.setRGB(Math.max(E.flash,tele?.5:E.enraged?.16:0),tele?.1:chillB*.5,chillB));
+  return;
+ }
+ if(E.type==='troll_boss'){
+  if(s==='dead'){E.g.rotation.x+=(-Math.PI/2-E.g.rotation.x)*Math.min(1,4*dt);E.b.position.y+=(1.2-E.b.position.y)*Math.min(1,4*dt);return}
+  let by=2.25,bx=0;
+  if(s==='slam'){
+   const u=t<.65?t/.65:1,st=t>=.65?Math.min(1,(t-.65)/.14):0;
+   ease(E.armR,-2.85*u+2.9*st,0,0,.5);ease(E.armL,-1.2*u+.6*st,0,-.25,k);
+   bx=-.22*u+.55*st;by=2.25+.2*u-.15*st;
+  }else if(s==='howl'){
+   ease(E.armR,-2.2,0,-.35,k);ease(E.armL,-2.2,0,.35,k);bx=-.35;by=2.45;
+  }else if(s==='recover'){
+   bx=.32;by=2.05;ease(E.armR,.4,0,0,k);ease(E.armL,.4,0,0,k);ease(E.legL,0,0,0,k);ease(E.legR,0,0,0,k);
+  }else if(s==='stagger'){
+   bx=-.32;ease(E.armR,-.6,0,.3,k);ease(E.armL,-.6,0,-.3,k);
+  }else{
+   const w=s==='chase'?1:.12;
+   ease(E.legL,sw*w*.65,0,0,k);ease(E.legR,-sw*w*.65,0,0,k);
+   ease(E.armR,-sw*.4*w,0,0,k);ease(E.armL,sw*.4*w,0,0,k);
+   bx=.08*w;by=2.25+Math.abs(sw)*.12*w;
+  }
+  E.b.position.y+=(by-E.b.position.y)*.35;E.b.rotation.x+=(bx-E.b.rotation.x)*.3;
+  const tele=(s==='slam'&&t<.65)||s==='howl';
+  E.mats.forEach(m=>m.emissive.setRGB(Math.max(E.flash,tele?.55:E.enraged?.18:0),tele?.18:chillB*.5,chillB));
+  return;
+ }
+ let by=.8,bx=0;
  if(s==='dead')E.g.rotation.x+=(-Math.PI/2-E.g.rotation.x)*Math.min(1,6*dt);
  else if(s==='slam'){const u=t<.6?t/.6:1,st=t>=.6?Math.min(1,(t-.6)/.12):0;
-  ease(E.armR,-2.9*u+2.7*st,0,0,.6);ease(E.armL,-1.2*u,0,-.3,k);ease(E.legL,0,0,0,k);ease(E.legR,0,0,0,k);bx=-.2*u+.5*st;by=.8+.1*u}
- else if(s==='aim'){ease(E.armL,-1.5,0,-.05,Math.min(1,20*dt));ease(E.armR,-1.15,0,-.35,Math.min(1,20*dt));ease(E.legL,.4,0,0,k);ease(E.legR,-.4,0,0,k);bx=.05;by=.76}
+  if(E.type==='goblin_dual'){const st2=t>=.66?Math.min(1,(t-.66)/.12):0;ease(E.armR,-2.6*u+2.5*st,0,0,.6);ease(E.armL,-2.6*u+2.5*st2,0,0,.6);bx=-.15*u+.45*st}
+  else{ease(E.armR,-2.9*u+2.7*st,0,0,.6);ease(E.armL,E.type==='goblin_shield'?-1.1:-1.2*u,0,E.type==='goblin_shield'?.3:-.3,k);bx=-.2*u+.5*st}
+  ease(E.legL,0,0,0,k);ease(E.legR,0,0,0,k);by=.8+.1*u}
+ else if(s==='aim'){ease(E.armL,-1.5,0,-.05,Math.min(1,20*dt));ease(E.armR,E.type==='mage_fire'||E.type==='mage_ice'?-1.6:-1.15,0,-.2,Math.min(1,20*dt));ease(E.legL,.4,0,0,k);ease(E.legR,-.4,0,0,k);bx=.05;by=.76}
  else if(s==='charge-w'){ease(E.armR,.9,0,0,k);ease(E.armL,.5,0,0,k);ease(E.legL,-.6,0,0,k);ease(E.legR,.6,0,0,k);bx=.4;by=.55}
  else if(s==='charge'){bx=.7;ease(E.armR,-1.4,0,0,k);ease(E.armL,-1.4,0,0,k);ease(E.legL,sw*1.2,0,0,k);ease(E.legR,-sw*1.2,0,0,k)}
  else if(s==='recover'){bx=.3;by=.7;ease(E.armR,.3,0,0,k);ease(E.armL,.3,0,0,k);ease(E.legL,0,0,0,k);ease(E.legR,0,0,0,k)}
  else if(s==='stagger'){bx=-.4;ease(E.armR,-.8,0,.4,k);ease(E.armL,-.8,0,-.4,k)}
- else{const w=(s==='chase'||s==='kite'||s==='flee')?1:.15;ease(E.legL,sw*w,0,0,k);ease(E.legR,-sw*w,0,0,k);ease(E.armR,-sw*.6*w,0,0,k);ease(E.armL,sw*.6*w,0,0,k);bx=.12*w;by=.8+Math.abs(sw)*.05*w}
+ else{const w=(s==='chase'||s==='kite'||s==='flee')?1:.15;ease(E.legL,sw*w,0,0,k);ease(E.legR,-sw*w,0,0,k);ease(E.armR,-sw*.6*w,0,0,k);ease(E.armL,E.type==='goblin_shield'?-1.1:sw*.6*w,0,E.type==='goblin_shield'?.3:0,k);bx=.12*w;by=.8+Math.abs(sw)*.05*w}
  E.b.position.y+=(by-E.b.position.y)*.4;E.b.rotation.x+=(bx-E.b.rotation.x)*.3;
- const tele=(s==='slam'&&t<.6)||s==='charge-w'||s==='aim';           // brilho laranja avisa que o ataque vem
- E.mats.forEach(m=>m.emissive.setRGB(Math.max(E.flash,tele?.45:0),tele?.18:0,0));
+ const tele=(s==='slam'&&t<.6)||s==='charge-w'||s==='aim';
+ const isIceM=E.type==='mage_ice';
+ E.mats.forEach(m=>m.emissive.setRGB(Math.max(E.flash,tele&&!isIceM?.45:0),tele?(isIceM?.35:.18):chillB*.5,Math.max(chillB,tele&&isIceM?.55:0)));
  if(E.nock)E.nock.visible=s==='aim';
  if(E.line){E.line.visible=s==='aim';E.line.material.color.set(t>.55?0xff2020:0xffb030)}
 }
@@ -1324,8 +1779,9 @@ function updatePops(dt){
  for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.t+=dt;const[sx,sy,v]=scr(q.x,q.y+q.t*1.2,q.z);
   q.el.style.left=sx+'px';q.el.style.top=sy+'px';q.el.style.opacity=v?Math.max(0,1-q.t/.9):0;if(q.t>.9){q.el.remove();pops.splice(i,1)}}
  for(const E of enemies){
-  if(E.type==='wolf'){E.bar.style.display='none';continue}
-  const[sx,sy,v]=scr(E.x,2.3,E.z);
+  if(isBoss(E)){E.bar.style.display='none';continue}
+  const by=E.type==='spider'?1.1:E.type==='wolf_pup'?1.6:2.3;
+  const[sx,sy,v]=scr(E.x,by,E.z);
   E.bar.style.display=v&&E.state!=='dead'&&Math.hypot(E.x-pl.x,E.z-pl.z)<30?'block':'none';
   E.bar.style.left=sx+'px';E.bar.style.top=sy+'px';E.bar.firstChild.style.width=Math.max(0,E.hp/E.max*100)+'%'}
 }
@@ -1443,18 +1899,78 @@ const shB=makeRoundShield(.3);shB.position.set(0,.42,-.2);shB.rotation.y=Math.PI
 scene.add(root);
 
 // ---------- Estado do jogador ----------
-const pl={lv:1,xp:0,pts:0,smax:100,cd:0,at:{vida:0,fis:0,mag:0,sta:0,atq:0,cor:0},hp:100,max:100,inv:0,x:0,y:0,z:0,vx:0,vz:0,vy:0,ground:true,face:0,coyote:0,buf:0,stam:100,idle:0,
+const pl={lv:1,xp:0,pts:0,skPts:0,skills:{},cds:{fireball:0,frost:0,spin:0,dash:0,nova:0,heal:0},burnT:0,burnTick:0,chillT:0,
+ smax:100,cd:0,at:{vida:0,fis:0,mag:0,sta:0,atq:0,cor:0},hp:100,max:100,inv:0,x:0,y:0,z:0,vx:0,vz:0,vy:0,ground:true,face:0,coyote:0,buf:0,stam:100,idle:0,
  state:'move',t:0,combo:0,comboT:0,rollDir:[0,1],swingId:0,hits:0,run:0,ph:0};
-let yaw=0,pitch=.35,dist=7,locked=false,rmb=false,time=0,shake=0;
+let yaw=0,pitch=.35,dist=7,locked=false,rmb=false,time=0,shake=0,treeOpen=false;
 const keys={};
 const JUMP_COST=10;                                    // custo fixo de estamina do pulo, correndo ou não
 const COMBO=[[1.0,-.5,-1.9,.4],[-1.7,.9,-.2,-.8],[-3,0,-.4,0]];   // armR: x,z inicial e x,z final de cada golpe
+// ---------- Árvore de Habilidades (jogador começa sem poderes e sem golpes especiais) ----------
+const SKILLS={
+ sword:[
+  {id:'combo',name:'Combo Duplo',ic:'⚔',cost:1,req:null,desc:'Encadeia um 2º golpe rápido após o ataque básico.'},
+  {id:'combo3',name:'Golpe Final',ic:'🗡',cost:1,req:'combo',desc:'Libera o 3º golpe pesado (24 dano base, mais crítico).'},
+  {id:'spin',name:'Corte Giratório',ic:'🌀',key:'F',cd:4.5,cost:1,req:'combo',desc:'Gira 360° atingindo todos ao redor (26 base, 24 STA).'},
+  {id:'dash',name:'Investida Cortante',ic:'💨',key:'C',cd:5.5,cost:2,req:'combo3',desc:'Avança em linha cortando inimigos (38 base, 28 STA).'}
+ ],
+ magic:[
+  {id:'fireball',name:'Bola de Fogo',ic:'🔥',key:'E',cd:1.2,cost:1,req:null,desc:'Lança esfera flamejante (30 base mágico, 15 STA).'},
+  {id:'frost',name:'Lança de Gelo',ic:'❄',key:'R',cd:2.2,cost:1,req:'fireball',desc:'Projétil rápido que causa 24 base e desacelera inimigos.'},
+  {id:'nova',name:'Onda de Fogo',ic:'💥',key:'G',cd:7,cost:2,req:'fireball',desc:'Explosão radial de fogo ao redor (38 base, 6.5m, 32 STA).'},
+  {id:'heal',name:'Luz Restauradora',ic:'✨',key:'H',cd:12,cost:2,req:'frost',desc:'Cura 45% da vida e remove queimadura/gelo (30 STA).'}
+ ]
+};
+const ALL_SKILLS=[...SKILLS.sword,...SKILLS.magic];
+const ACTIVE_SKILLS=ALL_SKILLS.filter(s=>s.key);
+function hasSkill(id){return !!pl.skills[id]}
+function skillById(id){return ALL_SKILLS.find(s=>s.id===id)}
+function renderTree(){
+ const badge=$('sk-pts');
+ if(badge){badge.textContent=pl.skPts?`${pl.skPts} pt${pl.skPts>1?'s':''} hab.`:'0 pts hab.';badge.classList.toggle('zero',!pl.skPts)}
+ const col=(title,list)=>`<div class="tree-col"><h3>${title}</h3>${list.map((s,i)=>{
+  const owned=hasSkill(s.id),reqOk=!s.req||hasSkill(s.req),can=reqOk&&!owned&&pl.skPts>=s.cost;
+  const reqName=s.req?(skillById(s.req)?.name||s.req):'';
+  return `${i?'<div class="sk-link '+(reqOk?'on':'')+'"></div>':''}<div class="sk-node ${owned?'owned':reqOk?'':'locked'}"><span class="sk-ic">${s.ic}</span><span class="sk-mid"><b>${s.name}${s.key?` <span style="opacity:.7">[${s.key}]</span>`:''}</b><small>${s.desc}</small>${!owned&&s.req&&!reqOk?`<div class="sk-req">Requer: ${reqName}</div>`:''}</span><button data-sk="${s.id}" ${owned||!can?'disabled':''}>${owned?'APRENDIDA':`Aprender (${s.cost})`}</button></div>`;
+ }).join('')}</div>`;
+ if($('tree-grid'))$('tree-grid').innerHTML=col('⚔ Arte da Espada',SKILLS.sword)+col('✦ Artes Arcanas',SKILLS.magic);
+}
+function buySkill(id){
+ const s=skillById(id);if(!s||hasSkill(id))return;
+ if(s.req&&!hasSkill(s.req))return;
+ if(pl.skPts<s.cost){showMsg('Pontos de habilidade insuficientes.');return}
+ pl.skPts-=s.cost;pl.skills[id]=true;
+ pop(pl.x,2.8,pl.z,`Aprendeu: ${s.name}!`,'#4ade80');
+ renderTree();updateSkBar();hud2();saveG();
+}
+function updateSkBar(){
+ const el=$('skbar');if(!el)return;
+ el.innerHTML=ACTIVE_SKILLS.map(s=>{
+  const owned=hasSkill(s.id),cd=pl.cds[s.id]||0;
+  return `<div class="sk-slot ${owned?'':'locked'}" title="${s.name}"><span>${owned?s.ic:'🔒'}</span><small>${s.key}</small><div class="cd" ${cd>0&&owned?'':'hidden'}>${Math.ceil(cd)}</div></div>`;
+ }).join('');
+}
+function updateStatusFx(){
+ const el=$('status-fx');if(!el)return;
+ let html='';
+ if(pl.burnT>0)html+=`<span class="fx-pill fx-burn">🔥 Queimando ${pl.burnT.toFixed(1)}s</span>`;
+ if(pl.chillT>0)html+=`<span class="fx-pill fx-chill">❄ Congelado ${pl.chillT.toFixed(1)}s</span>`;
+ el.innerHTML=html;
+}
+function toggleTree(){
+ if(panel){panel=false;$('up').hidden=true}
+ if(invOpen){invOpen=false;$('inv').hidden=true}
+ if(defOpen){defOpen=false;$('def').hidden=true}
+ treeOpen=!treeOpen;$('tree').hidden=!treeOpen;for(const k in keys)keys[k]=false;
+ if(treeOpen){renderTree();try{document.exitPointerLock()}catch(e){}}
+ else if(started&&!noLock&&!paused){try{$('c').requestPointerLock()}catch(e){}}
+}
 // ---------- Nível, atributos e magia ----------
 // Cada ponto gasto: [chave, nome, efeito por ponto, ícone, cor]
 const AT=[
  ['vida','Vida','+15 de vida máxima','♥','#e0524a'],
  ['fis','Dano físico','+12% de dano das espadadas','⚔','#f59e0b'],
- ['mag','Dano mágico','+15% de dano da bola de fogo','✦','#6bb6ff'],
+ ['mag','Dano mágico','+15% de dano das magias','✦','#6bb6ff'],
  ['sta','Stamina','+10 de estamina máxima','⚡','#7ddc6a'],
  ['atq','Velocidade de ataque','+8% de rapidez nos golpes','↻','#c084fc'],
  ['cor','Velocidade de corrida','+5% de velocidade','»','#38bdf8']
@@ -1476,7 +1992,7 @@ const EQ_SLOTS={
 };
 const eq={cabeca:null,capa:null,peito:null,braco:null,bota:null};
 let selSlot='cabeca',invOpen=false;
-const MAGIC=30,shots=[];                            // dano base da bola de fogo
+const MAGIC=30,shots=[];                            // dano base das magias
 let panel=false;
 const need=l=>60+40*(l-1);                          // XP para passar do nível l
 const SAVE_KEY='andarilho_saves',SAVE_COUNT=3;
@@ -1492,7 +2008,7 @@ function legacySave(){
  }catch(e){}
  return null;
 }
-function saveSnapshot(name){return {name:name||`Save ${activeSlot+1}`,savedAt:Date.now(),lv:pl.lv,xp:pl.xp,pts:pl.pts,at:Object.assign({},pl.at),gold,day,dayT,phase,def:Object.assign({},def),wallMax,wallHp,gateMax,gateHp,crystalHp,player:{x:pl.x,z:pl.z,face:pl.face}}}
+function saveSnapshot(name){return {name:name||`Save ${activeSlot+1}`,savedAt:Date.now(),lv:pl.lv,xp:pl.xp,pts:pl.pts,skPts:pl.skPts,skills:Object.assign({},pl.skills),at:Object.assign({},pl.at),gold,day,dayT,phase,def:Object.assign({},def),wallMax,wallHp,gateMax,gateHp,crystalHp,player:{x:pl.x,z:pl.z,face:pl.face}}}
 function saveToSlot(i,name){
  const slots=readSaveSlots(),old=slots[i];
  activeSlot=i;slots[i]=saveSnapshot((name||old?.name||`Save ${i+1}`).trim()||`Save ${i+1}`);
@@ -1503,12 +2019,18 @@ function saveG(){saveToSlot(activeSlot)}
 function applySave(v){
  if(!v||!v.at)return false;
  const val=(x,f)=>Number.isFinite(Number(x))?Number(x):f;
- pl.lv=Math.max(1,val(v.lv,1));pl.xp=Math.max(0,val(v.xp,0));pl.pts=Math.max(0,val(v.pts,0));pl.at=Object.assign(pl.at,v.at);
+ pl.lv=Math.max(1,val(v.lv,1));pl.xp=Math.max(0,val(v.xp,0));pl.pts=Math.max(0,val(v.pts,0));
+ pl.skPts=Math.max(0,val(v.skPts,0));
+ pl.skills=(v.skills&&typeof v.skills==='object')?Object.assign({},v.skills):{};
+ pl.at=Object.assign(pl.at,v.at);
+ pl.burnT=0;pl.chillT=0;
+ for(const k in pl.cds)pl.cds[k]=0;
  gold=Math.max(0,val(v.gold,120));day=Math.max(1,val(v.day,1));dayT=Math.max(0,val(v.dayT,60));
  if(v.def){def.wall=Math.max(1,val(v.def.wall,1));def.gate=Math.max(1,val(v.def.gate,1));def.bal=Math.max(0,val(v.def.bal,0));def.gun=Math.max(0,val(v.def.gun,0))}
  wallMax=Math.max(250,val(v.wallMax,250));wallHp=Math.max(0,Math.min(wallMax,val(v.wallHp,wallMax)));gateMax=Math.max(200,val(v.gateMax,200));gateHp=Math.max(0,Math.min(gateMax,val(v.gateHp,gateMax)));crystalHp=Math.max(0,Math.min(crystalMax,val(v.crystalHp,crystalMax)));
  applyStats();pl.hp=pl.max;pl.stam=pl.smax;pl.x=val(v.player?.x,0);pl.z=val(v.player?.z,0);pl.face=val(v.player?.face,0);pl.y=0;pl.vx=pl.vz=pl.vy=0;pl.state='move';pl.inv=1.5;respawnActive=false;respawnT=0;$('end').hidden=true;
  phase='day';setGateOpen(true);setCrystalVisible();applyCastleVisuals();spawnEnemies(true);
+ updateSkBar();
  if(v.phase==='night')startNight();else{phase='day';setGateOpen(true);setInfo();updateDayHud()}
  return true;
 }
@@ -1517,27 +2039,59 @@ function loadG(){
  try{const n=Number(localStorage.getItem('andarilho_active_slot'));if(Number.isInteger(n)&&n>=0&&n<SAVE_COUNT)activeSlot=n}catch(e){}
  const v=slots[activeSlot]||slots[0];if(v){if(!slots[activeSlot])activeSlot=0;applySave(v)}
  else{applyStats();pl.hp=pl.max;pl.stam=pl.smax}
+ updateSkBar();
 }
 function startNewGameSlot(i,name){
  const label=(name||`Save ${i+1}`).trim()||`Save ${i+1}`;
- activeSlot=i;pl.lv=1;pl.xp=0;pl.pts=0;pl.at={vida:0,fis:0,mag:0,sta:0,atq:0,cor:0};pl.max=100;pl.smax=100;pl.hp=100;pl.stam=100;
- resetRun('Novo jogo iniciado. Prepare o castelo!');saveToSlot(i,label);$('saves').hidden=true;resumeGame();hud2();
+ activeSlot=i;pl.lv=1;pl.xp=0;pl.pts=0;pl.skPts=0;pl.skills={};pl.burnT=0;pl.chillT=0;
+ for(const k in pl.cds)pl.cds[k]=0;
+ pl.at={vida:0,fis:0,mag:0,sta:0,atq:0,cor:0};pl.max=100;pl.smax=100;pl.hp=100;pl.stam=100;
+ resetRun('Novo jogo iniciado. Aprenda golpes e magias na Árvore (T)!');updateSkBar();saveToSlot(i,label);$('saves').hidden=true;resumeGame();hud2();
 }
 function saveDate(v){return v?.savedAt?new Date(v.savedAt).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Vazio'}
 function saveText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function deleteSaveSlot(i){
+ const slots=readSaveSlots();
+ if(!slots[i])return;
+ const oldName=slots[i].name||`Save ${i+1}`;
+ slots[i]=null;
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify(slots));
+  if(activeSlot===i){
+   const next=slots.findIndex(Boolean);
+   activeSlot=next>=0?next:0;
+   localStorage.setItem('andarilho_active_slot',String(activeSlot));
+  }
+ }catch(e){}
+ renderSaveSlots();
+ showMsg(`Save excluído: ${oldName}`);
+}
+function renameSaveSlot(i,name){
+ const slots=readSaveSlots();if(!slots[i])return;
+ const clean=(name||'').trim()||`Save ${i+1}`;
+ if(slots[i].name===clean)return;
+ slots[i].name=clean;
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(slots))}catch(e){}
+ showMsg(`Save renomeado para: ${clean}`);
+}
 function renderSaveSlots(){
  const root=$('save-slots');if(!root)return;const slots=readSaveSlots();
- root.innerHTML=slots.map((v,i)=>`<div class="save-slot"><div><input data-save-name="${i}" value="${saveText(v?.name||`Save ${i+1}`)}" maxlength="28"><small>${v?`Nv.${v.lv} · Dia ${v.day} · ${saveDate(v)}`:'Slot vazio · pronto para uma nova aventura'}</small></div><div class="save-slot-actions">${v?`<button data-save="${i}">Salvar</button><button data-load="${i}">Carregar</button>`:`<button data-new="${i}">Começar novo jogo</button>`}</div></div>`).join('');
+ root.innerHTML=slots.map((v,i)=>`<div class="save-slot"><div><input data-save-name="${i}" value="${saveText(v?.name||`Save ${i+1}`)}" maxlength="28" placeholder="Nome do save"><small>${v?`Nv.${v.lv} · Dia ${v.day} · ${saveDate(v)}`:'Slot vazio · pronto para uma nova aventura'}</small></div><div class="save-slot-actions">${v?`<button data-save="${i}">Salvar</button><button data-load="${i}">Carregar</button><button data-del="${i}" style="background:#b91c1c">Excluir</button>`:`<button data-new="${i}">Começar novo jogo</button>`}</div></div>`).join('');
 }
 function openSaveMenu(){paused=true;started=false;$('pause').hidden=true;$('saves').hidden=false;renderSaveSlots();try{document.exitPointerLock()}catch(e){}}
 function closeSaveMenu(){$('saves').hidden=true;$('pause').hidden=false}
 function loadSaveSlot(i){const v=readSaveSlots()[i];if(!v)return;activeSlot=i;if(applySave(v)){try{localStorage.setItem('andarilho_active_slot',String(i))}catch(e){}$('saves').hidden=true;resumeGame();showMsg(`Carregado: ${v.name||`Save ${i+1}`}`);hud2()}}
 function applyStats(){const a=pl.at,m0=pl.max;pl.max=100+15*a.vida;pl.smax=100+10*a.sta;pl.hp=Math.min(pl.max,pl.hp+Math.max(0,pl.max-m0));pl.stam=Math.min(pl.smax,pl.stam);updateHp()}
-function hud2(){$('lvt').textContent=`Nível ${pl.lv} · ${pl.xp}/${need(pl.lv)} XP`+(pl.pts?` · ${pl.pts} pontos (P)`:'');$('xpb').style.width=pl.xp/need(pl.lv)*100+'%'}
+function hud2(){
+ const pTxt=pl.pts?` · ${pl.pts} atr.(P)`:'';
+ const sTxt=pl.skPts?` · ${pl.skPts} hab.(T)`:'';
+ $('lvt').textContent=`Nível ${pl.lv} · ${pl.xp}/${need(pl.lv)} XP${pTxt}${sTxt}`;
+ $('xpb').style.width=pl.xp/need(pl.lv)*100+'%';
+}
 function gainXp(n){
  pl.xp+=n;let up=false;
- while(pl.xp>=need(pl.lv)){pl.xp-=need(pl.lv);pl.lv++;pl.pts+=1;up=true}   // cada nível dá 1 ponto
- if(up){applyStats();pl.hp=pl.max;pl.stam=pl.smax;updateHp();pop(pl.x,2.7,pl.z,'NÍVEL '+pl.lv+'!','#6bb6ff')}
+ while(pl.xp>=need(pl.lv)){pl.xp-=need(pl.lv);pl.lv++;pl.pts+=1;pl.skPts+=1;up=true}   // +1 atributo e +1 habilidade por nível
+ if(up){applyStats();pl.hp=pl.max;pl.stam=pl.smax;updateHp();pop(pl.x,2.7,pl.z,'NÍVEL '+pl.lv+'! +1 HAB','#6bb6ff')}
  hud2();saveG();
 }
 function renderPanel(){
@@ -1564,6 +2118,7 @@ function spend(i){if(pl.pts<1||!AT[i])return;pl.pts--;pl.at[AT[i][0]]++;applySta
 function togglePanel(){
  if(invOpen){invOpen=false;$('inv').hidden=true}
  if(defOpen){defOpen=false;$('def').hidden=true}
+ if(treeOpen){treeOpen=false;$('tree').hidden=true}
  panel=!panel;$('up').hidden=!panel;for(const k in keys)keys[k]=false;
  if(panel){renderPanel();try{document.exitPointerLock()}catch(e){}}
  else if(started&&!noLock&&!paused){try{$('c').requestPointerLock()}catch(e){}}
@@ -1571,32 +2126,85 @@ function togglePanel(){
 function toggleInv(){
  if(panel){panel=false;$('up').hidden=true}
  if(defOpen){defOpen=false;$('def').hidden=true}
+ if(treeOpen){treeOpen=false;$('tree').hidden=true}
  invOpen=!invOpen;$('inv').hidden=!invOpen;for(const k in keys)keys[k]=false;
  if(invOpen){renderInv();try{document.exitPointerLock()}catch(e){}}
  else if(started&&!noLock&&!paused){try{$('c').requestPointerLock()}catch(e){}}
 }
 $('rows').onclick=e=>{const b=e.target.closest('[data-i]');if(b)spend(+b.dataset.i)};
+$('btn-open-tree').onclick=()=>toggleTree();
 $('up').onclick=e=>{if(e.target===$('up'))togglePanel()};
+$('tree').onclick=e=>{if(e.target===$('tree'))toggleTree()};
+$('tree-grid').onclick=e=>{const b=e.target.closest('[data-sk]');if(b)buySkill(b.dataset.sk)};
 $('inv').onclick=e=>{
  if(e.target===$('inv')){toggleInv();return}
  const sl=e.target.closest('.eq-slot');
  if(sl){selSlot=sl.dataset.slot;renderInv()}
 };
-function cast(){
- if((pl.state!=='move'&&pl.state!=='guard')||pl.cd>0||pl.stam<15)return;
+function cast(kind='fireball'){
+ if(!hasSkill(kind)){showMsg(`Aprenda ${skillById(kind)?.name||'essa magia'} na Árvore de Habilidades (T)!`);return}
+ if((pl.state!=='move'&&pl.state!=='guard')||pl.cds[kind]>0||pl.stam<15)return;
  pl.aimYaw=yaw+Math.PI;
- pl.state='cast';pl.t=0;pl.shot=false;pl.stam-=15;pl.idle=0;pl.cd=1.2;
+ pl.castKind=kind;
+ pl.state='cast';pl.t=0;pl.shot=false;pl.stam-=15;pl.idle=0;pl.cds[kind]=kind==='frost'?2.2:1.2;
 }
-function fire(){
+function fire(kind='fireball'){
  const f=pl.aimYaw!==undefined?pl.aimYaw:pl.face;
- const m=new T.Mesh(new T.SphereGeometry(.28,12,8),new T.MeshBasicMaterial({color:0xff8a2a}));
+ const isIce=kind==='frost';
+ const m=new T.Mesh(isIce?new T.OctahedronGeometry(.26):new T.SphereGeometry(.28,12,8),new T.MeshBasicMaterial({color:isIce?0x67e8f9:0xff8a2a}));
  m.position.set(pl.x+Math.sin(f)*.8,pl.y+1.3,pl.z+Math.cos(f)*.8);scene.add(m);
- shots.push({m,vx:Math.sin(f)*18,vz:Math.cos(f)*18,t:0});
+ const spd=isIce?24:18;
+ shots.push({m,vx:Math.sin(f)*spd,vz:Math.cos(f)*spd,t:0,kind});
+}
+function spinSlash(){
+ if(!hasSkill('spin')){showMsg('Aprenda Corte Giratório na Árvore de Habilidades (T)!');return}
+ if((pl.state!=='move'&&pl.state!=='guard')||pl.cds.spin>0||pl.stam<24)return;
+ pl.state='spin';pl.t=0;pl.stam-=24;pl.idle=0;pl.cds.spin=4.5;pl.swingId++;
+ const ring=new T.Mesh(new T.RingGeometry(1.2,3.6,28),new T.MeshBasicMaterial({color:0xfbbf24,side:T.DoubleSide,transparent:true,opacity:.7}));
+ ring.rotation.x=-Math.PI/2;ring.position.set(pl.x,.18,pl.z);scene.add(ring);
+ setTimeout(()=>scene.remove(ring),220);
+ const dmg=26*(1+.12*pl.at.fis);
+ for(const E of enemies)if(E.state!=='dead'&&Math.hypot(E.x-pl.x,E.z-pl.z)<3.8){
+  hurtEnemy(E,dmg,Math.random()<.2,'#fbbf24');
+ }
+ shake=.2;
+}
+function dashSlash(){
+ if(!hasSkill('dash')){showMsg('Aprenda Investida Cortante na Árvore de Habilidades (T)!');return}
+ if((pl.state!=='move'&&pl.state!=='guard')||pl.cds.dash>0||pl.stam<28)return;
+ pl.aimYaw=yaw+Math.PI;pl.face=pl.aimYaw;
+ pl.state='dash';pl.t=0;pl.stam-=28;pl.idle=0;pl.cds.dash=5.5;pl.swingId++;pl.inv=.35;
+}
+function castNova(){
+ if(!hasSkill('nova')){showMsg('Aprenda Onda de Fogo na Árvore de Habilidades (T)!');return}
+ if(pl.state==='dead'||pl.cds.nova>0||pl.stam<32)return;
+ pl.stam-=32;pl.idle=0;pl.cds.nova=7;shake=.28;
+ const ring=new T.Mesh(new T.RingGeometry(.8,6.2,36),new T.MeshBasicMaterial({color:0xff6a1a,side:T.DoubleSide,transparent:true,opacity:.8}));
+ ring.rotation.x=-Math.PI/2;ring.position.set(pl.x,.2,pl.z);scene.add(ring);
+ setTimeout(()=>scene.remove(ring),320);
+ const dmg=38*(1+.15*pl.at.mag);
+ for(const E of enemies)if(E.state!=='dead'&&Math.hypot(E.x-pl.x,E.z-pl.z)<6.5){
+  hurtEnemy(E,dmg,false,'#fb923c');
+ }
+ pop(pl.x,2.6,pl.z,'ONDA DE FOGO!','#fb923c');
+}
+function castHeal(){
+ if(!hasSkill('heal')){showMsg('Aprenda Luz Restauradora na Árvore de Habilidades (T)!');return}
+ if(pl.state==='dead'||pl.cds.heal>0||pl.stam<30)return;
+ pl.stam-=30;pl.idle=0;pl.cds.heal=12;
+ const amt=Math.round(pl.max*.45);
+ pl.hp=Math.min(pl.max,pl.hp+amt);pl.burnT=0;pl.chillT=0;updateHp();
+ pop(pl.x,2.6,pl.z,`+${amt} HP`,'#4ade80');
 }
 function updateShots(dt){
  for(let i=shots.length-1;i>=0;i--){
   const s=shots[i],p=s.m.position;s.t+=dt;p.x+=s.vx*dt;p.z+=s.vz*dt;let used=s.t>1.6;
-  for(const E of enemies)if(!used&&E.state!=='dead'&&Math.hypot(E.x-p.x,E.z-p.z)<(E.type==='wolf'?1.9:1.1)){hurtEnemy(E,MAGIC*(1+.15*pl.at.mag),false,'#7ad7ff');used=true}
+  for(const E of enemies)if(!used&&E.state!=='dead'&&Math.hypot(E.x-p.x,E.z-p.z)<(isBoss(E)?2.2:1.1)){
+   const dmg=(s.kind==='frost'?24:MAGIC)*(1+.15*pl.at.mag);
+   hurtEnemy(E,dmg,false,s.kind==='frost'?'#7dd3fc':'#fb923c');
+   if(s.kind==='frost'){E.chillT=3.2;pop(E.x,2.4,E.z,'LENTO','#7dd3fc')}
+   used=true;
+  }
   for(const d of dummies)if(!used&&Math.hypot(d.x-p.x,d.z-p.z)<.9){d.wob=1;d.flash=1;used=true}
   if(!used&&hitCastle(p.x,p.y,p.z,.28))used=true;
   if(!used)for(const o of obst)if(Math.hypot(o.x-p.x,o.z-p.z)<o.r+.2){used=true;break}
@@ -1635,7 +2243,7 @@ function applyCfg(){
 }
 let paused=false,inCfg=false;
 function requestGamePointerLock(){
- if(cfg.lock===false||!started||paused||panel||invOpen||defOpen)return;
+ if(cfg.lock===false||!started||paused||panel||invOpen||defOpen||treeOpen)return;
  const c=$('c');
  if(document.pointerLockElement===c)return;
  try{
@@ -1664,10 +2272,20 @@ $('btn-sav').onclick=()=>{saveG();showMsg('Progresso salvo!')};
 $('btn-load').onclick=openSaveMenu;
 $('btn-saves-back').onclick=closeSaveMenu;
 $('save-slots').onclick=e=>{
- const save=e.target.closest('[data-save]'),load=e.target.closest('[data-load]'),fresh=e.target.closest('[data-new]');
- if(save){const i=+save.dataset.save,name=$(`[data-save-name="${i}"]`)?.value;saveToSlot(i,name);showMsg(`Salvo no slot ${i+1}!`)}
+ const save=e.target.closest('[data-save]'),load=e.target.closest('[data-load]'),fresh=e.target.closest('[data-new]'),del=e.target.closest('[data-del]');
+ const getName=i=>document.querySelector(`[data-save-name="${i}"]`)?.value;
+ if(save){const i=+save.dataset.save;saveToSlot(i,getName(i));showMsg(`Salvo no slot ${i+1}!`)}
  if(load)loadSaveSlot(+load.dataset.load);
- if(fresh){const i=+fresh.dataset.new,name=$(`[data-save-name="${i}"]`)?.value;startNewGameSlot(i,name);showMsg(`Novo jogo iniciado no slot ${i+1}!`)}
+ if(fresh){const i=+fresh.dataset.new;startNewGameSlot(i,getName(i));showMsg(`Novo jogo iniciado no slot ${i+1}!`)}
+ if(del){
+  const i=+del.dataset.del;
+  if(del.dataset.confirm==='1'){deleteSaveSlot(i)}
+  else{del.dataset.confirm='1';del.textContent='Confirmar?';setTimeout(()=>{if(del.isConnected){del.dataset.confirm='';del.textContent='Excluir'}},3000)}
+ }
+};
+$('save-slots').onchange=e=>{
+ const inp=e.target.closest('[data-save-name]');
+ if(inp)renameSaveSlot(+inp.dataset.saveName,inp.value);
 };
 $('btn-exit').onclick=()=>{
  saveG();
@@ -1676,6 +2294,39 @@ $('btn-exit').onclick=()=>{
  $('pause').hidden=true;$('cfg').hidden=true;$('ov').hidden=false;
  $('ov').querySelector('p').textContent='Jogo salvo. Pode fechar a aba ou clicar para voltar.';
 };
+$('btn-cr-replay').onclick=()=>{$('credits').hidden=true;resetRun();resumeGame()};
+$('btn-cr-close').onclick=()=>{$('credits').hidden=true;resumeGame()};
+// Atualização automática (Electron + electron-updater + GitHub Releases)
+let updReady=false;
+const setUpdUi=(st)=>{
+ const box=$('upd-box'),msg=$('upd-msg'),bw=$('upd-bar-wrap'),bar=$('upd-bar'),btn=$('btn-upd'),toast=$('upd-toast'),tmsg=$('upd-toast-msg');
+ if(!box||!btn)return;
+ box.hidden=false;
+ msg.textContent=st.message||'';
+ if(st.state==='progress'){
+  bw.hidden=false;bar.style.width=(st.percent||0)+'%';btn.textContent=`Baixando... ${st.percent||0}%`;
+ }else if(st.state==='downloaded'){
+  updReady=true;bw.hidden=false;bar.style.width='100%';
+  btn.textContent='Atualizar e reiniciar';btn.classList.add('pri');
+  if(toast&&tmsg){tmsg.textContent=st.message||'Nova versão pronta para instalar!';toast.hidden=false}
+ }else if(st.state==='checking'){
+  bw.hidden=true;btn.textContent='Verificando...';
+ }else{
+  bw.hidden=true;btn.textContent='Verificar atualização';
+ }
+};
+$('btn-upd').onclick=()=>{
+ if(updReady){saveG();window.andarilhoApp?.installUpdate();return}
+ if(window.andarilhoApp?.checkForUpdates){
+  setUpdUi({state:'checking',message:'Verificando atualizações...'});
+  window.andarilhoApp.checkForUpdates();
+ }else{
+  setUpdUi({state:'dev',message:'Abra pelo instalador do Windows para verificar atualizações.'});
+ }
+};
+$('btn-upd-install').onclick=()=>{saveG();window.andarilhoApp?.installUpdate()};
+if(window.andarilhoApp?.onUpdateStatus)window.andarilhoApp.onUpdateStatus(setUpdUi);
+if(window.andarilhoApp?.getVersion)window.andarilhoApp.getVersion().then(v=>{const el=$('ver');if(el&&v)el.textContent=el.textContent.replace(/^v[\d.]+/,'v'+v)});
 $('cfg-sens').oninput=e=>{cfg.sens=+e.target.value;$('sens-v').textContent=cfg.sens.toFixed(1)+'×';saveCfg()};
 $('cfg-inv').onchange=e=>{cfg.invY=e.target.checked;saveCfg()};
 $('cfg-dot').onchange=e=>{cfg.dot=e.target.checked;applyCfg();saveCfg()};
@@ -1690,6 +2341,7 @@ loadCfg();
 
 addEventListener('keydown',e=>{
  if(e.code==='Escape'){
+  if(treeOpen){toggleTree();return}
   if(defOpen){toggleDef();return}
   if(invOpen){toggleInv();return}
   if(panel){togglePanel();return}
@@ -1701,42 +2353,49 @@ addEventListener('keydown',e=>{
  if(paused)return;
  keys[e.code]=true;if(/Space|Arrow/.test(e.code))e.preventDefault();
  if(e.code==='Tab')e.preventDefault();
- if(e.code==='KeyP'||e.code==='KeyU'||e.code==='Tab'){if(started||panel||invOpen||defOpen)togglePanel();return}
- if(e.code==='KeyI'){if(started||panel||invOpen||defOpen)toggleInv();return}
- if(e.code==='KeyB'){if(started||panel||invOpen||defOpen)toggleDef();return}
- if(e.code==='KeyN'&&phase==='day'&&!panel&&!invOpen){startNight();return}
+ if(e.code==='KeyP'||e.code==='KeyU'||e.code==='Tab'){if(started||panel||invOpen||defOpen||treeOpen)togglePanel();return}
+ if(e.code==='KeyT'){if(started||panel||invOpen||defOpen||treeOpen)toggleTree();return}
+ if(e.code==='KeyI'){if(started||panel||invOpen||defOpen||treeOpen)toggleInv();return}
+ if(e.code==='KeyB'){if(started||panel||invOpen||defOpen||treeOpen)toggleDef();return}
+ if(e.code==='KeyN'&&phase==='day'&&!panel&&!invOpen&&!treeOpen){startNight();return}
  if(panel){if(/^Digit[1-6]$/.test(e.code))spend(+e.code.slice(5)-1);return}
- if(invOpen||defOpen)return;
- if(e.code==='KeyE')cast();
- if(e.code==='Space')pl.buf=.12;if(e.code==='KeyR'&&pl.state==='dead')restart();if(/Control|KeyQ/.test(e.code))roll();if(e.code==='KeyJ')attack()});
+ if(invOpen||defOpen||treeOpen)return;
+ if(e.code==='KeyE')cast('fireball');
+ if(e.code==='KeyR'){if(pl.state==='dead')restart();else cast('frost')}
+ if(e.code==='KeyF')spinSlash();
+ if(e.code==='KeyC')dashSlash();
+ if(e.code==='KeyG')castNova();
+ if(e.code==='KeyH')castHeal();
+ if(e.code==='Space')pl.buf=.12;if(/Control|KeyQ/.test(e.code))roll();if(e.code==='KeyJ')attack()});
 addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('mousedown',e=>{if(!started||panel||invOpen||defOpen||paused)return;if(e.button===2)keys.Guard=true;else if(e.button===0)attack()});
+addEventListener('mousedown',e=>{if(!started||panel||invOpen||defOpen||treeOpen||paused)return;if(e.button===2)keys.Guard=true;else if(e.button===0)attack()});
 addEventListener('mouseup',e=>{if(e.button===2)keys.Guard=false});
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('mousemove',e=>{if(started&&!paused&&!panel&&!invOpen&&!defOpen&&(locked||noLock||cfg.lock===false||rmb)){yaw-=e.movementX*.0025*cfg.sens;pitch=Math.min(1.3,Math.max(.05,pitch+e.movementY*.0025*cfg.sens*(cfg.invY?-1:1)))}});
-addEventListener('wheel',e=>{if(!paused&&!panel&&!invOpen&&!defOpen)dist=Math.min(14,Math.max(3,dist+e.deltaY*.01))});
+addEventListener('mousemove',e=>{if(started&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&(locked||noLock||cfg.lock===false||rmb)){yaw-=e.movementX*.0025*cfg.sens;pitch=Math.min(1.3,Math.max(.05,pitch+e.movementY*.0025*cfg.sens*(cfg.invY?-1:1)))}});
+addEventListener('wheel',e=>{if(!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen)dist=Math.min(14,Math.max(3,dist+e.deltaY*.01))});
 // Câmera presa ao mouse: o cursor fica travado na tela quando "Prender mouse" está ligado. Esc abre o menu.
 // Se o pointer lock for perdido, tentamos capturá-lo novamente ao recuperar o foco ou clicar no canvas.
 let noLock=false;
 document.addEventListener('pointerlockerror',()=>noLock=true);
 document.addEventListener('pointerlockchange',()=>{
  locked=document.pointerLockElement===$('c');
- if(!locked&&cfg.lock!==false&&started&&!noLock&&!panel&&!invOpen&&!defOpen&&!paused&&document.hasFocus())setTimeout(requestGamePointerLock,0);
+ if(!locked&&cfg.lock!==false&&started&&!noLock&&!panel&&!invOpen&&!defOpen&&!treeOpen&&!paused&&document.hasFocus())setTimeout(requestGamePointerLock,0);
 });
 window.addEventListener('focus',()=>{
- if(started&&!paused&&!panel&&!invOpen&&!defOpen&&cfg.lock!==false){noLock=false;requestGamePointerLock()}
+ if(started&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&cfg.lock!==false){noLock=false;requestGamePointerLock()}
 });
 window.addEventListener('blur',()=>{locked=false});
 let started=false;
 $('c').addEventListener('mousedown',()=>{
- if(started&&!paused&&!panel&&!invOpen&&!defOpen&&cfg.lock!==false&&!locked){noLock=false;requestGamePointerLock()}
+ if(started&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&cfg.lock!==false&&!locked){noLock=false;requestGamePointerLock()}
 });
 $('ov').onclick=()=>{started=true;paused=false;inCfg=false;$('ov').hidden=true;if(cfg.lock!==false){noLock=false;requestGamePointerLock()}};
 
 // ---------- Ações ----------
 function attack(){
- if(pl.state==='roll'||pl.state==='hurt'||pl.state==='dead'||pl.stam<12)return;
- if(pl.state==='attack'){if(pl.t>.3&&pl.combo<2){pl.next=true}return}   // encadeia o próximo golpe
+ if(pl.state==='roll'||pl.state==='hurt'||pl.state==='dead'||pl.state==='spin'||pl.state==='dash'||pl.stam<12)return;
+ const maxCombo=hasSkill('combo3')?2:hasSkill('combo')?1:0;
+ if(pl.state==='attack'){if(pl.t>.3&&pl.combo<maxCombo){pl.next=true}return}   // começa só com 1 golpe; combo libera na Árvore (T)
  startSwing(0);
 }
 function startSwing(n){pl.state='attack';pl.combo=n;pl.t=0;pl.next=false;pl.stam-=12;pl.idle=0;pl.swingId++;
@@ -1771,22 +2430,30 @@ const ang=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.P
 function update(dt){
  time+=dt;pl.comboT-=dt;pl.buf-=dt;
  updateRespawn(dt);
+ for(const k in pl.cds)if(pl.cds[k]>0)pl.cds[k]=Math.max(0,pl.cds[k]-dt);
+ if(pl.burnT>0){
+  pl.burnT=Math.max(0,pl.burnT-dt);pl.burnTick+=dt;
+  if(pl.burnTick>=1&&pl.state!=='dead'){pl.burnTick=0;pl.hp=Math.max(1,pl.hp-3);pop(pl.x,2.5,pl.z,'-3 🔥','#fb923c');updateHp()}
+ }
+ if(pl.chillT>0)pl.chillT=Math.max(0,pl.chillT-dt);
+ const chillMul=pl.chillT>0?.6:1;
  const [dx,dz]=moveDir(),moving=dx||dz;
- // Defesa: segurar o botão esquerdo (ou K) levanta o escudo
+ // Defesa: segurar o botão direito (ou K) levanta o escudo
  const wantG=(keys.Guard||keys.KeyK)&&pl.ground&&(pl.state==='move'||pl.state==='guard');
  if(wantG&&pl.state==='move'&&pl.stam>0){pl.state='guard';pl.t=0}else if(!wantG&&pl.state==='guard')pl.state='move';
  let sprint=keys.ShiftLeft&&moving&&pl.stam>1&&pl.state==='move';
- let target=(sprint?8:4.4)*(1+.05*pl.at.cor),acc=pl.ground?45:14;
+ let target=(sprint?8:4.4)*(1+.05*pl.at.cor)*chillMul,acc=pl.ground?45:14;
  if(pl.state==='attack')target=0;
  if(pl.state==='move'){
   pl.vx+=(dx*target-pl.vx)*Math.min(1,acc*dt/target||1);pl.vz+=(dz*target-pl.vz)*Math.min(1,acc*dt/target||1);
   if(moving)pl.face+=ang(pl.face,Math.atan2(dx,dz))*Math.min(1,14*dt);
  }else if(pl.state==='attack'){pl.vx*=.9;pl.vz*=.9;if(pl.aimYaw!==undefined)pl.face+=ang(pl.face,pl.aimYaw)*Math.min(1,16*dt)}
  else if(pl.state==='guard'){            // anda devagar, de frente para onde a câmera olha, e não recupera estamina
-  pl.t+=dt;pl.vx+=(dx*2.2-pl.vx)*Math.min(1,20*dt);pl.vz+=(dz*2.2-pl.vz)*Math.min(1,20*dt);
+  pl.t+=dt;pl.vx+=(dx*2.2*chillMul-pl.vx)*Math.min(1,20*dt);pl.vz+=(dz*2.2*chillMul-pl.vz)*Math.min(1,20*dt);
   pl.face+=ang(pl.face,yaw+Math.PI)*Math.min(1,16*dt);pl.idle=0;
  }
- else if(pl.state==='roll'){pl.vx=pl.rollDir[0]*10;pl.vz=pl.rollDir[1]*10}
+ else if(pl.state==='roll'){pl.vx=pl.rollDir[0]*10*chillMul;pl.vz=pl.rollDir[1]*10*chillMul}
+ else if(pl.state==='dash'){pl.vx=Math.sin(pl.face)*19;pl.vz=Math.cos(pl.face)*19}
  else{pl.vx*=.9;pl.vz*=.9}
  // pulo com tolerância (coyote time e buffer)
  pl.coyote=pl.ground?.1:pl.coyote-dt;
@@ -1804,10 +2471,18 @@ function update(dt){
   if(pl.t>.18&&pl.t<.4)hitTest();
   if(pl.t>.5){if(pl.next&&pl.stam>=12)startSwing(pl.combo+1);else if(pl.t>.62){pl.state='move';pl.comboT=.5}}
  }
+ if(pl.state==='spin'){pl.t+=dt;if(pl.t>.42)pl.state='move'}
+ if(pl.state==='dash'){
+  pl.t+=dt;
+  for(const E of enemies)if(E.state!=='dead'&&E.hitId!==pl.swingId&&Math.hypot(E.x-pl.x,E.z-pl.z)<(isBoss(E)?3.0:2.1)){
+   E.hitId=pl.swingId;pl.hits++;hurtEnemy(E,38*(1+.12*pl.at.fis),Math.random()<.25,'#38bdf8');
+  }
+  if(pl.t>.32)pl.state='move';
+ }
  if(pl.state==='roll'){pl.t+=dt;if(pl.t>.55){pl.state='move'}}
  if(pl.state==='hurt'){pl.t+=dt;if(pl.t>.35)pl.state='move'}
- pl.inv=Math.max(0,pl.inv-dt);pl.cd=Math.max(0,pl.cd-dt);updateShots(dt);updateArrows(dt);updateWaves(dt);
- if(pl.state==='cast'){pl.t+=dt;if(pl.aimYaw!==undefined)pl.face+=ang(pl.face,pl.aimYaw)*Math.min(1,16*dt);if(!pl.shot&&pl.t>.12){pl.shot=true;fire()}if(pl.t>.35)pl.state='move'}
+ pl.inv=Math.max(0,pl.inv-dt);pl.cd=Math.max(0,pl.cd-dt);updateShots(dt);updateArrows(dt);updateSpells(dt);updateWaves(dt);
+ if(pl.state==='cast'){pl.t+=dt;if(pl.aimYaw!==undefined)pl.face+=ang(pl.face,pl.aimYaw)*Math.min(1,16*dt);if(!pl.shot&&pl.t>.12){pl.shot=true;fire(pl.castKind||'fireball')}if(pl.t>.35)pl.state='move'}
  for(const E of enemies)updateEnemy(E,dt);
  // Animação do portão (sobe ao abrir, desce ao fechar quando o jogador está fora)
  const wantClose=!gateOpen&&(pl.z>CZ+HS+2.4||pl.z<CZ+HS-2.4);
@@ -1820,11 +2495,20 @@ function update(dt){
  updateDayNight(dt);
  updateBallistas(dt);
  updateBolts(dt);
+ updateSkBar();
+ updateStatusFx();
  if(phase==='night'&&enemies.length&&enemies.every(e=>e.state==='dead')){
   finishNight();
  }
- {const bossBar=$('boss'),B=enemies.find(e=>e.type==='wolf'&&e.state!=='dead');
-  if(bossBar){bossBar.hidden=!B;if(B)$('bh').style.width=Math.max(0,B.hp/B.max*100)+'%'}}
+ {const bossBar=$('boss'),B=enemies.find(e=>isBoss(e)&&e.state!=='dead');
+  if(bossBar){
+   bossBar.hidden=!B;
+   if(B){
+    const bn=$('boss-name');
+    if(bn)bn.textContent=B.type==='troll_boss'?'Troll Gigante':B.type==='spider_boss'?'Aranha Articulada Gigante':'Lobo Gigante das Sombras';
+    $('bh').style.width=Math.max(0,B.hp/B.max*100)+'%';
+   }
+  }}
  pl.run=Math.hypot(pl.vx,pl.vz);
  pl.ph+=dt*(4+pl.run*1.4);
  // bonecos: balanço e brilho vermelho ao levar golpe
@@ -1836,7 +2520,7 @@ function hitTest(){
  for(const E of enemies){
   if(E.state==='dead'||E.hitId===pl.swingId)continue;
   const dx=E.x-pl.x,dz=E.z-pl.z,dist=Math.hypot(dx,dz);
-  if(dist<(E.type==='wolf'?3.8:2.9)&&(dx*Math.sin(pl.face)+dz*Math.cos(pl.face))/dist>.2){E.hitId=pl.swingId;pl.hits++;const c=Math.random()<.15;hurtEnemy(E,DMG[pl.combo]*(1+.12*pl.at.fis)*(c?1.5:1),c)}
+  if(dist<(isBoss(E)?4.0:2.9)&&(dx*Math.sin(pl.face)+dz*Math.cos(pl.face))/dist>.2){E.hitId=pl.swingId;pl.hits++;const c=Math.random()<.15;hurtEnemy(E,DMG[pl.combo]*(1+.12*pl.at.fis)*(c?1.5:1),c)}
  }
  for(const d of dummies){
   if(d.hitId===pl.swingId)continue;
@@ -1857,6 +2541,11 @@ function animate(dt){
  if(pl.state==='roll'){                                  // rolamento: o corpo gira e os membros se encolhem
   const p=pl.t/.55;bx=p*Math.PI*2;by=.55;
   ease(P.legL,-1.5,0,0,.5);ease(P.legR,-1.5,0,0,.5);ease(P.armL,-1.4,0,-.2,.5);ease(P.armR,-1.4,0,.2,.5);
+ }else if(pl.state==='spin'){
+  by2=pl.t*Math.PI*14;bx=.18;
+  ease(P.armR,-1.5,0,1.4,.6);ease(P.armL,-1.0,0,-1.0,.6);ease(P.legL,.35,0,0,k);ease(P.legR,-.35,0,0,k);
+ }else if(pl.state==='dash'){
+  bx=.45;ease(P.armR,-1.8,0,.4,.7);ease(P.armL,-.5,0,-.6,k);ease(P.legL,-.6,0,0,k);ease(P.legR,.6,0,0,k);
  }else if(pl.state==='attack'){                          // golpes do combo
   const [fx,fz,tx,tz]=COMBO[pl.combo],t=pl.t;
   let u=t<.18?t/.18:t<.4?1+(t-.18)/.22:2;                // 0-1 preparação, 1-2 golpe, 2 recuperação
@@ -1880,10 +2569,10 @@ function animate(dt){
   bx=.14*run;by=.92+Math.abs(Math.cos(pl.ph))*.07*run+br*.4;
  }
  body.position.y+=(by-body.position.y)*.5;
- body.rotation.x+=(bx-body.rotation.x)*(pl.state==='roll'?1:.3);body.rotation.y+=(by2-body.rotation.y)*.4;
+ body.rotation.x+=(bx-body.rotation.x)*(pl.state==='roll'?1:.3);body.rotation.y+=(by2-body.rotation.y)*(pl.state==='spin'?1:.4);
  // Cabeça acompanha a direção da câmera sem nunca passar de 90° para cada lado
  const maxHead=Math.PI/2;
- const rawHeadY=(pl.state==='roll'||pl.state==='dead')?0:ang(pl.face+body.rotation.y,yaw+Math.PI);
+ const rawHeadY=(pl.state==='roll'||pl.state==='spin'||pl.state==='dead')?0:ang(pl.face+body.rotation.y,yaw+Math.PI);
  const targetHeadY=Math.max(-maxHead,Math.min(maxHead,rawHeadY));
  P.head.rotation.y+=ang(P.head.rotation.y,targetHeadY)*Math.min(1,12*dt);
  P.head.rotation.y=Math.max(-maxHead,Math.min(maxHead,P.head.rotation.y));
@@ -1903,7 +2592,7 @@ function updateCam(dt){
 }
 // ---------- Laço do jogo ----------
 const hasSavedGame=readSaveSlots().some(Boolean)||!!localStorage.getItem('andarilho');
-loadG();if(!hasSavedGame)spawnEnemies();hud2();
+loadG();if(!hasSavedGame)spawnEnemies();hud2();updateSkBar();
 let last=performance.now();
 function loop(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;

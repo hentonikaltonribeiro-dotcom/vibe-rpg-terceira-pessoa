@@ -103,3 +103,23 @@ Toda IA que alterar o jogo deve entregar, **sempre**:
 4. A linha pronta para o `CHANGELOG.md` e a mensagem de commit já com a etiqueta.
 
 Se uma IA só consegue mostrar trechos, peça o arquivo completo em um único bloco de código e confira o que mudou com `git diff` antes de fazer o commit.
+
+## Instalador permanente, auto-update e regra de Release (somente `main`)
+
+A partir da **`v0.13`**, o jogo usa **instalador Windows (`nsis`)** com **`electron-updater`** e **GitHub Releases** (repositório público).
+
+- **Nas branches das IAs (`teste-gemini`, `teste-gpt`, `teste-claude`, `teste-grok`):**
+  - Teste sempre localmente no VS Code com `npm start` (não sobrescreve o jogo instalado no PC e não dispara atualização automática).
+  - **Não** altere `appId` nem `productName` para tentar sobrescrever o instalador oficial sem combinar antes.
+  - **Não** crie tags `v*` nem publique Releases em branches de teste.
+- **Publicação oficial (somente após validar e fazer merge na `main`):**
+  1. Atualize `"version"` no `package.json` (ex.: `0.13.0` → `0.14.0`), `id="ver"` no `index.html` e o `CHANGELOG.md`.
+  2. Com a `main` atualizada, crie e envie a tag correspondente:
+     ```bash
+     git checkout main
+     git pull
+     git tag v0.14.0
+     git push origin v0.14.0
+     ```
+  3. O workflow `.github/workflows/release.yml` valida automaticamente se o commit pertence à `main`, compila o instalador `Andarilho-3D-Setup-${version}.exe` (mais `.blockmap` e `latest.yml`) e publica na aba **Releases**.
+  4. Quem já tem o jogo instalado recebe a atualização automaticamente pelo botão **Verificar atualização** (menu `Esc`) ou pelo aviso na tela (**Atualizar e reiniciar**), mantendo todos os saves intactos.

@@ -1,7 +1,68 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 
+let autoUpdater = null;
+try {
+  ({ autoUpdater } = require('electron-updater'));
+} catch (_) {
+  autoUpdater = null;
+}
+
 let win = null;
+
+function sendUpdateStatus(payload) {
+  if (win && !win.isDestroyed()) {
+    win.webContents.send('updater:status', payload);
+  }
+}
+
+function setupAutoUpdater() {
+  if (!autoUpdater || !app.isPackaged) return;
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on('checking-for-update', () => {
+    sendUpdateStatus({ state: 'checking', message: 'Verificando atualizações...' });
+  });
+  autoUpdater.on('update-available', (info) => {
+    sendUpdateStatus({
+      state: 'available',
+      version: info?.version || '',
+      message: `Nova versão ${info?.version || ''} encontrada! Baixando...`
+    });
+  });
+  autoUpdater.on('update-not-available', () => {
+    sendUpdateStatus({ state: 'up-to-date', message: `Você já está na versão mais recente (v${app.getVersion()}).` });
+  });
+  autoUpdater.on('download-progress', (p) => {
+    const pct = Math.round(p?.percent || 0);
+    sendUpdateStatus({
+      state: 'progress',
+      percent: pct,
+      message: `Baixando atualização... ${pct}%`
+    });
+  });
+  autoUpdater.on('update-downloaded', (info) => {
+    sendUpdateStatus({
+      state: 'downloaded',
+      version: info?.version || '',
+      message: `Atualização ${info?.version || ''} pronta! Clique para reiniciar.`
+    });
+  });
+  autoUpdater.on('error', (err) => {
+    sendUpdateStatus({
+      state: 'error',
+      message: 'Não foi possível verificar atualizações agora.'
+    });
+    console.warn('Erro no auto-updater:', err?.message || err);
+  });
+
+  // Checa automaticamente alguns segundos após abrir o jogo
+  setTimeout(() => {
+    autoUpdater.checkForUpdates().catch(() => {});
+  }, 4000);
+}
 
 function createWindow() {
   win = new BrowserWindow({
@@ -16,6 +77,7 @@ function createWindow() {
     }
   });
   win.loadFile('index.html');
+  win.webContents.once('did-finish-load', setupAutoUpdater);
 }
 
 ipcMain.on('win:fullscreen', (_, flag) => {
@@ -26,6 +88,28 @@ ipcMain.on('win:resize', (_, w, h) => {
   if (win && !win.isDestroyed() && !win.isFullScreen()) {
     win.setContentSize(Math.max(640, Math.round(w)), Math.max(360, Math.round(h)));
     win.center();
+  }
+});
+
+ipcMain.handle('app:version', () => app.getVersion());
+
+ipcMain.on('updater:check', () => {
+  if (!autoUpdater) {
+    sendUpdateStatus({ state: 'dev', message: 'Instale electron-updater (npm install) para ativar atualizações.' });
+    return;
+  }
+  if (!app.isPackaged) {
+    sendUpdateStatus({ state: 'dev', message: `Modo desenvolvimento (v${app.getVersion()}). Atualizações funcionam no jogo instalado.` });
+    return;
+  }
+  autoUpdater.checkForUpdates().catch(() => {
+    sendUpdateStatus({ state: 'error', message: 'Falha ao conectar ao GitHub Releases.' });
+  });
+});
+
+ipcMain.on('updater:install', () => {
+  if (autoUpdater && app.isPackaged) {
+    autoUpdater.quitAndInstall(false, true);
   }
 });
 

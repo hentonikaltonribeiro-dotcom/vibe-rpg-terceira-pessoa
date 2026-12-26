@@ -5,6 +5,11 @@ Etiquetas: `[claude]`, `[gpt]`, `[grok]`, `[henton]`.
 
 | Data | Quem | Branch | O que mudou |
 |---|---|---|---|
+| 2026-12-25 | [gemini] | teste-gemini | `v0.13`: instalador Windows permanente (`nsis`) + sistema de atualização automática via `electron-updater` e GitHub Releases (botão no menu de pausa, progresso de download e reinício automático mantendo saves) |
+| 2026-12-23 | [gemini] | teste-gemini | `v0.12`: progressão das noites (variantes e quantidade crescem por noite), chefes a cada 5 noites (Noite 5: Lobo Gigante, Noite 10: Aranha Articulada Gigante, Noite 15: Troll Gigante — chefe final) e tela de créditos ao zerar |
+| 2026-12-23 | [gemini] | teste-gemini | `v0.11`: correção na renomeação dos slots de save (`document.querySelector` + salvamento automático ao editar nome) e novo botão `Excluir` com confirmação em 2 cliques |
+| 2026-12-23 | [gemini] | teste-gemini | `v0.10`: respawn ajustado para 10s e prioridade de alvo noturna corrigida (Herói dentro do raio de aggro melee/ranged → Portão → Cristal mágico; mortos perdem foco imediatamente) |
+| 2026-12-23 | [gemini] | teste-gemini | `v0.09`: novos inimigos (aranha pequena, lobo pequeno, goblins com escudo/espada longa/duas espadas, mago de fogo e mago de gelo) e árvore de habilidades (`T`) com início sem poderes/golpes especiais para aprender novos golpes de espada e magias |
 | 2026-12-22 | [gpt] | teste-gpt | `v0.08`: fallback procedural reativado para manter os inimigos visíveis enquanto a clonagem dos esqueletos GLB é corrigida |
 | 2026-12-22 | [gpt] | teste-gpt | `v0.07`: Puglin e Imp dos pacotes Bestiary integrados como modelos dos inimigos, com fallback procedural; GLB de Orc, Elf e biblioteca UAL2 adicionados para a próxima etapa de personagens/animações |
 | 2026-12-22 | [gpt] | teste-gpt | `v0.06`: slots vazios agora oferecem `Começar novo jogo`, iniciando uma run limpa no slot escolhido |
