@@ -138,9 +138,39 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 #upd-box .upd-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#60a5fa);transition:width .2s}
 #upd-toast{position:fixed;left:16px;bottom:34px;z-index:25;max-width:300px;padding:10px 14px;border:1px solid #38bdf888;border-radius:10px;background:#0e1420ee;color:#eef4ff;font-size:.85rem;box-shadow:0 8px 24px #00000080}
 #upd-toast .mbtn{margin-top:8px;padding:7px 10px;font-size:.85rem}
+/* Menu principal completo + fundo de fogo animado */
+body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,body.on-menu #boss,body.on-menu #status-fx{display:none!important}
+#ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 92%,rgba(234,88,12,.32) 0%,rgba(24,14,10,.88) 42%,rgba(6,10,18,.97) 100%);overflow:hidden;cursor:default}
+#ov[hidden]{display:none!important}
+#menu-fire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.88}
+.mm-shell{position:relative;z-index:2;width:min(420px,92vw);padding:30px 28px 24px;border-radius:18px;background:linear-gradient(180deg,rgba(15,20,32,.78),rgba(10,12,20,.88));border:1px solid rgba(251,146,60,.26);box-shadow:0 24px 64px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,210,140,.18);backdrop-filter:blur(8px);text-align:center}
+.mm-title{margin:0;font-size:clamp(2rem,5vw,2.65rem);letter-spacing:.04em;font-weight:900;background:linear-gradient(180deg,#fff3d6 0%,#fbbf24 55%,#ea580c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 4px 28px rgba(249,115,22,.35)}
+.mm-sub{margin:4px 0 18px;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:#fed7aa99}
+.mm-save-info{margin:-8px 0 14px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(251,191,36,.22);font-size:.78rem;color:#fde68a}
+.mm-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0;padding:12px 16px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.09);color:#f1f5f9;font:700 15px/1.2 system-ui,sans-serif;cursor:pointer;transition:transform .12s,background .15s,border-color .15s,box-shadow .15s}
+.mm-btn:hover{background:rgba(255,255,255,.16);border-color:rgba(251,191,36,.42);transform:translateY(-1px)}
+.mm-btn.pri{background:linear-gradient(135deg,#ea580c,#d97706);border-color:#fdba7488;color:#fff;box-shadow:0 8px 24px rgba(234,88,12,.32)}
+.mm-btn.pri:hover{background:linear-gradient(135deg,#f97316,#f59e0b);box-shadow:0 10px 28px rgba(249,115,22,.42)}
+.mm-btn.dng{background:rgba(185,28,28,.7);border-color:rgba(248,113,113,.35)}
+.mm-btn.dng:hover{background:rgba(220,38,38,.88)}
+.mm-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-size:.75rem;color:#cbd5e1aa}
+.mm-music-btn{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fef3c7;border-radius:8px;padding:5px 10px;font:600 .74rem system-ui,sans-serif;cursor:pointer}
+.mm-music-btn:hover{background:rgba(255,255,255,.16)}
+/* Configurações com abas */
+#cfg>div{width:min(520px,94vw)!important;max-height:86vh;overflow-y:auto}
+.cfg-tabs{display:flex;gap:6px;margin:10px 0 14px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:8px;flex-wrap:wrap}
+.cfg-tab{flex:1;min-width:90px;padding:7px 10px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,.07);color:#cbd5e1;font:700 .8rem system-ui,sans-serif;cursor:pointer}
+.cfg-tab.act{background:#3b82f633;border-color:#6bb6ff99;color:#fff}
+.cfg-pane[hidden]{display:none!important}
+.kb-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;text-align:left}
+.kb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:.8rem}
+.kb-btn{min-width:68px;padding:5px 8px;border-radius:6px;border:1px solid rgba(107,182,255,.45);background:#0b1420;color:#9ed0ff;font:700 .75rem system-ui,sans-serif;cursor:pointer;text-align:center}
+.kb-btn.wait{border-color:#fbbf24;background:#78350f;color:#fef08a}
+#fps-hud{position:fixed;left:12px;bottom:34px;z-index:20;padding:3px 8px;border-radius:6px;background:#0009;border:1px solid #ffffff22;font:700 .72rem monospace;color:#9ed0ff;pointer-events:none}
+#fps-hud[hidden]{display:none}
 </style>
 </head>
-<body>
+<body class="on-menu">
 <canvas id="c"></canvas>
 <div id="dot"></div>
 <div class="hud" id="top"><div class="box"><div class="bar"><i id="hp"></i></div><small id="hpt">Vida</small></div><div class="box"><div class="bar"><i id="st"></i></div><small>Estamina</small></div><div class="box"><div class="bar"><i id="xpb" style="display:block;height:100%;width:0;background:#6bb6ff"></i></div><small id="lvt">Nível 1</small></div><div class="box" id="info">Acertos: 0</div></div>
@@ -174,7 +204,7 @@ canvas{display:block;width:100%;height:100%;cursor:none}
  <div class="up-xp"><i id="up-xpb" style="width:0"></i></div>
  <div id="rows"></div>
  <button class="mbtn" id="btn-open-tree" style="margin-top:10px;background:#3b82f633;border:1px solid #6bb6ff55">Abrir Árvore de Habilidades (T)</button>
- <small style="display:block;margin-top:6px;opacity:.75">P, U, Tab ou Esc fecha · teclas 1 a 6 distribuem os pontos</small>
+ <small style="display:block;margin-top:6px;opacity:.75">P ou Esc fecha · teclas 1 a 6 distribuem os pontos</small>
 </div></div>
 <div id="tree" hidden><div>
  <div class="up-head"><div><h2 style="margin:0;font-size:1.25rem">Árvore de Habilidades</h2><small style="opacity:.8">Comece sem poderes e evolua golpes de espada e magias</small></div><span class="pts-badge" id="sk-pts">0 pts hab.</span></div>
@@ -231,28 +261,71 @@ canvas{display:block;width:100%;height:100%;cursor:none}
  <div id="upd-box" hidden><span id="upd-msg"></span><div class="upd-bar" id="upd-bar-wrap" hidden><i id="upd-bar"></i></div></div>
  <button class="mbtn" id="btn-sav">Salvar agora</button>
  <button class="mbtn" id="btn-load">Carregar jogo</button>
+ <button class="mbtn" id="btn-mainmenu">Menu principal</button>
  <button class="mbtn dng" id="btn-exit">Sair do jogo</button>
  <small class="save-note">Três slots disponíveis. O slot ativo salva automaticamente.</small>
 </div></div>
 <div id="upd-toast" hidden><div id="upd-toast-msg"></div><button class="mbtn pri" id="btn-upd-install">Atualizar e reiniciar</button></div>
 <div id="saves" hidden><div>
  <h2 id="saves-title">Salvar / carregar jogo</h2>
- <p class="save-note">Renomeie um slot e escolha Salvar ou Carregar.</p>
+ <p class="save-note">Renomeie um slot e escolha Salvar, Carregar ou Começar novo jogo.</p>
  <div id="save-slots"></div>
  <button class="mbtn" id="btn-saves-back">Voltar</button>
 </div></div>
 <div id="cfg" hidden><div>
- <h2>Configurações</h2>
- <label class="cfg-row"><span>Resolução</span><select id="cfg-res"><option value="1024x576">1024×576</option><option value="1280x720">1280×720</option><option value="1600x900">1600×900</option><option value="1920x1080">1920×1080</option><option value="2560x1440">2560×1440</option></select></label>
- <label class="cfg-row"><span>Modo de tela</span><select id="cfg-win"><option value="win">Modo janela</option><option value="full">Tela cheia</option></select></label>
- <label class="cfg-row"><span>Prender mouse na tela</span><input type="checkbox" id="cfg-lock" checked></label>
- <label class="cfg-row"><span>Sensibilidade do mouse <small id="sens-v">1.0×</small></span><input type="range" id="cfg-sens" min="0.4" max="2.5" step="0.1" value="1"></label>
- <label class="cfg-row"><span>Inverter eixo Y</span><input type="checkbox" id="cfg-inv"></label>
- <label class="cfg-row"><span>Mostrar mira central</span><input type="checkbox" id="cfg-dot" checked></label>
- <label class="cfg-row"><span>Sombras</span><input type="checkbox" id="cfg-sh" checked></label>
- <button class="mbtn pri" id="btn-cfg-back">Voltar</button>
+ <h2 style="margin:0 0 6px">Configurações</h2>
+ <div class="cfg-tabs">
+  <button type="button" class="cfg-tab act" data-tab="gfx">Gráficos</button>
+  <button type="button" class="cfg-tab" data-tab="aud">Áudio</button>
+  <button type="button" class="cfg-tab" data-tab="ctl">Controles</button>
+  <button type="button" class="cfg-tab" data-tab="gen">Geral</button>
+ </div>
+ <div class="cfg-pane" data-pane="gfx">
+  <label class="cfg-row"><span>Resolução</span><select id="cfg-res"><option value="1024x576">1024×576</option><option value="1280x720">1280×720</option><option value="1600x900">1600×900</option><option value="1920x1080">1920×1080</option><option value="2560x1440">2560×1440</option></select></label>
+  <label class="cfg-row"><span>Modo de tela</span><select id="cfg-win"><option value="win">Modo janela</option><option value="full">Tela cheia</option></select></label>
+  <label class="cfg-row"><span>Sombras</span><select id="cfg-shq"><option value="off">Desligadas</option><option value="med">Médias</option><option value="high">Altas</option></select></label>
+  <label class="cfg-row"><span>Qualidade de render</span><select id="cfg-dpr"><option value="1">Desempenho (1.0×)</option><option value="1.5">Equilibrado (1.5×)</option><option value="2">Alta (Nativo)</option></select></label>
+  <label class="cfg-row"><span>Distância de neblina</span><select id="cfg-fog"><option value="short">Curta</option><option value="med">Padrão</option><option value="far">Longa</option></select></label>
+  <label class="cfg-row"><span>Mostrar mira central</span><input type="checkbox" id="cfg-dot" checked></label>
+ </div>
+ <div class="cfg-pane" data-pane="aud" hidden>
+  <label class="cfg-row"><span>Música de fundo <small id="mus-v">45%</small></span><input type="range" id="cfg-mus" min="0" max="1" step="0.05" value="0.45"></label>
+  <label class="cfg-row"><span>Efeitos sonoros <small id="sfx-v">85%</small></span><input type="range" id="cfg-sfx" min="0" max="1" step="0.05" value="0.85"></label>
+  <label class="cfg-row"><span>Silenciar todo o áudio</span><input type="checkbox" id="cfg-mute"></label>
+ </div>
+ <div class="cfg-pane" data-pane="ctl" hidden>
+  <label class="cfg-row"><span>Prender mouse na tela</span><input type="checkbox" id="cfg-lock" checked></label>
+  <label class="cfg-row"><span>Sensibilidade do mouse <small id="sens-v">1.0×</small></span><input type="range" id="cfg-sens" min="0.4" max="2.5" step="0.1" value="1"></label>
+  <label class="cfg-row"><span>Inverter eixo Y</span><input type="checkbox" id="cfg-inv"></label>
+  <small style="display:block;text-align:left;opacity:.75;margin:10px 0 6px">Clique em uma tecla abaixo para remapear:</small>
+  <div class="kb-grid" id="kb-grid"></div>
+  <button type="button" class="mbtn" id="btn-kb-reset" style="margin-top:10px;font-size:.82rem;padding:7px">Restaurar teclas padrão</button>
+ </div>
+ <div class="cfg-pane" data-pane="gen" hidden>
+  <label class="cfg-row"><span>Mostrar FPS</span><input type="checkbox" id="cfg-fps"></label>
+  <label class="cfg-row"><span>Salvamento automático</span><input type="checkbox" id="cfg-auto" checked></label>
+  <small class="save-note" style="text-align:left">Suas configurações de vídeo, áudio e teclas ficam salvas neste computador.</small>
+ </div>
+ <button class="mbtn pri" id="btn-cfg-back" style="margin-top:12px">Voltar</button>
 </div></div>
-<div id="ov"><div><h2>Andarilho 3D</h2><p>Clique para jogar</p></div></div>
+<div id="fps-hud" hidden>-- FPS</div>
+<div id="ov">
+ <canvas id="menu-fire"></canvas>
+ <div class="mm-shell">
+  <h1 class="mm-title">Andarilho 3D</h1>
+  <div class="mm-sub">Defesa do Castelo</div>
+  <div class="mm-save-info" id="mm-save-info" hidden></div>
+  <button class="mm-btn pri" id="mm-cont" hidden>Continuar</button>
+  <button class="mm-btn" id="mm-new">Novo Jogo</button>
+  <button class="mm-btn" id="mm-load">Carregar Jogo</button>
+  <button class="mm-btn" id="mm-cfg">Configurações</button>
+  <button class="mm-btn dng" id="mm-exit">Sair do Jogo</button>
+  <div class="mm-foot">
+   <span id="mm-ver">v0.16</span>
+   <button type="button" class="mm-music-btn" id="mm-music-toggle">♪ Música: Ligada</button>
+  </div>
+ </div>
+</div>
 <script src="./three.min.js"></script>
 <script src="./GLTFLoader.js"></script>
 <script>
@@ -590,7 +663,7 @@ function makeBallista(sx){
  // Atirador automático 3D (guarda atrás da balestra)
  const gunner=new T.Group();gunner.position.set(0,-.15,-1.05);gunner.visible=false;
  gunner.add(
-  tbox(.52,.72,.34,CHAR_M.heroTunic,0,.1,0),
+  tbox(.52,.72,.34,CHAR_M.heroTorso,0,.1,0),
   tbox(.36,.36,.36,CHAR_M.heroSkin,0,.68,0),
   tbox(.44,.16,.44,CHAR_M.swordGuard,0,.86,0) // capacete base
  );
@@ -655,10 +728,14 @@ const slabTex=castleFloorTex.clone();slabTex.wrapS=slabTex.wrapT=T.RepeatWrappin
 const slabMat=tmat(slabTex,{roughness:.9,transparent:true});
 scene.add(tbox(HS*2-HT*2,MTOP-MBOT,MHD*2,slabMat,0,(MTOP+MBOT)/2,MZ));
 plats.push({x:0,z:MZ,hw:HS-HT,hd:MHD,top:MTOP,bot:MBOT});
-// Duas escadas de 14 degraus de 0,30 m até o mezanino
-for(const sx of[-1,1])for(let i=0;i<14;i++)addSolid(sx*14,-40-(i+.5)*.9,1.5,.47,(i+1)*.3,i%2?castleDarkMat:castleMat);
-// Grade na frente do mezanino, com abertura para as escadas
-for(const[a,b]of[[-20.5,-15.5],[-12.5,12.5],[15.5,20.5]]){
+// Duas escadas de 13 degraus encostadas exatamente em MZF (-52), subindo até a laje (14º degrau = MTOP, sem sobrepor)
+const mSteps=13,mStepD=.9,mStepH=MTOP/14;
+for(const sx of[-1,1])for(let i=0;i<mSteps;i++){
+ const sz=MZF+(mSteps-i-.5)*mStepD;
+ addSolid(sx*14,sz,1.5,mStepD*.5,(i+1)*mStepH,i%2?castleDarkMat:castleMat);
+}
+// Grade na frente do mezanino, com abertura folgada para as escadas (x = ±12.5..±15.5)
+for(const[a,b]of[[-20.5,-15.65],[-12.35,12.35],[15.65,20.5]]){
  const len=b-a,cx=(a+b)/2;
  scene.add(tbox(len,.12,.14,goldTrimMat,cx,MTOP+1.05,MZF),tbox(len,.08,.1,ironMat,cx,MTOP+.55,MZF));
  for(let px=a;px<=b+.01;px+=2.5)scene.add(tbox(.14,1.1,.14,castleDarkMat,px,MTOP+.55,MZF));
@@ -1207,13 +1284,14 @@ function getAudioCtx(){
  }catch(e){return null}
 }
 function playWolfRoarSound(){
+ const m=sfxMul();if(m<=0)return;
  const ctx=getAudioCtx();if(!ctx)return;
  try{
   const now=ctx.currentTime,dur=1.45;
   const master=ctx.createGain();
   master.gain.setValueAtTime(.001,now);
-  master.gain.linearRampToValueAtTime(.48,now+.08);
-  master.gain.exponentialRampToValueAtTime(.22,now+.65);
+  master.gain.linearRampToValueAtTime(.48*m,now+.08);
+  master.gain.exponentialRampToValueAtTime(.22*m,now+.65);
   master.gain.exponentialRampToValueAtTime(.001,now+dur);
   master.connect(ctx.destination);
   // Camada 1: sub-grave do estrondo
@@ -1254,7 +1332,9 @@ function playWolfRoarSound(){
 }
 // Efeitos sonoros procedurais (Web Audio API, 100% offline) para ataques, skills, defesa e esquiva
 let _lastHitSfx=0,_lastBowSfx=0;
+function sfxMul(){return(typeof cfg!=='undefined'&&cfg.muted)?0:(typeof cfg!=='undefined'&&cfg.sfxVol!==undefined?cfg.sfxVol:.85)}
 function _sfxNoise(dur,f0,f1,vol=.22,type='bandpass',q=1.2){
+ const m=sfxMul();if(m<=0)return;
  const ctx=getAudioCtx();if(!ctx)return;
  try{
   const now=ctx.currentTime,len=Math.max(1,Math.floor(ctx.sampleRate*dur));
@@ -1264,19 +1344,20 @@ function _sfxNoise(dur,f0,f1,vol=.22,type='bandpass',q=1.2){
   src.buffer=buf;flt.type=type;flt.Q.value=q;
   flt.frequency.setValueAtTime(Math.max(40,f0),now);
   flt.frequency.exponentialRampToValueAtTime(Math.max(40,f1),now+dur);
-  g.gain.setValueAtTime(vol,now);
+  g.gain.setValueAtTime(Math.max(.001,vol*m),now);
   g.gain.exponentialRampToValueAtTime(.001,now+dur);
   src.connect(flt);flt.connect(g);g.connect(ctx.destination);
   src.start(now);src.stop(now+dur);
  }catch(e){}
 }
 function _sfxTone(type,f0,f1,dur,vol=.2){
+ const m=sfxMul();if(m<=0)return;
  const ctx=getAudioCtx();if(!ctx)return;
  try{
   const now=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
   o.type=type;o.frequency.setValueAtTime(Math.max(30,f0),now);
   o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),now+dur);
-  g.gain.setValueAtTime(vol,now);
+  g.gain.setValueAtTime(Math.max(.001,vol*m),now);
   g.gain.exponentialRampToValueAtTime(.001,now+dur);
   o.connect(g);g.connect(ctx.destination);
   o.start(now);o.stop(now+dur);
@@ -2515,7 +2596,7 @@ function saveToSlot(i,name){
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(slots));localStorage.setItem('andarilho_active_slot',String(i))}catch(e){}
  renderSaveSlots();
 }
-function saveG(){saveToSlot(activeSlot)}
+function saveG(auto){if(auto&&typeof cfg!=='undefined'&&cfg.autoSave===false)return;saveToSlot(activeSlot)}
 function applySave(v){
  if(!v||!v.at)return false;
  const val=(x,f)=>Number.isFinite(Number(x))?Number(x):f;
@@ -2546,7 +2627,7 @@ function startNewGameSlot(i,name){
  activeSlot=i;pl.lv=1;pl.xp=0;pl.pts=0;pl.skPts=0;pl.skills={};pl.burnT=0;pl.chillT=0;
  for(const k in pl.cds)pl.cds[k]=0;
  pl.at={vida:0,fis:0,mag:0,sta:0,atq:0,cor:0};pl.max=100;pl.smax=100;pl.hp=100;pl.stam=100;
- resetRun('Novo jogo iniciado. Aprenda golpes e magias na Árvore (T)!');updateSkBar();saveToSlot(i,label);$('saves').hidden=true;resumeGame();hud2();
+ resetRun('Novo jogo iniciado. Aprenda golpes e magias na Árvore (T)!');updateSkBar();saveToSlot(i,label);$('saves').hidden=true;enterGame();hud2();
 }
 function saveDate(v){return v?.savedAt?new Date(v.savedAt).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Vazio'}
 function saveText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -2578,9 +2659,9 @@ function renderSaveSlots(){
  const root=$('save-slots');if(!root)return;const slots=readSaveSlots();
  root.innerHTML=slots.map((v,i)=>`<div class="save-slot"><div><input data-save-name="${i}" value="${saveText(v?.name||`Save ${i+1}`)}" maxlength="28" placeholder="Nome do save"><small>${v?`Nv.${v.lv} · Dia ${v.day} · ${saveDate(v)}`:'Slot vazio · pronto para uma nova aventura'}</small></div><div class="save-slot-actions">${v?`<button data-save="${i}">Salvar</button><button data-load="${i}">Carregar</button><button data-del="${i}" style="background:#b91c1c">Excluir</button>`:`<button data-new="${i}">Começar novo jogo</button>`}</div></div>`).join('');
 }
-function openSaveMenu(){paused=true;started=false;$('pause').hidden=true;$('saves').hidden=false;renderSaveSlots();try{document.exitPointerLock()}catch(e){}}
-function closeSaveMenu(){$('saves').hidden=true;$('pause').hidden=false}
-function loadSaveSlot(i){const v=readSaveSlots()[i];if(!v)return;activeSlot=i;if(applySave(v)){try{localStorage.setItem('andarilho_active_slot',String(i))}catch(e){}$('saves').hidden=true;resumeGame();showMsg(`Carregado: ${v.name||`Save ${i+1}`}`);hud2()}}
+function openSaveMenu(from){savesFrom=from||(menuOpen?'menu':'pause');paused=true;started=false;$('pause').hidden=true;$('ov').hidden=true;$('saves').hidden=false;renderSaveSlots();try{document.exitPointerLock()}catch(e){}}
+function closeSaveMenu(){$('saves').hidden=true;if(savesFrom==='menu'){$('ov').hidden=false;document.body.classList.add('on-menu');menuOpen=true;updateMainMenu();startMenuFire()}else{$('pause').hidden=false}}
+function loadSaveSlot(i){const v=readSaveSlots()[i];if(!v)return;activeSlot=i;if(applySave(v)){try{localStorage.setItem('andarilho_active_slot',String(i))}catch(e){}$('saves').hidden=true;enterGame();showMsg(`Carregado: ${v.name||`Save ${i+1}`}`);hud2()}}
 function applyStats(){const a=pl.at,m0=pl.max;pl.max=100+15*a.vida;pl.smax=100+10*a.sta;pl.hp=Math.min(pl.max,pl.hp+Math.max(0,pl.max-m0));pl.stam=Math.min(pl.smax,pl.stam);updateHp()}
 function hud2(){
  const pTxt=pl.pts?` · ${pl.pts} atr.(P)`:'';
@@ -2754,10 +2835,48 @@ function updateShots(dt){
   if(used){scene.remove(s.m);shots.splice(i,1)}
  }
 }
-// ---------- Entrada ----------
-const cfg={sens:1,invY:false,dot:true,sh:true,res:'1280x720',full:false,lock:true};
+// ---------- Entrada, Menu Principal e Configurações ----------
+const DEFAULT_BINDS={
+ attack:'KeyJ',roll:'KeyQ',guard:'KeyK',
+ fireball:'KeyE',frost:'KeyR',spin:'KeyF',dash:'KeyC',nova:'KeyG',heal:'KeyH',
+ panel:'KeyP',tree:'KeyT',inv:'KeyI',def:'KeyB',night:'KeyN'
+};
+const BIND_LABELS=[
+ ['attack','Atacar'],['roll','Esquiva / Rolar'],['guard','Defender'],
+ ['fireball','Bola de Fogo'],['frost','Lança de Gelo'],['spin','Corte Giratório'],
+ ['dash','Investida'],['nova','Onda de Fogo'],['heal','Luz Restauradora'],
+ ['panel','Atributos'],['tree','Habilidades'],['inv','Inventário'],
+ ['def','Defesas'],['night','Iniciar Noite']
+];
+const cfg={
+ sens:1,invY:false,dot:true,sh:true,shq:'med',dpr:1.5,fog:'med',
+ res:'1280x720',full:false,lock:true,
+ musVol:.45,sfxVol:.85,muted:false,
+ fps:false,autoSave:true,
+ binds:{...DEFAULT_BINDS}
+};
+let paused=false,inCfg=false,menuOpen=true,cfgFrom='menu',savesFrom='menu',listeningBind=null,lastLockTry=0,started=false;
+function keyName(code){
+ if(!code)return'—';
+ if(code.startsWith('Key'))return code.slice(3);
+ if(code.startsWith('Digit'))return code.slice(5);
+ if(code==='Space')return'Espaço';
+ if(code==='ArrowUp')return'↑';if(code==='ArrowDown')return'↓';
+ if(code==='ArrowLeft')return'←';if(code==='ArrowRight')return'→';
+ if(code==='ControlLeft'||code==='ControlRight')return'Ctrl';
+ if(code==='ShiftLeft'||code==='ShiftRight')return'Shift';
+ if(code==='AltLeft'||code==='AltRight')return'Alt';
+ return code;
+}
 function loadCfg(){
- try{const v=JSON.parse(localStorage.getItem('andarilho_cfg'));if(v)Object.assign(cfg,v)}catch(e){}
+ try{
+  const v=JSON.parse(localStorage.getItem('andarilho_cfg'));
+  if(v){
+   if(v.binds)v.binds={...DEFAULT_BINDS,...v.binds};
+   if(v.sh===false&&!v.shq)v.shq='off';
+   Object.assign(cfg,v);
+  }
+ }catch(e){}
  applyCfg();
 }
 function saveCfg(){try{localStorage.setItem('andarilho_cfg',JSON.stringify(cfg))}catch(e){}}
@@ -2771,27 +2890,191 @@ function applyDisplay(){
   if(cfg.full&&!document.fullscreenElement){try{document.documentElement.requestFullscreen()}catch(e){}}
   else if(!cfg.full&&document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
  }
+ const dprVal=Math.min(devicePixelRatio||1,Number(cfg.dpr)||1.5);
+ renderer.setPixelRatio(Math.max(1,dprVal));
  if(w&&h&&!cfg.full)renderer.setSize(w,h,false);else resize();
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+}
+function applyFog(){
+ if(!scene.fog)return;
+ if(cfg.fog==='short'){scene.fog.near=38;scene.fog.far=115}
+ else if(cfg.fog==='far'){scene.fog.near=78;scene.fog.far=230}
+ else{scene.fog.near=55;scene.fog.far=165}
+}
+function renderKeybinds(){
+ const grid=$('kb-grid');if(!grid)return;
+ grid.innerHTML=BIND_LABELS.map(([k,lbl])=>`<div class="kb-item"><span>${lbl}</span><button type="button" class="kb-btn${listeningBind===k?' listening':''}" data-bind="${k}">${listeningBind===k?'Pressione...':keyName(cfg.binds[k])}</button></div>`).join('');
+}
+function syncMusicBtn(){
+ const b=$('mm-music-toggle');if(!b)return;
+ const on=!cfg.muted&&cfg.musVol>0;
+ b.textContent=on?'♪ Música: Ligada':'♪ Música: Desligada';
 }
 function applyCfg(){
  $('cfg-sens').value=cfg.sens;$('sens-v').textContent=Number(cfg.sens).toFixed(1)+'×';
  $('cfg-inv').checked=!!cfg.invY;
  $('cfg-dot').checked=cfg.dot!==false;$('dot').style.display=cfg.dot===false?'none':'block';
- $('cfg-sh').checked=cfg.sh!==false;renderer.shadowMap.enabled=cfg.sh!==false;sun.castShadow=cfg.sh!==false;
+ const shq=cfg.shq||(cfg.sh===false?'off':'med');
+ cfg.shq=shq;cfg.sh=shq!=='off';
+ if($('cfg-shq'))$('cfg-shq').value=shq;
+ renderer.shadowMap.enabled=shq!=='off';sun.castShadow=shq!=='off';
+ if(shq!=='off'){
+  const sz=shq==='high'?2048:1024;
+  if(sun.shadow.mapSize.width!==sz){sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+ }
+ if($('cfg-dpr'))$('cfg-dpr').value=String(cfg.dpr||1.5);
+ if($('cfg-fog'))$('cfg-fog').value=cfg.fog||'med';
+ applyFog();
  $('cfg-res').value=cfg.res||'1280x720';
  $('cfg-win').value=cfg.full?'full':'win';
  $('cfg-lock').checked=cfg.lock!==false;
+ if($('cfg-mus')){$('cfg-mus').value=cfg.musVol??.45;$('mus-v').textContent=Math.round((cfg.musVol??.45)*100)+'%'}
+ if($('cfg-sfx')){$('cfg-sfx').value=cfg.sfxVol??.85;$('sfx-v').textContent=Math.round((cfg.sfxVol??.85)*100)+'%'}
+ if($('cfg-mute'))$('cfg-mute').checked=!!cfg.muted;
+ if($('cfg-fps'))$('cfg-fps').checked=!!cfg.fps;
+ if($('cfg-auto'))$('cfg-auto').checked=cfg.autoSave!==false;
+ if($('fps-hud'))$('fps-hud').hidden=!cfg.fps;
+ renderKeybinds();
+ syncMusicBtn();
+ updateMenuMusicVol();
  applyDisplay();
 }
-let paused=false,inCfg=false,lastLockTry=0;
+// Música ambiente medieval procedural (Web Audio API, 100% offline)
+let _musTimer=null,_musMaster=null,_musStep=0,_musStarted=false;
+const _MUS_CHORDS=[
+ [146.83,220.00,293.66,349.23], // Dm
+ [116.54,174.61,233.08,293.66], // Bb
+ [174.61,220.00,261.63,349.23], // F
+ [130.81,196.00,261.63,329.63]  // C
+];
+function musicTargetVol(){
+ if(cfg.muted)return 0;
+ return Math.max(0,Math.min(1,cfg.musVol??.45))*(menuOpen?1:.32)*.26;
+}
+function updateMenuMusicVol(){
+ const ctx=getAudioCtx();
+ if(!ctx||!_musMaster)return;
+ try{_musMaster.gain.setTargetAtTime(musicTargetVol(),ctx.currentTime,.25)}catch(e){}
+}
+function _playMusChord(){
+ if(!_musStarted||cfg.muted||(cfg.musVol??.45)<=0)return;
+ const ctx=getAudioCtx();if(!ctx||!_musMaster)return;
+ try{
+  const now=ctx.currentTime;
+  const chord=_MUS_CHORDS[_musStep%_MUS_CHORDS.length];
+  _musStep++;
+  // Pad suave
+  for(let i=0;i<3;i++){
+   const osc=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();
+   osc.type=i===0?'triangle':'sine';
+   osc.frequency.setValueAtTime(chord[i]*(i===0?.5:1),now);
+   lp.type='lowpass';lp.frequency.value=560;
+   g.gain.setValueAtTime(.0001,now);
+   g.gain.linearRampToValueAtTime(i===0?.24:.14,now+1.3);
+   g.gain.exponentialRampToValueAtTime(.0008,now+4.8);
+   osc.connect(lp);lp.connect(g);g.connect(_musMaster);
+   osc.start(now);osc.stop(now+4.9);
+  }
+  // Dedilhado suave estilo alaúde/harpa
+  chord.forEach((f,idx)=>{
+   const t=now+.45+idx*.85;
+   const o=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();
+   o.type='triangle';o.frequency.setValueAtTime(f*2,t);
+   lp.type='lowpass';lp.frequency.value=1250;
+   g.gain.setValueAtTime(.0001,t);
+   g.gain.linearRampToValueAtTime(.11,t+.035);
+   g.gain.exponentialRampToValueAtTime(.0006,t+1.6);
+   o.connect(lp);lp.connect(g);g.connect(_musMaster);
+   o.start(t);o.stop(t+1.65);
+  });
+ }catch(e){}
+}
+function startMenuMusic(){
+ const ctx=getAudioCtx();if(!ctx)return;
+ if(ctx.state==='suspended'){try{ctx.resume()}catch(e){}}
+ if(_musStarted){updateMenuMusicVol();return}
+ try{
+  _musMaster=ctx.createGain();
+  _musMaster.gain.value=musicTargetVol();
+  _musMaster.connect(ctx.destination);
+  _musStarted=true;
+  _playMusChord();
+  _musTimer=setInterval(_playMusChord,4600);
+ }catch(e){}
+}
+// Animação discreta de fogo e brasas no fundo do menu
+let _fireRaf=0,_fireParts=[];
+function _initFireParts(w,h){
+ _fireParts=[];
+ for(let i=0;i<54;i++){
+  _fireParts.push({
+   x:Math.random()*w,
+   y:h-Math.random()*h*.7,
+   vx:(Math.random()-.5)*18,
+   vy:22+Math.random()*58,
+   r:1.2+Math.random()*3.2,
+   a:.18+Math.random()*.55,
+   life:Math.random(),
+   hue:16+Math.random()*28
+  });
+ }
+}
+function _drawMenuFire(){
+ if(!menuOpen){_fireRaf=0;return}
+ const cv=$('menu-fire');if(!cv){_fireRaf=0;return}
+ const w=cv.width=cv.clientWidth||innerWidth;
+ const h=cv.height=cv.clientHeight||innerHeight;
+ if(!_fireParts.length)_initFireParts(w,h);
+ const c=cv.getContext('2d');
+ c.clearRect(0,0,w,h);
+ const t=performance.now()*.001;
+ // Brilho quente discreto de lareira na base
+ const flick=.88+Math.sin(t*3.7)*.06+Math.sin(t*8.3)*.04;
+ const g1=c.createRadialGradient(w*.5,h*1.04,20,w*.5,h*.95,Math.max(w,h)*.52*flick);
+ g1.addColorStop(0,'rgba(255,115,28,.34)');
+ g1.addColorStop(.32,'rgba(220,68,18,.16)');
+ g1.addColorStop(.68,'rgba(120,24,8,.05)');
+ g1.addColorStop(1,'rgba(0,0,0,0)');
+ c.fillStyle=g1;c.fillRect(0,0,w,h);
+ // Dois focos sutis laterais
+ for(const sx of [.22,.78]){
+  const fl=.9+Math.sin(t*4.5+sx*9)*.08;
+  const gs=c.createRadialGradient(w*sx,h*1.02,8,w*sx,h*.96,Math.min(w,h)*.26*fl);
+  gs.addColorStop(0,'rgba(255,140,42,.2)');
+  gs.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=gs;c.fillRect(0,0,w,h);
+ }
+ // Brasas subindo suavemente
+ for(const p of _fireParts){
+  p.y-=p.vy*.016;
+  p.x+=(p.vx+Math.sin(t*2.1+p.life*12)*14)*.016;
+  if(p.y<-12||p.x<-20||p.x>w+20){
+   p.x=w*(.1+Math.random()*.8);
+   p.y=h+4+Math.random()*24;
+   p.vy=24+Math.random()*60;
+   p.vx=(Math.random()-.5)*20;
+   p.r=1.1+Math.random()*3.2;
+   p.a=.2+Math.random()*.55;
+  }
+  const fade=Math.max(0,Math.min(1,(p.y/h)*1.35));
+  const rg=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3.4);
+  rg.addColorStop(0,`hsla(${p.hue+12},100%,76%,${p.a*fade})`);
+  rg.addColorStop(.45,`hsla(${p.hue},95%,52%,${p.a*.42*fade})`);
+  rg.addColorStop(1,'rgba(255,80,0,0)');
+  c.fillStyle=rg;
+  c.beginPath();c.arc(p.x,p.y,p.r*3.4,0,Math.PI*2);c.fill();
+ }
+ _fireRaf=requestAnimationFrame(_drawMenuFire);
+}
+function startMenuFire(){if(!_fireRaf&&menuOpen)_fireRaf=requestAnimationFrame(_drawMenuFire)}
+function stopMenuFire(){if(_fireRaf){cancelAnimationFrame(_fireRaf);_fireRaf=0}}
 function syncCursor(){
- const playing=started&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&cfg.lock!==false;
+ const playing=started&&!paused&&!menuOpen&&!panel&&!invOpen&&!defOpen&&!treeOpen&&cfg.lock!==false;
  document.body.style.cursor=playing?'none':'default';
 }
 function requestGamePointerLock(force=false){
  syncCursor();
- if(cfg.lock===false||!started||paused||panel||invOpen||defOpen||treeOpen)return;
+ if(cfg.lock===false||!started||paused||menuOpen||panel||invOpen||defOpen||treeOpen)return;
  const c=$('c');
  if(document.pointerLockElement===c)return;
  const now=performance.now();
@@ -2802,8 +3085,54 @@ function requestGamePointerLock(force=false){
   if(p&&typeof p.catch==='function')p.catch(()=>{});
  }catch(e){}
 }
+function getLatestSave(){
+ const slots=readSaveSlots();
+ let best=null,idx=-1;
+ slots.forEach((s,i)=>{if(s&&(!best||(s.savedAt||0)>(best.savedAt||0))){best=s;idx=i}});
+ if(!best){
+  try{const leg=JSON.parse(localStorage.getItem('andarilho'));if(leg){best={...leg,name:'Save legado'};idx=-2}}catch(e){}
+ }
+ return best?{slot:best,idx}:null;
+}
+function updateMainMenu(){
+ const info=getLatestSave();
+ const cont=$('mm-cont'),si=$('mm-save-info');
+ if(info){
+  cont.hidden=false;
+  si.hidden=false;
+  const s=info.slot;
+  si.textContent=`Último save: ${s.name||`Save ${info.idx+1}`} · Nível ${s.lv||1} · Dia ${s.day||1}`;
+ }else{
+  cont.hidden=true;
+  si.hidden=true;
+ }
+ const mv=$('mm-ver');
+ if(mv&&$('ver'))mv.textContent=($('ver').textContent.split('·')[0]||'v0.16').trim();
+ syncMusicBtn();
+}
+function enterGame(){
+ menuOpen=false;paused=false;inCfg=false;started=true;
+ document.body.classList.remove('on-menu');
+ stopMenuFire();
+ $('ov').hidden=true;$('pause').hidden=true;$('cfg').hidden=true;$('saves').hidden=true;
+ updateMenuMusicVol();
+ syncCursor();
+ if(cfg.lock!==false){noLock=false;requestGamePointerLock(true)}
+}
+function openMainMenu(){
+ if(started)saveG(true);
+ menuOpen=true;paused=false;inCfg=false;started=false;
+ for(const k in keys)keys[k]=false;
+ $('pause').hidden=true;$('cfg').hidden=true;$('saves').hidden=true;$('ov').hidden=false;
+ document.body.classList.add('on-menu');
+ updateMainMenu();
+ startMenuFire();
+ updateMenuMusicVol();
+ syncCursor();
+ try{document.exitPointerLock()}catch(e){}
+}
 function openPause(){
- if(paused)return;
+ if(paused||menuOpen)return;
  paused=true;inCfg=false;started=false;
  for(const k in keys)keys[k]=false;
  $('ov').hidden=true;$('cfg').hidden=true;$('pause').hidden=false;
@@ -2811,18 +3140,52 @@ function openPause(){
  try{document.exitPointerLock()}catch(e){}
 }
 function resumeGame(){
+ if(menuOpen){enterGame();return}
  paused=false;inCfg=false;started=true;
  $('pause').hidden=true;$('cfg').hidden=true;$('ov').hidden=true;
+ syncCursor();
  if(cfg.lock!==false){noLock=false;requestGamePointerLock()}
 }
-function openCfg(){inCfg=true;$('pause').hidden=true;$('cfg').hidden=false}
-function closeCfg(){inCfg=false;$('cfg').hidden=true;$('pause').hidden=false}
+function openCfg(from){
+ cfgFrom=from||(menuOpen?'menu':'pause');
+ inCfg=true;listeningBind=null;renderKeybinds();
+ $('pause').hidden=true;$('ov').hidden=true;$('cfg').hidden=false;
+}
+function closeCfg(){
+ listeningBind=null;inCfg=false;$('cfg').hidden=true;
+ if(cfgFrom==='menu'){$('ov').hidden=false;document.body.classList.add('on-menu');menuOpen=true;updateMainMenu();startMenuFire()}
+ else{$('pause').hidden=false}
+}
 $('btn-res').onclick=resumeGame;
-$('btn-cfg').onclick=openCfg;
+$('btn-cfg').onclick=()=>openCfg('pause');
 $('btn-cfg-back').onclick=closeCfg;
 $('btn-sav').onclick=()=>{saveG();showMsg('Progresso salvo!')};
-$('btn-load').onclick=openSaveMenu;
+$('btn-load').onclick=()=>openSaveMenu('pause');
 $('btn-saves-back').onclick=closeSaveMenu;
+$('btn-mainmenu').onclick=openMainMenu;
+$('mm-cont').onclick=()=>{
+ startMenuMusic();
+ const info=getLatestSave();
+ if(!info){openSaveMenu('menu');return}
+ if(info.idx>=0)loadSaveSlot(info.idx);
+ else{applySave(info.slot);enterGame();hud2();showMsg('Progresso carregado!')}
+};
+$('mm-new').onclick=()=>{
+ startMenuMusic();
+ const slots=readSaveSlots();
+ const empty=slots.findIndex(s=>!s);
+ if(empty>=0){startNewGameSlot(empty,`Save ${empty+1}`);showMsg(`Novo jogo iniciado no slot ${empty+1}!`)}
+ else{openSaveMenu('menu');showMsg('Todos os slots estão ocupados. Exclua ou escolha um slot.')}
+};
+$('mm-load').onclick=()=>{startMenuMusic();openSaveMenu('menu')};
+$('mm-cfg').onclick=()=>{startMenuMusic();openCfg('menu')};
+$('mm-exit').onclick=()=>{try{window.close()}catch(e){showMsg('Pode fechar a janela para sair.')}};
+$('mm-music-toggle').onclick=()=>{
+ cfg.muted=!(cfg.muted||cfg.musVol<=0)?true:false;
+ if(!cfg.muted&&cfg.musVol<=0)cfg.musVol=.45;
+ applyCfg();saveCfg();
+ if(!cfg.muted)startMenuMusic();
+};
 $('save-slots').onclick=e=>{
  const save=e.target.closest('[data-save]'),load=e.target.closest('[data-load]'),fresh=e.target.closest('[data-new]'),del=e.target.closest('[data-del]');
  const getName=i=>document.querySelector(`[data-save-name="${i}"]`)?.value;
@@ -2831,7 +3194,7 @@ $('save-slots').onclick=e=>{
  if(fresh){const i=+fresh.dataset.new;startNewGameSlot(i,getName(i));showMsg(`Novo jogo iniciado no slot ${i+1}!`)}
  if(del){
   const i=+del.dataset.del;
-  if(del.dataset.confirm==='1'){deleteSaveSlot(i)}
+  if(del.dataset.confirm==='1'){deleteSaveSlot(i);updateMainMenu()}
   else{del.dataset.confirm='1';del.textContent='Confirmar?';setTimeout(()=>{if(del.isConnected){del.dataset.confirm='';del.textContent='Excluir'}},3000)}
  }
 };
@@ -2842,12 +3205,11 @@ $('save-slots').onchange=e=>{
 $('btn-exit').onclick=()=>{
  saveG();
  try{window.close()}catch(e){}
- paused=false;inCfg=false;started=false;
- $('pause').hidden=true;$('cfg').hidden=true;$('ov').hidden=false;
- $('ov').querySelector('p').textContent='Jogo salvo. Pode fechar a aba ou clicar para voltar.';
+ openMainMenu();
+ showMsg('Progresso salvo.');
 };
-$('btn-cr-replay').onclick=()=>{$('credits').hidden=true;resetRun();resumeGame()};
-$('btn-cr-close').onclick=()=>{$('credits').hidden=true;resumeGame()};
+$('btn-cr-replay').onclick=()=>{$('credits').hidden=true;resetRun();enterGame()};
+$('btn-cr-close').onclick=()=>{$('credits').hidden=true;enterGame()};
 // Atualização automática (Electron + electron-updater + GitHub Releases)
 let updReady=false;
 const setUpdUi=(st)=>{
@@ -2878,57 +3240,110 @@ $('btn-upd').onclick=()=>{
 };
 $('btn-upd-install').onclick=()=>{saveG();window.andarilhoApp?.installUpdate()};
 if(window.andarilhoApp?.onUpdateStatus)window.andarilhoApp.onUpdateStatus(setUpdUi);
-if(window.andarilhoApp?.getVersion)window.andarilhoApp.getVersion().then(v=>{const el=$('ver');if(el&&v)el.textContent=el.textContent.replace(/^v[\d.]+/,'v'+v)});
+if(window.andarilhoApp?.getVersion)window.andarilhoApp.getVersion().then(v=>{
+ if(v){
+  const el=$('ver');if(el)el.textContent=el.textContent.replace(/^v[\d.]+/,'v'+v);
+  const mv=$('mm-ver');if(mv)mv.textContent='v'+v;
+ }
+});
+// Abas de Configurações
+document.querySelectorAll('.cfg-tab').forEach(tab=>{
+ tab.onclick=()=>{
+  const id=tab.dataset.tab;
+  document.querySelectorAll('.cfg-tab').forEach(t=>t.classList.toggle('act',t===tab));
+  document.querySelectorAll('.cfg-pane').forEach(p=>p.hidden=p.dataset.pane!==id);
+  listeningBind=null;renderKeybinds();
+ };
+});
+// Controles de Configurações
 $('cfg-sens').oninput=e=>{cfg.sens=+e.target.value;$('sens-v').textContent=cfg.sens.toFixed(1)+'×';saveCfg()};
 $('cfg-inv').onchange=e=>{cfg.invY=e.target.checked;saveCfg()};
 $('cfg-dot').onchange=e=>{cfg.dot=e.target.checked;applyCfg();saveCfg()};
-$('cfg-sh').onchange=e=>{cfg.sh=e.target.checked;applyCfg();saveCfg()};
+$('cfg-shq').onchange=e=>{cfg.shq=e.target.value;cfg.sh=cfg.shq!=='off';applyCfg();saveCfg()};
+$('cfg-dpr').onchange=e=>{cfg.dpr=+e.target.value;applyDisplay();saveCfg()};
+$('cfg-fog').onchange=e=>{cfg.fog=e.target.value;applyFog();saveCfg()};
 $('cfg-res').onchange=e=>{cfg.res=e.target.value;applyDisplay();saveCfg()};
 $('cfg-win').onchange=e=>{cfg.full=e.target.value==='full';applyDisplay();saveCfg()};
 $('cfg-lock').onchange=e=>{cfg.lock=e.target.checked;if(!cfg.lock)try{document.exitPointerLock()}catch(err){}else{noLock=false;requestGamePointerLock()}saveCfg()};
+$('cfg-mus').oninput=e=>{cfg.musVol=+e.target.value;$('mus-v').textContent=Math.round(cfg.musVol*100)+'%';cfg.muted=false;if($('cfg-mute'))$('cfg-mute').checked=false;startMenuMusic();updateMenuMusicVol();syncMusicBtn();saveCfg()};
+$('cfg-sfx').oninput=e=>{cfg.sfxVol=+e.target.value;$('sfx-v').textContent=Math.round(cfg.sfxVol*100)+'%';saveCfg()};
+$('cfg-mute').onchange=e=>{cfg.muted=e.target.checked;updateMenuMusicVol();syncMusicBtn();saveCfg()};
+$('cfg-fps').onchange=e=>{cfg.fps=e.target.checked;if($('fps-hud'))$('fps-hud').hidden=!cfg.fps;saveCfg()};
+$('cfg-auto').onchange=e=>{cfg.autoSave=e.target.checked;saveCfg()};
+$('kb-grid').onclick=e=>{
+ const btn=e.target.closest('[data-bind]');if(!btn)return;
+ listeningBind=btn.dataset.bind;
+ renderKeybinds();
+};
+$('btn-kb-reset').onclick=()=>{cfg.binds={...DEFAULT_BINDS};listeningBind=null;renderKeybinds();saveCfg();showMsg('Teclas restauradas ao padrão!')};
 $('pause').onclick=e=>{if(e.target===$('pause'))resumeGame()};
 $('saves').onclick=e=>{if(e.target===$('saves'))closeSaveMenu()};
 $('cfg').onclick=e=>{if(e.target===$('cfg'))closeCfg()};
+// Desbloqueia a música ambiente no primeiro clique no menu
+window.addEventListener('pointerdown',()=>{if(menuOpen&&!_musStarted&&!cfg.muted&&(cfg.musVol??.45)>0)startMenuMusic()},{once:false});
 loadCfg();
 
 addEventListener('keydown',e=>{
+ if(listeningBind){
+  e.preventDefault();
+  if(e.code!=='Escape'){
+   const fixed={KeyW:'Mover',KeyA:'Mover',KeyS:'Mover',KeyD:'Mover',Space:'Pular',ShiftLeft:'Correr',ShiftRight:'Correr'};
+   const usedBy=fixed[e.code]||BIND_LABELS.find(([k])=>k!==listeningBind&&cfg.binds[k]===e.code)?.[1];
+   if(usedBy){
+    showMsg(`A tecla ${keyName(e.code)} já está em uso (${usedBy}).`);
+   }else{
+    cfg.binds[listeningBind]=e.code;
+    saveCfg();
+    showMsg(`Tecla definida: ${keyName(e.code)}`);
+   }
+  }
+  listeningBind=null;
+  renderKeybinds();
+  return;
+ }
  if(e.ctrlKey||e.metaKey){if(/^(KeyW|KeyQ|KeyR|KeyN|KeyT|KeyS|KeyD|KeyA)$/.test(e.code))e.preventDefault()}
  if(e.code==='Escape'){
   if(treeOpen){toggleTree();return}
   if(defOpen){toggleDef();return}
   if(invOpen){toggleInv();return}
   if(panel){togglePanel();return}
+  if(!$('saves').hidden){closeSaveMenu();return}
   if(inCfg){closeCfg();return}
   if(paused){resumeGame();return}
   if(started){openPause();return}
   return;
  }
- if(paused)return;
+ if(menuOpen||paused)return;
  keys[e.code]=true;if(/Space|Arrow/.test(e.code))e.preventDefault();
  if(e.code==='Tab')e.preventDefault();
- if(e.code==='KeyP'||e.code==='KeyU'||e.code==='Tab'){if(started||panel||invOpen||defOpen||treeOpen)togglePanel();return}
- if(e.code==='KeyT'){if(started||panel||invOpen||defOpen||treeOpen)toggleTree();return}
- if(e.code==='KeyI'){if(started||panel||invOpen||defOpen||treeOpen)toggleInv();return}
- if(e.code==='KeyB'){if(started||panel||invOpen||defOpen||treeOpen)toggleDef();return}
- if(e.code==='KeyN'&&phase==='day'&&!panel&&!invOpen&&!treeOpen){startNight();return}
+ const b=cfg.binds;
+ if(e.code===b.guard){keys.Guard=true;return}
+ if(e.code===b.panel){if(started||panel||invOpen||defOpen||treeOpen)togglePanel();return}
+ if(e.code===b.tree){if(started||panel||invOpen||defOpen||treeOpen)toggleTree();return}
+ if(e.code===b.inv){if(started||panel||invOpen||defOpen||treeOpen)toggleInv();return}
+ if(e.code===b.def){if(started||panel||invOpen||defOpen||treeOpen)toggleDef();return}
+ if(e.code===b.night&&phase==='day'&&!panel&&!invOpen&&!treeOpen){startNight();return}
  if(panel){if(/^Digit[1-6]$/.test(e.code))spend(+e.code.slice(5)-1);return}
  if(invOpen||defOpen||treeOpen)return;
  if(started&&cfg.lock!==false&&!locked)requestGamePointerLock();
- if(e.code==='KeyE')cast('fireball');
- if(e.code==='KeyR'){if(pl.state==='dead')restart();else cast('frost')}
- if(e.code==='KeyF')spinSlash();
- if(e.code==='KeyC')dashSlash();
- if(e.code==='KeyG')castNova();
- if(e.code==='KeyH')castHeal();
- if(e.code==='Space')pl.buf=.12;if(/Control|KeyQ/.test(e.code))roll();if(e.code==='KeyJ')attack()});
-addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('mousedown',e=>{if(!started||panel||invOpen||defOpen||treeOpen||paused)return;if(cfg.lock!==false&&!locked)requestGamePointerLock(true);if(e.button===2)keys.Guard=true;else if(e.button===0)attack()});
+ if(e.code===b.fireball)cast('fireball');
+ if(e.code===b.frost){if(pl.state==='dead')restart();else cast('frost')}
+ if(e.code===b.spin)spinSlash();
+ if(e.code===b.dash)dashSlash();
+ if(e.code===b.nova)castNova();
+ if(e.code===b.heal)castHeal();
+ if(e.code==='Space')pl.buf=.12;
+ if(e.code===b.roll)roll();
+ if(e.code===b.attack)attack();
+});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===cfg.binds.guard)keys.Guard=false});
+addEventListener('mousedown',e=>{if(!started||menuOpen||panel||invOpen||defOpen||treeOpen||paused)return;if(cfg.lock!==false&&!locked)requestGamePointerLock(true);if(e.button===2)keys.Guard=true;else if(e.button===0)attack()});
 addEventListener('mouseup',e=>{if(e.button===2)keys.Guard=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 let mouseX=-1,mouseY=-1;
 addEventListener('mousemove',e=>{
  mouseX=e.clientX;mouseY=e.clientY;
- if(started&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen){
+ if(started&&!menuOpen&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen){
   if(cfg.lock!==false&&!locked)requestGamePointerLock();
   if(locked||noLock||cfg.lock===false||rmb){
    yaw-=e.movementX*.0025*cfg.sens;
@@ -2936,7 +3351,7 @@ addEventListener('mousemove',e=>{
   }
  }
 });
-addEventListener('wheel',e=>{if(!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen)dist=Math.min(14,Math.max(3,dist+e.deltaY*.01))});
+addEventListener('wheel',e=>{if(!menuOpen&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen)dist=Math.min(14,Math.max(3,dist+e.deltaY*.01))});
 // Câmera presa ao mouse (giro infinito 360°). Se o pointer lock não ativar, a borda da tela também gira suavemente.
 let noLock=false;
 document.addEventListener('pointerlockerror',()=>{locked=false;syncCursor()});
@@ -2946,11 +3361,9 @@ document.addEventListener('pointerlockchange',()=>{
  if(locked){noLock=false;mouseX=-1;mouseY=-1}
 });
 window.addEventListener('focus',()=>{
- if(started&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&cfg.lock!==false){noLock=false;requestGamePointerLock(true)}
+ if(started&&!menuOpen&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&cfg.lock!==false){noLock=false;requestGamePointerLock(true)}
 });
 window.addEventListener('blur',()=>{locked=false;mouseX=-1;mouseY=-1;syncCursor()});
-let started=false;
-$('ov').onclick=()=>{started=true;paused=false;inCfg=false;$('ov').hidden=true;if(cfg.lock!==false){noLock=false;requestGamePointerLock(true)}};
 
 // ---------- Ações ----------
 function attack(){
@@ -2968,7 +3381,7 @@ function roll(){
  pl.state='roll';pl.t=0;pl.stam-=25;pl.idle=0;pl.face=Math.atan2(pl.rollDir[0],pl.rollDir[1]);playDodgeSound();
 }
 function moveDir(){
- const ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+ const ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iz=(keys.KeyW?1:0)-(keys.KeyS?1:0);
  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
  let x=fx*iz+rx*ix,z=fz*iz+rz*ix;const l=Math.hypot(x,z);return l?[x/l,z/l]:[0,0];
 }
@@ -2979,7 +3392,15 @@ function resolveWallColl(ent,r,y){
   if(p.off||y>=p.top-.35)continue;
   if(p.bot!==undefined&&y+1.9<=p.bot)continue;      // passa por baixo de lajes (andar de cima)
   const ox=p.hw+r-Math.abs(ent.x-p.x),oz=p.hd+r-Math.abs(ent.z-p.z);
-  if(ox>0&&oz>0){if(ox<oz)ent.x+=Math.sign(ent.x-p.x||1)*ox;else ent.z+=Math.sign(ent.z-p.z||1)*oz}
+  if(ox>0&&oz>0){
+   // Ao pular debaixo de uma laje (mezanino), bate a cabeça no teto em vez de ser empurrado pro lado
+   if(ent===pl&&p.bot!==undefined&&ent.prevY!==undefined&&ent.prevY+1.9<=p.bot+.15){
+    ent.y=Math.min(ent.y,p.bot-1.9);
+    if(ent.vy>0)ent.vy=0;
+    continue;
+   }
+   if(ox<oz)ent.x+=Math.sign(ent.x-p.x||1)*ox;else ent.z+=Math.sign(ent.z-p.z||1)*oz;
+  }
  }
  for(const p of rails){                     // grades do andar de cima: bloqueiam quem está no andar, não os projéteis
   if(y<p.base-.35||y>=p.top-.35)continue;
@@ -3030,9 +3451,24 @@ function update(dt){
  // pulo com tolerância (coyote time e buffer)
  pl.coyote=pl.ground?.1:pl.coyote-dt;
  if(pl.buf>0&&pl.coyote>0&&pl.state==='move'&&pl.stam>=JUMP_COST){pl.vy=10;pl.ground=false;pl.coyote=0;pl.buf=0;pl.stam-=JUMP_COST;pl.idle=0}
+ pl.prevY=pl.y;
+ const prevFloor=floorAt(pl.x,pl.z,pl.y+.1);
  pl.vy-=28*dt;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pl.y+=pl.vy*dt;collide();
  const f=floorAt(pl.x,pl.z,pl.y+.1);
- if(pl.y<=f&&pl.vy<=0){pl.y=f;pl.vy=0;pl.ground=true}else if(pl.y>f+.05)pl.ground=false;
+ const df=f-prevFloor,spdXZ=Math.hypot(pl.vx,pl.vz);
+ // Detecta subida ou descida de escada (degraus de ~0.30m) com suavização
+ let rawStair=0;
+ if(spdXZ>.35&&Math.abs(df)>.04&&Math.abs(df)<=.55){
+  rawStair=df>0?1:-1;
+  pl.stairHold=.28;
+  pl.stairDir=rawStair;
+ }else if(pl.stairHold>0){
+  pl.stairHold=Math.max(0,pl.stairHold-dt);
+  rawStair=spdXZ>.25?(pl.stairDir||0):0;
+ }
+ pl.stair=(pl.stair||0)+(rawStair-(pl.stair||0))*Math.min(1,10*dt);
+ // Ao descer degrau baixo (<=0.42m), gruda suavemente sem ficar em animação de "caindo no ar"
+ if((pl.y<=f||(pl.ground&&pl.y-f<=.42&&pl.vy<=0))&&pl.vy<=0){pl.y=f;pl.vy=0;pl.ground=true}else if(pl.y>f+.05)pl.ground=false;
  // estamina
  if(sprint&&pl.ground){pl.stam-=22*dt;pl.idle=0}else pl.idle+=dt;   // correr só gasta estamina no chão
  if(pl.idle>.7)pl.stam=Math.min(pl.smax,pl.stam+28*dt);
@@ -3123,9 +3559,11 @@ function hitTest(){
 const ease=(o,x,y,z,k)=>{o.rotation.x+=(x-o.rotation.x)*k;o.rotation.y+=(y-o.rotation.y)*k;o.rotation.z+=(z-o.rotation.z)*k};
 function animate(dt){
  const k=Math.min(1,18*dt),run=Math.min(1,pl.run/7),sw=Math.sin(pl.ph)*run*.95;
- root.position.set(pl.x,pl.y,pl.z);root.rotation.y=pl.face;
+ if(pl.visY===undefined||Math.abs(pl.y-pl.visY)>1.2)pl.visY=pl.y;
+ else pl.visY+=(pl.y-pl.visY)*Math.min(1,16*dt);
+ root.position.set(pl.x,pl.visY,pl.z);root.rotation.y=pl.face;
  root.visible=pl.inv<=0||Math.floor(time*20)%2===0;shG.visible=pl.state==='guard';shB.visible=pl.state!=='guard';for(const E of enemies)animEnemy(E,dt);
- let by=.92,bx=0,by2=0;
+ let by=.92,bx=0,by2=0,stairHead=0;
  if(pl.state==='roll'){                                  // rolamento: o corpo gira e os membros se encolhem
   const p=pl.t/.55;bx=p*Math.PI*2;by=.55;
   ease(P.legL,-1.5,0,0,.5);ease(P.legR,-1.5,0,0,.5);ease(P.armL,-1.4,0,-.2,.5);ease(P.armR,-1.4,0,.2,.5);
@@ -3150,11 +3588,36 @@ function animate(dt){
   const dd=pl.state==='dead';ease(P.armL,-1,0,-.9,k);ease(P.armR,-1,0,.9,k);ease(P.legL,.2,0,0,k);ease(P.legR,-.2,0,0,k);bx=dd?-1.5:-.35;by=dd?.25:.92;
  }else if(!pl.ground){                                   // no ar
   ease(P.legL,-.5,0,0,k);ease(P.legR,.4,0,0,k);ease(P.armL,-.3,0,-1.1,k);ease(P.armR,-.3,0,1.1,k);bx=pl.vy>0?-.05:.1;
- }else{                                                  // andar, correr ou ficar parado
+ }else{                                                  // andar, correr, subir/descer escada ou ficar parado
   const br=Math.sin(time*2)*.03;
-  ease(P.legL,sw,0,0,k);ease(P.legR,-sw,0,0,k);
-  ease(P.armL,-sw*.9+br,0,-.08,k);ease(P.armR,sw*.9+br,0,.08,k);
-  bx=.14*run;by=.92+Math.abs(Math.cos(pl.ph))*.07*run+br*.4;
+  const st=pl.stair||0,stA=Math.min(1,Math.abs(st));
+  if(stA>.15&&st<0){
+   // Descendo escada: tronco levemente reto/pra trás, quadril mais baixo, passos curtos e braços abrindo pra equilíbrio
+   const ds=Math.sin(pl.ph*1.05)*Math.min(1,pl.run/3.2);
+   const dip=Math.abs(Math.sin(pl.ph*1.05))*.06*stA;
+   ease(P.legL,ds*.58+.16*stA,0,0,k);
+   ease(P.legR,-ds*.58+.16*stA,0,0,k);
+   ease(P.armL,-ds*.35-.15,0,-.26*stA,k);
+   ease(P.armR,ds*.35-.15,0,.26*stA,k);
+   bx=-.1*stA;
+   by=.86-dip;
+   stairHead=.18*stA; // olha levemente pros degraus
+  }else if(stA>.15&&st>0){
+   // Subindo escada: tronco inclinado à frente, joelhos erguidos mais altos e braços impulsionando
+   const us=Math.sin(pl.ph*1.1)*Math.min(1,pl.run/3.5);
+   const rise=Math.abs(Math.cos(pl.ph*1.1))*.09*stA;
+   ease(P.legL,us*1.08-.18*stA,0,0,k);
+   ease(P.legR,-us*1.08-.18*stA,0,0,k);
+   ease(P.armL,-us*1.0,0,-.12,k);
+   ease(P.armR,us*1.0,0,.12,k);
+   bx=.26*stA;
+   by=.92+rise;
+   stairHead=-.12*stA;
+  }else{
+   ease(P.legL,sw,0,0,k);ease(P.legR,-sw,0,0,k);
+   ease(P.armL,-sw*.9+br,0,-.08,k);ease(P.armR,sw*.9+br,0,.08,k);
+   bx=.14*run;by=.92+Math.abs(Math.cos(pl.ph))*.07*run+br*.4;
+  }
  }
  body.position.y+=(by-body.position.y)*.5;
  body.rotation.x+=(bx-body.rotation.x)*(pl.state==='roll'?1:.3);body.rotation.y+=(by2-body.rotation.y)*(pl.state==='spin'?1:.4);
@@ -3164,26 +3627,41 @@ function animate(dt){
  const targetHeadY=Math.max(-maxHead,Math.min(maxHead,rawHeadY));
  P.head.rotation.y+=ang(P.head.rotation.y,targetHeadY)*Math.min(1,12*dt);
  P.head.rotation.y=Math.max(-maxHead,Math.min(maxHead,P.head.rotation.y));
- const headPitch=(pl.state==='roll'||pl.state==='dead')?0:Math.max(-.35,Math.min(.35,-bx*.5+(pitch-.35)*.35));
+ const headPitch=(pl.state==='roll'||pl.state==='dead')?0:Math.max(-.35,Math.min(.35,-bx*.5+(pitch-.35)*.35+stairHead));
  P.head.rotation.x+=(headPitch-P.head.rotation.x)*.2;
 }
 // ---------- Câmera ----------
+let camY;
 function updateCam(dt){
  if(keys.ArrowLeft)yaw+=1.8*dt;if(keys.ArrowRight)yaw-=1.8*dt;
- const tx=pl.x,ty=pl.y+1.5,tz=pl.z;
+ const stairAmt=Math.abs(pl.stair||0);
+ // Suaviza a altura da câmera para não ficar pulando degrau por degrau nas escadas
+ const targetY=pl.visY!==undefined?pl.visY:pl.y;
+ if(camY===undefined||Math.abs(targetY-camY)>3.5)camY=targetY;
+ else camY+=(targetY-camY)*Math.min(1,(stairAmt>.1?5.0:10)*dt);
+ const tx=pl.x,ty=camY+1.5,tz=pl.z;
  const cx=tx+Math.sin(yaw)*Math.cos(pitch)*dist,cy=Math.max(.4,ty+Math.sin(pitch)*dist),cz=tz+Math.cos(yaw)*Math.cos(pitch)*dist;
  const k=Math.min(1,10*dt);
- cam.position.x+=(cx-cam.position.x)*k;cam.position.y+=(cy-cam.position.y)*k;cam.position.z+=(cz-cam.position.z)*k;
+ const ky=Math.min(1,(stairAmt>.1?5.5:10)*dt);
+ cam.position.x+=(cx-cam.position.x)*k;cam.position.y+=(cy-cam.position.y)*ky;cam.position.z+=(cz-cam.position.z)*k;
  if(shake>0){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt)}
  cam.lookAt(tx,ty,tz);
  sun.position.set(pl.x+15,30,pl.z+10);sun.target.position.set(pl.x,0,pl.z);
 }
 // ---------- Laço do jogo ----------
-const hasSavedGame=readSaveSlots().some(Boolean)||!!localStorage.getItem('andarilho');
-loadG();if(!hasSavedGame)spawnEnemies();hud2();updateSkBar();
-let last=performance.now();
+applyStats();pl.hp=pl.max;pl.stam=pl.smax;hud2();updateSkBar();
+updateMainMenu();startMenuFire();
+let last=performance.now(),_fpsFrames=0,_fpsAcc=0;
 function loop(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(cfg.fps){
+  _fpsFrames++;_fpsAcc+=dt;
+  if(_fpsAcc>=.5){
+   const el=$('fps-hud');if(el)el.textContent=Math.round(_fpsFrames/_fpsAcc)+' FPS';
+   _fpsFrames=0;_fpsAcc=0;
+  }
+ }
+ if(menuOpen){yaw+=dt*.08;updateDecor(dt)}
  if(started&&!panel){update(dt);animate(dt)}
  updateCam(dt);renderer.render(scene,cam);updatePops(dt);requestAnimationFrame(loop);
 }
