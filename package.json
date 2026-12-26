@@ -1,6 +1,6 @@
 {
   "name": "andarilho-3d",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "RPG de ação em terceira pessoa em 3D (Three.js + Electron)",
   "main": "main.js",
   "scripts": {

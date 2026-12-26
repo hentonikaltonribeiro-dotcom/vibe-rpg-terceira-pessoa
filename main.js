@@ -77,6 +77,16 @@ function createWindow() {
     }
   });
   win.loadFile('index.html');
+  // Remove atalhos padrão do Electron (Ctrl+W fechava a janela ao rolar com Ctrl andando com W!)
+  win.setMenu(null);
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && (input.control || input.meta)) {
+      const k = (input.key || '').toLowerCase();
+      if (['w', 'q', 'r', 'n', 't', 'f4'].includes(k)) {
+        event.preventDefault();
+      }
+    }
+  });
   win.webContents.once('did-finish-load', setupAutoUpdater);
 }
 

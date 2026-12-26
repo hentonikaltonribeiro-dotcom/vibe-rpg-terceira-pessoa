@@ -5,6 +5,7 @@ Etiquetas: `[claude]`, `[gpt]`, `[grok]`, `[henton]`.
 
 | Data | Quem | Branch | O que mudou |
 |---|---|---|---|
+| 2026-12-26 | [gemini] | teste-gemini | `v0.15`: novo Lobo Chefe (`models/lobo_morgana.glb`) com rig de 48 ossos articulado, alinhamento/centralização nas 4 patas, trava contra afundar no chão, mordida/mandíbula firme e rugido com estrondo/som; efeitos sonoros procedurais para ataques, skills, defesa, aparo e esquiva; correção do travamento na Noite 15 (`goblinLoin`); bloqueio de `Ctrl+W` fechando o jogo e reforço no travamento do mouse na tela |
 | 2026-12-25 | [gemini] | teste-gemini | `v0.14`: melhorias em 3 níveis para todas as habilidades (efeitos especiais e recargas menores), lançamento/recarga maiores na Bola de Fogo, balestras rebalanceadas nos primeiros níveis e projétil com trajetória em arco/altura até o chão |
 | 2026-12-25 | [gemini] | teste-gemini | `v0.13`: instalador Windows permanente (`nsis`) + sistema de atualização automática via `electron-updater` e GitHub Releases (botão no menu de pausa, progresso de download e reinício automático mantendo saves) |
 | 2026-12-23 | [gemini] | teste-gemini | `v0.12`: progressão das noites (variantes e quantidade crescem por noite), chefes a cada 5 noites (Noite 5: Lobo Gigante, Noite 10: Aranha Articulada Gigante, Noite 15: Troll Gigante — chefe final) e tela de créditos ao zerar |
