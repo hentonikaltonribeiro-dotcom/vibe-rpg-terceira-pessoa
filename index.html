@@ -168,6 +168,26 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
 .kb-btn.wait{border-color:#fbbf24;background:#78350f;color:#fef08a}
 #fps-hud{position:fixed;left:12px;bottom:34px;z-index:20;padding:3px 8px;border-radius:6px;background:#0009;border:1px solid #ffffff22;font:700 .72rem monospace;color:#9ed0ff;pointer-events:none}
 #fps-hud[hidden]{display:none}
+#mp-modal{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(5,9,18,.82);backdrop-filter:blur(6px)}
+#mp-modal[hidden]{display:none!important}
+.mp-card{width:min(440px,92vw);padding:22px 24px;border-radius:16px;background:#0f172a;border:1px solid rgba(251,191,36,.32);box-shadow:0 24px 60px rgba(0,0,0,.72);color:#f1f5f9;font-family:system-ui,sans-serif}
+.mp-card h2{margin:0 0 6px;font-size:1.3rem;color:#fde68a}
+.mp-sub{margin:0 0 14px;font-size:.82rem;color:#cbd5e1bb}
+.mp-row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.mp-inp{flex:1;padding:9px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:#090f1d;color:#f8fafc;font:700 .9rem system-ui,sans-serif;outline:none}
+.mp-inp.code{text-transform:uppercase;letter-spacing:.16em;text-align:center}
+.mp-swatches{display:flex;gap:8px;margin:8px 0 12px}
+.mp-sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;transition:transform .12s,border-color .12s}
+.mp-sw.act{border-color:#fde047;transform:scale(1.14)}
+.mp-codebox{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:rgba(234,88,12,.14);border:1px solid rgba(251,146,60,.45);margin:10px 0}
+.mp-codebox strong{font-size:1.25rem;letter-spacing:.2em;color:#fed7aa;font-family:monospace}
+.mp-list{margin:8px 0 12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:.82rem;max-height:130px;overflow-y:auto}
+.mp-p{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.mp-p:last-child{border-bottom:none}
+.mp-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.mp-status{font-size:.78rem;color:#93c5fd;min-height:1.1em;margin:6px 0}
+#mp-hud{position:fixed;right:12px;top:64px;z-index:20;padding:5px 10px;border-radius:9px;background:rgba(10,16,30,.78);border:1px solid rgba(251,191,36,.32);font:700 .75rem system-ui,sans-serif;color:#fde68a;pointer-events:none}
+#mp-hud[hidden]{display:none}
 </style>
 </head>
 <body class="on-menu">
@@ -189,9 +209,9 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
 <div id="status-fx"></div>
 <div id="skbar"></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.17 · [gemini] menu principal, fogo, música, configurações, teclas únicas e escada · 2026-12-26</div>
+<div id="ver">v0.18 · [gemini] penhasco costeiro, PBR, física Jolt, áudio ambiente e co-op 4P · 2026-12-27</div>
 <div id="fl"></div>
-<div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p></div></div>
+<div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p><button class="mbtn pri" id="btn-respawn" hidden style="margin-top:.8rem">Renascer</button></div></div>
 <div id="credits" hidden><div>
  <h2>Vitória!</h2>
  <p style="margin:0;opacity:.85">Você derrotou o Troll Gigante e protegeu o castelo nas 15 noites!</p>
@@ -317,24 +337,72 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
   <div class="mm-save-info" id="mm-save-info" hidden></div>
   <button class="mm-btn pri" id="mm-cont" hidden>Continuar</button>
   <button class="mm-btn" id="mm-new">Novo Jogo</button>
+  <button class="mm-btn" id="mm-mp">Multiplayer (Co-op 4P)</button>
   <button class="mm-btn" id="mm-load">Carregar Jogo</button>
   <button class="mm-btn" id="mm-cfg">Configurações</button>
   <button class="mm-btn dng" id="mm-exit">Sair do Jogo</button>
   <div class="mm-foot">
-   <span id="mm-ver">v0.16</span>
+   <span id="mm-ver">v0.18</span>
    <button type="button" class="mm-music-btn" id="mm-music-toggle">♪ Música: Ligada</button>
   </div>
  </div>
 </div>
+<div id="mp-modal" hidden>
+ <div class="mp-card">
+  <h2>Co-op até 4 jogadores</h2>
+  <p class="mp-sub">WebRTC (PeerJS) · Fase 1: movimentação e presença sincronizadas por código de sala.</p>
+  <div class="mp-row"><input class="mp-inp" id="mp-name" maxlength="16" placeholder="Seu nome"></div>
+  <div class="mp-swatches" id="mp-swatches"></div>
+  <div id="mp-lobby-setup">
+   <button class="mm-btn pri" id="mp-host-btn">Criar Sala (Host)</button>
+   <div class="mp-row" style="margin-top:10px">
+    <input class="mp-inp code" id="mp-code-in" maxlength="6" placeholder="CÓDIGO">
+    <button class="mm-btn" id="mp-join-btn" style="width:auto;margin:0;white-space:nowrap;padding:10px 14px">Entrar</button>
+   </div>
+  </div>
+  <div id="mp-lobby-active" hidden>
+   <div class="mp-codebox"><span>Código: <strong id="mp-room-code">----</strong></span><button class="mm-music-btn" id="mp-copy-btn">Copiar</button></div>
+   <div class="mp-list" id="mp-player-list"></div>
+   <button class="mm-btn pri" id="mp-play-btn">Entrar no Castelo</button>
+   <button class="mm-btn dng" id="mp-leave-btn">Sair da Sala</button>
+  </div>
+  <div class="mp-status" id="mp-status"></div>
+  <button class="mm-btn" id="mp-close-btn" style="margin-top:6px">Voltar</button>
+ </div>
+</div>
+<div id="mp-hud" hidden>Co-op · Sala <span id="mp-hud-code">----</span> · <span id="mp-hud-count">1</span>/4</div>
 <script src="./three.min.js"></script>
 <script src="./GLTFLoader.js"></script>
+<script src="./libs/FastNoiseLite.js"></script>
+<script src="./libs/meshopt_decoder.js"></script>
+<script type="module">
+window._loadJoltPhysics=async()=>{
+ try{
+  const mod=await import('./libs/jolt-physics.wasm.js');
+  return await mod.default({locateFile:p=>'./libs/'+p});
+ }catch(e){console.warn('Jolt Physics WASM indisponível:',e);return null}
+};
+window._loadRecastNav=async()=>{
+ try{
+  const mod=await import('./libs/recast-navigation.wasm.js');
+  return await mod.default({locateFile:p=>'./libs/'+p});
+ }catch(e){console.warn('Recast Navigation WASM indisponível:',e);return null}
+};
+</script>
 <script>
 const T=THREE,$=id=>document.getElementById(id);
+function createGltfLoader(){
+ const loader=new T.GLTFLoader();
+ if(window.MeshoptDecoder&&typeof loader.setMeshoptDecoder==='function'){
+  loader.setMeshoptDecoder(window.MeshoptDecoder);
+ }
+ return loader;
+}
 // ---------- Cena ----------
 const renderer=new T.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.shadowMap.enabled=true;
-const scene=new T.Scene();scene.background=new T.Color(0x9ec9ee);scene.fog=new T.Fog(0x9ec9ee,55,165);
-const cam=new T.PerspectiveCamera(60,1,.1,200);
+const scene=new T.Scene();scene.background=new T.Color(0x9ec9ee);scene.fog=new T.Fog(0x9ec9ee,85,340);
+const cam=new T.PerspectiveCamera(60,1,.1,540);
 const hemi=new T.HemisphereLight(0xffffff,0x4a6b3a,.9);scene.add(hemi);
 const sun=new T.DirectionalLight(0xfff2d6,.9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:80});
@@ -517,28 +585,138 @@ const CHAR_M={
 // ---------- Mundo e Castelo ----------
 const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.8});
 function box(w,h,d,c,x=0,y=0,z=0){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m}
-const ground=new T.Mesh(new T.PlaneGeometry(300,300),mat(0x5c8f45));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const grid=new T.GridHelper(300,150,0x4a7a38,0x4a7a38);grid.position.y=.02;scene.add(grid);
-// Texturas procedurais do castelo (pedra medieval cartoon-realista)
-const bmpStone=mkTex(128,(c,s)=>{c.fillStyle='#787878';c.fillRect(0,0,s,s);const r=hashRng(71);
- for(let row=0;row<4;row++){const y=row*32,off=(row%2)*32;
-  for(let col=-1;col<3;col++){const x=col*64+off,v=110+Math.floor(r()*42);c.fillStyle=`rgb(${v},${v},${v})`;c.fillRect(x+2,y+2,60,28)}}},false);
-function paintStone(base,hi,lo,mortar,sd){
- return mkTex(128,(c,s)=>{c.fillStyle=mortar;c.fillRect(0,0,s,s);const r=hashRng(sd);
-  for(let row=0;row<4;row++){const y=row*32,off=(row%2)*32;
-   for(let col=-1;col<3;col++){const x=col*64+off;
-    const g=c.createLinearGradient(0,y,0,y+30);g.addColorStop(0,r()>.4?hi:base);g.addColorStop(1,r()>.4?base:lo);
-    c.fillStyle=g;c.fillRect(x+2,y+2,60,28);
-    c.fillStyle=r()>.5?'rgba(255,255,255,.06)':'rgba(0,0,0,.07)';c.fillRect(x+6+r()*25,y+6+r()*10,12+r()*16,6+r()*8)}}});
+// Terreno procedural ao redor do castelo usando FastNoise Lite (plano no pátio e montanhas/colinas ao redor)
+const terrainNoise=typeof FastNoiseLite==='function'?new FastNoiseLite(1337):null;
+if(terrainNoise){
+ terrainNoise.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
+ terrainNoise.SetFractalType(FastNoiseLite.FractalType.FBm);
+ terrainNoise.SetFractalOctaves(4);
+ terrainNoise.SetFrequency(0.018);
 }
-const castleFloorTex=paintStone('#9a968c','#aea99e','#837f75','#625f58',81);
+function terrainHeightAt(x,z){
+ // Platô do castelo (plano em y = 0 para manter toda a física, escadas, salão e spawns)
+ const dCastleX=Math.max(0,Math.abs(x)-24.2);
+ const dCastleZ=Math.max(0,z<-66.2?(-66.2-z):(z>-18.5?z-(-18.5):0));
+ const dCastle=Math.hypot(dCastleX,dCastleZ);
+ if(dCastle<=0)return 0;
+ // Crista frontal (única via de ataque até o portão e muralha frontal)
+ let ridgeDist=999;
+ if(z>=-20&&z<=62){
+  const curve=Math.sin((z+20)*.055)*2.4;
+  const halfW=z<12?22.5:Math.max(10.5,22.5-(z-12)*.26);
+  const rx=Math.max(0,Math.abs(x-curve)-halfW);
+  const rz=z>50?z-50:0;
+  ridgeDist=Math.hypot(rx,rz);
+  if(ridgeDist<=0)return 0;
+ }
+ // Distância até a borda do platô ou da crista frontal -> despenca em penhasco
+ const edge=Math.min(dCastle,ridgeDist);
+ const fall=Math.min(1,edge/24);
+ const smooth=fall*fall*(3-2*fall);
+ const n=terrainNoise?(terrainNoise.GetNoise(x,z)*.5+.5):(.5+.5*Math.sin(x*.05)*Math.cos(z*.05));
+ const rockVar=terrainNoise?(terrainNoise.GetNoise(x*2.1+140,z*2.1-90)*.5+.5):.5;
+ // Laterais e traseira caem direto no vale profundo (-46m a -58m)
+ const valleyY=-46-(1-n)*12+rockVar*4.5;
+ // Ombro levemente inclinado junto ao penhasco para visual escarpado
+ return smooth*valleyY;
+}
+const gGeo=new T.PlaneGeometry(360,360,128,128);
+gGeo.rotateX(-Math.PI/2);
+const detailNoise=typeof FastNoiseLite==='function'?new FastNoiseLite(4099):null;
+if(detailNoise){
+ detailNoise.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
+ detailNoise.SetFrequency(0.065);
+}
+function roadMaskAt(x,z){
+ if(z<-21||z>62)return 0;
+ const curve=Math.sin((z+20)*.055)*2.4;
+ const dist=Math.abs(x-curve);
+ if(dist>4.8)return 0;
+ const t=Math.max(0,Math.min(1,1-(dist-2.1)/2.7));
+ return t*t*(3-2*t);
+}
+const gPos=gGeo.attributes.position,gCol=new Float32Array(gPos.count*3);
+const _gc=new T.Color(),_gc2=new T.Color();
+for(let i=0;i<gPos.count;i++){
+ const gx=gPos.getX(i),gz=gPos.getZ(i);
+ const gy=terrainHeightAt(gx,gz);
+ gPos.setY(i,gy);
+ const n2=detailNoise?(detailNoise.GetNoise(gx,gz)*.5+.5):(.5+.5*Math.sin(gx*.13)*Math.cos(gz*.11));
+ const rm=roadMaskAt(gx,gz);
+ if(gy>=-1.2){
+  // Topo da montanha e crista frontal: grama viva + estrada de terra
+  _gc.setHex(0x4e7e36).lerp(_gc2.setHex(0x6b9a47),n2);
+  if(rm>0)_gc.lerp(_gc2.setHex(0x7c684d),rm*.92);
+ }else if(gy>=-27){
+  // Parede íngreme do penhasco: calcário claro/acinzentado estilo San Marino
+  _gc.setHex(0x7a7973).lerp(_gc2.setHex(0xc2bfb5),n2);
+ }else{
+  // Fundo do vale lá embaixo sob a névoa
+  _gc.setHex(0x3f5646).lerp(_gc2.setHex(0x566c58),n2);
+ }
+ gCol[i*3]=_gc.r;gCol[i*3+1]=_gc.g;gCol[i*3+2]=_gc.b;
+}
+gGeo.setAttribute('color',new T.BufferAttribute(gCol,3));
+gGeo.computeVertexNormals();
+const grassTex=mkTex(256,(c,s)=>{
+ c.fillStyle='#dce4d2';c.fillRect(0,0,s,s);
+ const r=hashRng(901);
+ for(let i=0;i<1800;i++){
+  const x=r()*s,y=r()*s,rad=1+r()*3.8,v=190+Math.floor(r()*55);
+  c.fillStyle=`rgba(${v-18},${v},${v-22},0.32)`;
+  c.beginPath();c.arc(x,y,rad,0,Math.PI*2);c.fill();
+ }
+ for(let i=0;i<900;i++){
+  const x=r()*s,y=r()*s,l=3+r()*6;
+  c.strokeStyle=r()>.4?'rgba(120,145,95,0.28)':'rgba(235,240,220,0.22)';
+  c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+(r()-.5)*3,y-l);c.stroke();
+ }
+},false);
+grassTex.wrapS=grassTex.wrapT=T.RepeatWrapping;grassTex.repeat.set(34,34);
+const grassBump=mkTex(256,(c,s)=>{
+ c.fillStyle='#808080';c.fillRect(0,0,s,s);
+ const r=hashRng(902);
+ for(let i=0;i<2200;i++){
+  const x=r()*s,y=r()*s,v=85+Math.floor(r()*90);
+  c.fillStyle=`rgb(${v},${v},${v})`;
+  c.fillRect(x,y,2+r()*3,2+r()*3);
+ }
+},false);
+grassBump.wrapS=grassBump.wrapT=T.RepeatWrapping;grassBump.repeat.set(34,34);
+const ground=new T.Mesh(gGeo,new T.MeshStandardMaterial({vertexColors:true,map:grassTex,bumpMap:grassBump,bumpScale:.08,roughness:.95}));
+ground.receiveShadow=true;scene.add(ground);
+// Texturas procedurais PBR do castelo (256x256 com chanfro, grão mineral, musgo e relevo de argamassa)
+const bmpStone=mkTex(256,(c,s)=>{c.fillStyle='#464646';c.fillRect(0,0,s,s);const r=hashRng(71);
+ for(let row=0;row<4;row++){const y=row*64,off=(row%2)*64;
+  for(let col=-1;col<3;col++){const x=col*128+off,v=150+Math.floor(r()*55);
+   c.fillStyle=`rgb(${v},${v},${v})`;c.fillRect(x+4,y+4,120,56);
+   c.fillStyle=`rgb(${v+22},${v+22},${v+22})`;c.fillRect(x+6,y+6,116,6);
+   for(let i=0;i<36;i++){const gv=115+Math.floor(r()*95);c.fillStyle=`rgba(${gv},${gv},${gv},.28)`;c.fillRect(x+6+r()*112,y+8+r()*46,2+r()*7,2+r()*5)}}}
+},false);
+bmpStone.wrapS=bmpStone.wrapT=T.RepeatWrapping;
+function paintStone(base,hi,lo,mortar,sd,moss=false){
+ return mkTex(256,(c,s)=>{c.fillStyle=mortar;c.fillRect(0,0,s,s);const r=hashRng(sd);
+  for(let row=0;row<4;row++){const y=row*64,off=(row%2)*64;
+   for(let col=-1;col<3;col++){const x=col*128+off;
+    const g=c.createLinearGradient(0,y,0,y+60);g.addColorStop(0,r()>.35?hi:base);g.addColorStop(.55,base);g.addColorStop(1,r()>.35?lo:base);
+    c.fillStyle=g;c.fillRect(x+4,y+4,120,56);
+    // chanfro superior e sombra inferior
+    c.fillStyle='rgba(255,255,255,.11)';c.fillRect(x+4,y+4,120,4);
+    c.fillStyle='rgba(0,0,0,.16)';c.fillRect(x+4,y+56,120,4);
+    // grão mineral e trincas sutis
+    for(let i=0;i<26;i++){c.fillStyle=r()>.5?'rgba(255,255,255,.06)':'rgba(0,0,0,.07)';c.fillRect(x+8+r()*104,y+8+r()*42,4+r()*18,3+r()*10)}
+    if(r()>.68){c.strokeStyle='rgba(30,28,24,.28)';c.lineWidth=1.2;c.beginPath();const cx=x+22+r()*80,cy=y+10+r()*25;c.moveTo(cx,cy);c.lineTo(cx+(r()-.5)*18,cy+12+r()*16);c.stroke()}
+    if(moss&&r()>.52){c.fillStyle='rgba(72,110,54,.26)';c.beginPath();c.ellipse(x+12+r()*96,y+56,12+r()*18,5+r()*6,0,0,Math.PI*2);c.fill()}}}});
+}
+const castleFloorTex=paintStone('#9a968c','#b5b0a5','#7d796f','#5a564e',81,true);
 castleFloorTex.wrapS=castleFloorTex.wrapT=T.RepeatWrapping;castleFloorTex.repeat.set(9,9);
-const castleWallTex=paintStone('#8d8b86','#a8a49c','#6e6c66','#4b4945',82);
+const castleWallTex=paintStone('#8e8c86','#ada89f','#686660','#464440',82,true);
 castleWallTex.wrapS=castleWallTex.wrapT=T.RepeatWrapping;castleWallTex.repeat.set(3,1);
-const castleDarkTex=paintStone('#646468','#7b7b82','#4a4a50','#333338',83);
-const castleMat=tmat(castleWallTex,{bumpMap:bmpStone,bumpScale:.035,roughness:.88});
-const castleDarkMat=tmat(castleDarkTex,{bumpMap:bmpStone,bumpScale:.03,roughness:.85});
-const castleFloorMat=tmat(castleFloorTex,{bumpMap:bmpStone,bumpScale:.018,roughness:.92});
+const castleDarkTex=paintStone('#64646a','#808088','#46464e','#2e2e34',83,false);
+castleDarkTex.wrapS=castleDarkTex.wrapT=T.RepeatWrapping;
+const castleMat=tmat(castleWallTex,{bumpMap:bmpStone,bumpScale:.085,roughness:.84});
+const castleDarkMat=tmat(castleDarkTex,{bumpMap:bmpStone,bumpScale:.075,roughness:.80});
+const castleFloorMat=tmat(castleFloorTex,{bumpMap:bmpStone,bumpScale:.055,roughness:.88});
 const bannerMat=tmat(paintCloth('#2d5ec4','#4b7ee6','#1d3f8a',84,{border:true,stitch:true}),{bumpMap:bmpCloth,bumpScale:.015,roughness:.76});
 const goldTrimMat=CHAR_M.heroGold;
 const obst=[],plats=[],rails=[],dummies=[];     // rails: grades que bloqueiam movimento mas não projéteis                  // obstáculos redondos, plataformas/muralhas e bonecos (removidos)
@@ -783,24 +961,465 @@ addTable(0,-58,9,1.5,MTOP,woodMat);addBench(0,-59.3,9,MTOP);addBench(0,-56.7,9,M
 for(const dx of[-3,0,3]){scene.add(tbox(.3,.05,.3,CHAR_M.shieldBoss,dx,MTOP+.98,-58),tbox(.12,.3,.12,castleMat,dx+1.2,MTOP+1.1,-58.1));addFlame(scene,dx+1.2,MTOP+1.25,-58.1,.35)}
 addBrazier(-9,-55,MTOP,1.1);addBrazier(9,-55,MTOP,1.1);
 addBarrel(-18.8,-60,MTOP);addBarrel(-17.7,-61,MTOP);addChest(18,-60,MTOP,0);addRack(-14,-61.7,MTOP,0);addRack(14,-61.7,MTOP,0);
+const windUniforms={uTime:{value:0}};
 function updateDecor(dt){
  const t=performance.now()/1000;
+ windUniforms.uTime.value=t;
  for(const f of decor.flames)f.m.scale.set(1+.1*Math.sin(t*14+f.ph),1+.22*Math.sin(t*11+f.ph*2),1+.1*Math.cos(t*13+f.ph));
  for(const L of decor.lights)L.l.intensity=L.base*(.7+1.3*skyMix)*(.92+.08*Math.sin(t*9+L.ph)+.04*Math.sin(t*23+L.ph));
  const sob=Math.abs(pl.x)<HS-HT&&pl.z<MZF&&pl.z>MZ0&&pl.y<3.3;   // herói debaixo do mezanino: a laje fica transparente
  slabMat.opacity+=((sob?.2:1)-slabMat.opacity)*Math.min(1,dt*6);
+ if(typeof sailBoats!=='undefined')for(const b of sailBoats){
+  b.m.position.y=-23.65+Math.sin(t*1.2+b.ph)*.18;
+  b.m.position.x=b.x0+Math.sin(t*.08*b.spd+b.ph)*5.2;
+  b.m.rotation.z=Math.sin(t*1.5+b.ph)*.06;
+ }
+ if(typeof waterTex!=='undefined'){waterTex.offset.x=(t*.014)%1;waterTex.offset.y=(t*.009)%1}
+ if(typeof seaGeo!=='undefined'&&seaGeo.userData.baseY){
+  const sp=seaGeo.attributes.position,by=seaGeo.userData.baseY;
+  for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);sp.setY(i,by[i]+Math.sin(x*.045+t*1.15)*.38+Math.cos(z*.038+t*.92)*.32)}
+  sp.needsUpdate=true;
+ }
+ if(typeof skyClouds!=='undefined')for(const c of skyClouds){c.m.position.x=c.x0+((t*c.spd+c.ph)%460)-230}
+ if(typeof seaBirds!=='undefined')for(const b of seaBirds){
+  const a=t*b.spd+b.ph;
+  b.g.position.set(Math.cos(a)*b.r,b.y+Math.sin(a*2)*.9,CZ+Math.sin(a)*b.r*.78);
+  b.g.rotation.y=-a+Math.PI/2;
+  const flap=Math.sin(t*6.5+b.ph)*.48;
+  b.wl.rotation.z=flap;b.wr.rotation.z=-flap;
+ }
+ if(typeof updateAmbience==='function')updateAmbience();
 }
-// Árvores apenas fora do castelo e da área inicial
+// ---------- Natureza: pinheiros, grama 3D ao vento, flores, arbustos e pedras ----------
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-for(let i=0;i<45;i++){
- const x=(rnd()-.5)*140,z=(rnd()-.5)*140;
- if(Math.hypot(x,z)<10)continue;
- if(Math.abs(x)<HS+7&&z>CZ-HS-7&&z<CZ+HS+7)continue;
- const t=new T.Group(),h=2+rnd()*2;
- const tr=new T.Mesh(new T.CylinderGeometry(.25,.35,h,8),mat(0x6b4a2b));tr.position.y=h/2;tr.castShadow=true;
- const fo=new T.Mesh(new T.ConeGeometry(1.5,3.2,8),mat(0x2f7a3a));fo.position.y=h+1;fo.castShadow=true;
- t.add(tr,fo);t.position.set(x,0,z);scene.add(t);obst.push({x,z,r:.6});
+const inCastle=function(x,z,pad=5){return Math.abs(x)<HS+pad&&z>CZ-HS-pad&&z<CZ+HS+pad};
+const _dm=new T.Object3D(),_dc=new T.Color();
+// Pinheiros em 2-3 camadas apoiados no relevo real (FastNoise Lite)
+const trunkMat=mat(0x5b3d24),pineMats=[mat(0x285e2e),mat(0x2f6d34),mat(0x3a7a38)];
+for(let i=0;i<72;i++){
+ const x=(rnd()-.5)*190,z=(rnd()-.5)*190-18;
+ if(Math.hypot(x,z)<9||inCastle(x,z,7.5)||roadMaskAt(x,z)>.05)continue;
+ const gy=terrainHeightAt(x,z);
+ if(gy>12.5)continue;
+ const sc=.85+rnd()*.65,h=(2.2+rnd()*1.6)*sc;
+ const t=new T.Group();
+ const tr=new T.Mesh(new T.CylinderGeometry(.22*sc,.34*sc,h,7),trunkMat);
+ tr.position.y=h/2;tr.castShadow=true;t.add(tr);
+ const pm=pineMats[i%pineMats.length];
+ for(let lv=0;lv<3;lv++){
+  const c=new T.Mesh(new T.ConeGeometry((1.95-lv*.45)*sc,(2.6-lv*.35)*sc,8),pm);
+  c.position.y=h+lv*1.15*sc+.35*sc;
+  c.rotation.y=rnd()*Math.PI;
+  c.castShadow=lv<2;t.add(c);
+ }
+ t.position.set(x,gy-.12,z);scene.add(t);
+ if(gy<.8)obst.push({x,z,r:.55*sc});
 }
+// Grama 3D com balanço de vento (InstancedMesh em um único draw call)
+function makeGrassTuftGeo(){
+ const pos=[],nrm=[],uv=[];
+ const blades=[[0,0,0],[.14,.04,.1],[ -.12,-.03,.42]];
+ for(const [ox,oz,ang] of blades){
+  const w=.12,h=.62;
+  const c=Math.cos(ang),s=Math.sin(ang);
+  const p0=[ox-w*c,0,oz-w*s],p1=[ox+w*c,0,oz+w*s],p2=[ox,h,oz];
+  pos.push(...p0,...p1,...p2,...p1,...p0,...p2);
+  nrm.push(0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0);
+  uv.push(0,0,1,0,.5,1,1,0,0,0,.5,1);
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ g.setAttribute('normal',new T.Float32BufferAttribute(nrm,3));
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ return g;
+}
+const grassInstMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.88,side:T.DoubleSide});
+grassInstMat.onBeforeCompile=sh=>{
+ sh.uniforms.uTime=windUniforms.uTime;
+ sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace(
+  '#include <begin_vertex>',
+  `#include <begin_vertex>
+   #ifdef USE_INSTANCING
+    float wPhase = instanceMatrix[3][0]*0.19 + instanceMatrix[3][2]*0.17;
+   #else
+    float wPhase = 0.0;
+   #endif
+   float sway = sin(uTime*1.9 + wPhase)*0.12 + sin(uTime*3.3 + wPhase*1.7)*0.05;
+   transformed.x += sway * position.y;
+   transformed.z += sway * 0.45 * position.y;`
+ );
+};
+const GRASS_MAX=1600,grassMesh=new T.InstancedMesh(makeGrassTuftGeo(),grassInstMat,GRASS_MAX);
+grassMesh.receiveShadow=true;
+let gCount=0;
+for(let i=0;i<3200&&gCount<GRASS_MAX;i++){
+ const x=(rnd()-.5)*145,z=(rnd()-.5)*145-18;
+ if(inCastle(x,z,1.2)||roadMaskAt(x,z)>.32)continue;
+ const gy=terrainHeightAt(x,z);
+ if(gy>6.8)continue;
+ const dens=detailNoise?(detailNoise.GetNoise(x*1.4,z*1.4)*.5+.5):.6;
+ if(dens<.28&&rnd()>.25)continue;
+ _dm.position.set(x,gy-.03,z);
+ _dm.rotation.set(0,rnd()*Math.PI*2,0);
+ const s=.75+rnd()*.95;
+ _dm.scale.set(s,s*(.8+rnd()*.5),s);
+ _dm.updateMatrix();
+ grassMesh.setMatrixAt(gCount,_dm.matrix);
+ _dc.setHSL(.25+(rnd()-.5)*.06,.45+rnd()*.18,.34+rnd()*.14);
+ grassMesh.setColorAt(gCount,_dc);
+ gCount++;
+}
+grassMesh.count=gCount;
+grassMesh.instanceMatrix.needsUpdate=true;
+if(grassMesh.instanceColor)grassMesh.instanceColor.needsUpdate=true;
+scene.add(grassMesh);
+// Flores silvestres espalhadas pelo campo
+const flowerGeo=new T.DodecahedronGeometry(.09,0);
+const flowerMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.7});
+const FLOWER_MAX=240,flowerMesh=new T.InstancedMesh(flowerGeo,flowerMat,FLOWER_MAX);
+const fCols=[0xfef3c7,0xfbbf24,0xe9d5ff,0xfda4af,0xffffff];
+let fCount=0;
+for(let i=0;i<600&&fCount<FLOWER_MAX;i++){
+ const x=(rnd()-.5)*110,z=(rnd()-.5)*110-16;
+ if(inCastle(x,z,2.5)||roadMaskAt(x,z)>.25)continue;
+ const gy=terrainHeightAt(x,z);
+ if(gy>4.5)continue;
+ _dm.position.set(x,gy+.26+rnd()*.18,z);
+ _dm.rotation.set(rnd()*3,rnd()*3,0);
+ _dm.scale.setScalar(.8+rnd()*.7);
+ _dm.updateMatrix();
+ flowerMesh.setMatrixAt(fCount,_dm.matrix);
+ _dc.setHex(fCols[fCount%fCols.length]);
+ flowerMesh.setColorAt(fCount,_dc);
+ fCount++;
+}
+flowerMesh.count=fCount;flowerMesh.instanceMatrix.needsUpdate=true;
+if(flowerMesh.instanceColor)flowerMesh.instanceColor.needsUpdate=true;
+scene.add(flowerMesh);
+// Função para criar rochas deformadas mais naturais
+function makeRockGeo(rad,detail,sqY,sd){
+ const g=new T.IcosahedronGeometry(rad,detail);
+ const p=g.attributes.position,r=hashRng(sd);
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  const k=.76+.42*Math.sin(x*2.7+sd)*Math.cos(z*2.3-sd*.5)+(r()-.5)*.08;
+  p.setXYZ(i,x*k,y*k*sqY,z*k);
+ }
+ g.computeVertexNormals();return g;
+}
+// 1) Rochas grandes nas encostas e arredores
+const boulderMesh=new T.InstancedMesh(makeRockGeo(1.15,1,.78,31),new T.MeshStandardMaterial({color:0xffffff,roughness:.94}),55);
+boulderMesh.castShadow=boulderMesh.receiveShadow=true;
+let bCount=0;
+for(let i=0;i<160&&bCount<55;i++){
+ const x=(rnd()-.5)*190,z=(rnd()-.5)*190-18;
+ if(inCastle(x,z,6)||roadMaskAt(x,z)>.1||Math.hypot(x,z)<8)continue;
+ const gy=terrainHeightAt(x,z);
+ _dm.position.set(x,gy+.28,z);
+ _dm.rotation.set(rnd()*.5,rnd()*Math.PI*2,rnd()*.5);
+ const sx=.85+rnd()*1.5,sy=.65+rnd()*1.1,sz=.85+rnd()*1.5;
+ _dm.scale.set(sx,sy,sz);_dm.updateMatrix();
+ boulderMesh.setMatrixAt(bCount,_dm.matrix);
+ _dc.setHex(rnd()>.35?0x7b7f82:0x666a6e);boulderMesh.setColorAt(bCount,_dc);
+ // Física sólida para todas as pedras grandes (colisão lateral, desvio de inimigos e topo caminhável)
+ obst.push({x,z,r:.92*Math.max(sx,sz),top:gy+.28+.72*sy,bot:gy-.5,walkable:true});
+ bCount++;
+}
+boulderMesh.count=bCount;boulderMesh.instanceMatrix.needsUpdate=true;
+if(boulderMesh.instanceColor)boulderMesh.instanceColor.needsUpdate=true;
+scene.add(boulderMesh);
+// 2) Pedras médias com tom de musgo perto das muralhas e borda da estrada
+const mossRockMesh=new T.InstancedMesh(makeRockGeo(.46,1,.65,57),new T.MeshStandardMaterial({color:0xffffff,roughness:.92}),80);
+mossRockMesh.castShadow=mossRockMesh.receiveShadow=true;
+let mrCount=0;
+for(let i=0;i<220&&mrCount<80;i++){
+ const nearWall=i<38;
+ let x,z;
+ if(nearWall){
+  const side=i%4;
+  if(side===0){x=(rnd()-.5)*46;z=CZ-HS-2.1-rnd()*1.8}
+  else if(side===1){x=-HS-2.1-rnd()*1.8;z=CZ+(rnd()-.5)*46}
+  else if(side===2){x=HS+2.1+rnd()*1.8;z=CZ+(rnd()-.5)*46}
+  else{x=(rnd()>.5?1:-1)*(5.5+rnd()*17);z=CZ+HS+2.0+rnd()*2.0}
+ }else{
+  z=-18+rnd()*76;
+  const curve=Math.sin((z+20)*.055)*2.4;
+  x=curve+(rnd()>.5?1:-1)*(3.1+rnd()*2.6);
+ }
+ if(inCastle(x,z,.6))continue;
+ const gy=terrainHeightAt(x,z);
+ _dm.position.set(x,gy+.12,z);
+ _dm.rotation.set(rnd()*.4,rnd()*Math.PI*2,rnd()*.4);
+ _dm.scale.set(.7+rnd()*.9,.65+rnd()*.6,.7+rnd()*.9);
+ _dm.updateMatrix();mossRockMesh.setMatrixAt(mrCount,_dm.matrix);
+ _dc.setHex(rnd()>.45?0x6e7868:0x7d7b74);mossRockMesh.setColorAt(mrCount,_dc);
+ mrCount++;
+}
+mossRockMesh.count=mrCount;mossRockMesh.instanceMatrix.needsUpdate=true;
+if(mossRockMesh.instanceColor)mossRockMesh.instanceColor.needsUpdate=true;
+scene.add(mossRockMesh);
+// 3) Lajes/paralelepípedos chatos ao longo da estrada do portão
+const slabRoadMesh=new T.InstancedMesh(new T.BoxGeometry(1.1,.09,.82),new T.MeshStandardMaterial({color:0xffffff,roughness:.92}),115);
+slabRoadMesh.receiveShadow=true;
+let srCount=0;
+for(let z=-19;z<56&&srCount<115;z+=1.35){
+ const curve=Math.sin((z+20)*.055)*2.4;
+ for(let j=0;j<2&&srCount<115;j++){
+  const x=curve+(j===0?-.95:.95)+(rnd()-.5)*.9;
+  const gy=terrainHeightAt(x,z);
+  _dm.position.set(x,gy+.025,z+(rnd()-.5)*.45);
+  _dm.rotation.set(0,(rnd()-.5)*.55,0);
+  _dm.scale.set(.75+rnd()*.65,1,.75+rnd()*.6);
+  _dm.updateMatrix();slabRoadMesh.setMatrixAt(srCount,_dm.matrix);
+  _dc.setHex(rnd()>.5?0x9b9589:0x868178);slabRoadMesh.setColorAt(srCount,_dc);
+  srCount++;
+ }
+}
+slabRoadMesh.count=srCount;slabRoadMesh.instanceMatrix.needsUpdate=true;
+if(slabRoadMesh.instanceColor)slabRoadMesh.instanceColor.needsUpdate=true;
+scene.add(slabRoadMesh);
+// 4) Pedrinhas e cascalho soltos
+const pebbleMesh=new T.InstancedMesh(makeRockGeo(.15,0,.55,99),new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),220);
+pebbleMesh.receiveShadow=true;
+let peCount=0;
+for(let i=0;i<360&&peCount<220;i++){
+ const x=(rnd()-.5)*110,z=(rnd()-.5)*110-16;
+ if(inCastle(x,z,.5))continue;
+ const gy=terrainHeightAt(x,z);
+ if(gy>6)continue;
+ _dm.position.set(x,gy+.03,z);
+ _dm.rotation.set(0,rnd()*Math.PI*2,0);
+ _dm.scale.set(.6+rnd()*1.1,.7+rnd()*.5,.6+rnd()*1.1);
+ _dm.updateMatrix();pebbleMesh.setMatrixAt(peCount,_dm.matrix);
+ _dc.setHex(rnd()>.4?0x8a877f:0x6e6c66);pebbleMesh.setColorAt(peCount,_dc);
+ peCount++;
+}
+pebbleMesh.count=peCount;pebbleMesh.instanceMatrix.needsUpdate=true;
+if(pebbleMesh.instanceColor)pebbleMesh.instanceColor.needsUpdate=true;
+scene.add(pebbleMesh);
+// Arbustos densos em grupos ao redor do castelo e nas colinas
+const bushMesh=new T.InstancedMesh(makeRockGeo(.68,1,.72,123),new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),85);
+bushMesh.castShadow=bushMesh.receiveShadow=true;
+let buCount=0;
+for(let i=0;i<200&&buCount<85;i++){
+ const x=(rnd()-.5)*135,z=(rnd()-.5)*135-18;
+ if(inCastle(x,z,3.6)||roadMaskAt(x,z)>.14||Math.hypot(x,z)<7)continue;
+ const gy=terrainHeightAt(x,z);
+ if(gy>7.5)continue;
+ _dm.position.set(x,gy+.32,z);
+ _dm.rotation.set(0,rnd()*Math.PI*2,0);
+ const s=.75+rnd()*.95;
+ _dm.scale.set(s*1.15,s*.82,s);_dm.updateMatrix();
+ bushMesh.setMatrixAt(buCount,_dm.matrix);
+ _dc.setHSL(.28+(rnd()-.5)*.06,.42+rnd()*.16,.24+rnd()*.1);
+ bushMesh.setColorAt(buCount,_dc);
+ buCount++;
+}
+bushMesh.count=buCount;bushMesh.instanceMatrix.needsUpdate=true;
+if(bushMesh.instanceColor)bushMesh.instanceColor.needsUpdate=true;
+scene.add(bushMesh);
+// ---------- Penhasco de calcário (sem invadir o castelo) + Mar + Colinas + Vila costeira ----------
+// 1) Paredões/contrafortes rochosos estritamente ABAIXO do piso (y <= -0.55) e fora das muralhas
+const cliffGeo=makeRockGeo(1,1,1,211);
+const cliffMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.93});
+const cliffMesh=new T.InstancedMesh(cliffGeo,cliffMat,64);
+cliffMesh.castShadow=cliffMesh.receiveShadow=true;
+let cCount=0;
+for(let i=0;i<64;i++){
+ let cx,cz,sx,sy,sz;
+ if(i<20){
+  // Traseira (norte) — empurrado para fora da muralha traseira
+  const t=(i/19)*2-1;
+  cx=t*24+(rnd()-.5)*2.5;cz=CZ-HS-3.8-rnd()*4.2;
+  sx=3.6+rnd()*3.4;sy=16+rnd()*14;sz=3.4+rnd()*3.2;
+ }else if(i<42){
+  // Lateral oeste
+  const t=((i-20)/21);
+  cx=-HS-3.8-rnd()*4.2;cz=CZ-HS+t*46+(rnd()-.5)*2.5;
+  sx=3.4+rnd()*3.2;sy=16+rnd()*14;sz=3.6+rnd()*3.4;
+ }else{
+  // Lateral leste
+  const t=((i-42)/21);
+  cx=HS+3.8+rnd()*4.2;cz=CZ-HS+t*46+(rnd()-.5)*2.5;
+  sx=3.4+rnd()*3.2;sy=16+rnd()*14;sz=3.6+rnd()*3.4;
+ }
+ // Topo do bloco fica em y = -sy*1.12 + sy*1.0 ≈ -0.55 (nunca invade o interior ou salão do trono)
+ _dm.position.set(cx,-sy-0.65,cz);
+ _dm.rotation.set(0,rnd()*Math.PI*2,0);
+ _dm.scale.set(sx,sy,sz);_dm.updateMatrix();
+ cliffMesh.setMatrixAt(cCount,_dm.matrix);
+ _dc.setHex(rnd()>.45?0xbab7ad:rnd()>.5?0x8a8982:0x6f706b);
+ cliffMesh.setColorAt(cCount,_dc);
+ cCount++;
+}
+cliffMesh.count=cCount;cliffMesh.instanceMatrix.needsUpdate=true;
+if(cliffMesh.instanceColor)cliffMesh.instanceColor.needsUpdate=true;
+scene.add(cliffMesh);
+// 2) Mar brilhante com textura procedural animada e ondas dinâmicas
+const waterTex=mkTex(256,(c,s)=>{c.fillStyle='#1b6a90';c.fillRect(0,0,s,s);const r=hashRng(777);
+ for(let i=0;i<520;i++){const x=r()*s,y=r()*s,w=12+r()*36,h=2+r()*4;
+  c.fillStyle=r()>.45?'rgba(145,220,248,.18)':'rgba(12,56,82,.22)';c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill()}
+},false);
+waterTex.wrapS=waterTex.wrapT=T.RepeatWrapping;waterTex.repeat.set(22,22);
+const seaGeo=new T.PlaneGeometry(980,980,42,42);
+seaGeo.rotateX(-Math.PI/2);
+{const sp=seaGeo.attributes.position,baseY=new Float32Array(sp.count);for(let i=0;i<sp.count;i++)baseY[i]=sp.getY(i);seaGeo.userData.baseY=baseY}
+const seaMat=new T.MeshStandardMaterial({
+ color:0xffffff,
+ map:waterTex,
+ bumpMap:waterTex,
+ bumpScale:.22,
+ roughness:.22,
+ metalness:.24,
+ transparent:true,
+ opacity:.95
+});
+const seaMesh=new T.Mesh(seaGeo,seaMat);
+seaMesh.position.set(0,-24,CZ-40);
+scene.add(seaMesh);
+// Nuvens baixas flutuando suavemente no horizonte
+const skyClouds=[];
+const cloudMat=new T.MeshStandardMaterial({color:0xf4f7fb,roughness:.95,transparent:true,opacity:.78});
+for(let i=0;i<16;i++){
+ const cg=new T.Group(),n=3+Math.floor(rnd()*3);
+ for(let j=0;j<n;j++){const puff=new T.Mesh(new T.SphereGeometry(5+rnd()*4.5,10,8),cloudMat);puff.position.set((j-1)*6.5+rnd()*2,rnd()*2.2,(rnd()-.5)*4);puff.scale.set(1.5,.55,1.05);cg.add(puff)}
+ const cy=22+rnd()*24,cz=-155+rnd()*210,x0=(rnd()-.5)*360;
+ cg.position.set(x0,cy,cz);scene.add(cg);
+ skyClouds.push({m:cg,x0,spd:1.4+rnd()*1.8,ph:rnd()*400});
+}
+// Gaivotas planando ao redor das torres do penhasco
+const seaBirds=[];
+const birdMat=new T.MeshBasicMaterial({color:0xf8fafc,side:T.DoubleSide});
+const wingGeo=new T.PlaneGeometry(1.15,.28);
+for(let i=0;i<10;i++){
+ const g=new T.Group();
+ const wl=new T.Mesh(wingGeo,birdMat);wl.position.x=-.58;wl.rotation.x=-Math.PI/2;g.add(wl);
+ const wr=new T.Mesh(wingGeo,birdMat);wr.position.x=.58;wr.rotation.x=-Math.PI/2;g.add(wr);
+ scene.add(g);
+ seaBirds.push({g,wl,wr,r:34+rnd()*42,y:12+rnd()*16,spd:.16+rnd()*.14,ph:rnd()*Math.PI*2});
+}
+// Névoa bem leve acima do mar (dá profundidade sem esconder o mar nem a vila)
+const mist=new T.Mesh(
+ new T.PlaneGeometry(920,920),
+ new T.MeshBasicMaterial({color:0xdce8f4,transparent:true,opacity:.13,depthWrite:false})
+);
+mist.rotation.x=-Math.PI/2;mist.position.set(0,-17.5,CZ-40);
+scene.add(mist);
+// 3) Colinas e penínsulas definidas (iluminação real + praias + montanhas + vila costeira)
+const distantGroup=new T.Group();
+scene.add(distantGroup);
+const islandSpots=[
+ {x:-115,z:-150,rx:68,rz:52,h:28,sd:11,village:true},
+ {x:120,z:-145,rx:76,rz:58,h:34,sd:23,village:true},
+ {x:-165,z:-45,rx:58,rz:68,h:24,sd:37,village:true},
+ {x:168,z:-52,rx:64,rz:62,h:30,sd:41,village:false},
+ {x:0,z:-215,rx:98,rz:64,h:46,sd:59,village:true},
+ {x:-88,z:-230,rx:72,rz:56,h:52,sd:71,village:false},
+ {x:96,z:-225,rx:78,rz:58,h:48,sd:83,village:false}
+];
+const houseWallGeo=new T.BoxGeometry(2.6,2.1,2.2);
+const houseRoofGeo=new T.ConeGeometry(2.05,1.45,4);
+houseRoofGeo.rotateY(Math.PI/4);
+const houseSpots=[];
+const dHillMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.92});
+for(const il of islandSpots){
+ const ig=new T.PlaneGeometry(il.rx*2,il.rz*2,28,28);
+ ig.rotateX(-Math.PI/2);
+ const ip=ig.attributes.position,ic=new Float32Array(ip.count*3);
+ const cA=new T.Color(),cB=new T.Color();
+ for(let i=0;i<ip.count;i++){
+  const lx=ip.getX(i),lz=ip.getZ(i);
+  const nx=lx/il.rx,nz=lz/il.rz;
+  const rd=Math.hypot(nx,nz);
+  let y=-28;
+  if(rd<1.05){
+   const fall=Math.max(0,1-rd/1.05);
+   const n1=terrainNoise?(terrainNoise.GetNoise((lx+il.x)*.7+il.sd,(lz+il.z)*.7)*.5+.5):.6;
+   const n2=detailNoise?(detailNoise.GetNoise((lx+il.x)*1.2,(lz+il.z)*1.2-il.sd)*.5+.5):.5;
+   y=-26.5+Math.pow(fall,1.28)*il.h*(.72+.58*n1+.22*n2);
+  }
+  ip.setY(i,y);
+  if(y<-22.8)cA.setHex(0xcab68d); // faixa de areia/costa
+  else if(y<-14)cA.setHex(0x4b7740).lerp(cB.setHex(0x69914c),rd*.7);
+  else if(y<-2)cA.setHex(0x3f6838).lerp(cB.setHex(0x6c756c),(y+14)/12);
+  else cA.setHex(0x747b82).lerp(cB.setHex(0xd6dee6),Math.min(1,(y+2)/18));
+  ic[i*3]=cA.r;ic[i*3+1]=cA.g;ic[i*3+2]=cA.b;
+ }
+ ig.setAttribute('color',new T.BufferAttribute(ic,3));
+ ig.computeVertexNormals();
+ const im=new T.Mesh(ig,dHillMat);
+ im.position.set(il.x,0,il.z);
+ distantGroup.add(im);
+ // Posiciona casinhas mediterrâneas na encosta verde próxima ao mar
+ if(il.village){
+  const cnt=10+Math.floor(rnd()*6);
+  for(let j=0;j<cnt;j++){
+   const ang=rnd()*Math.PI*2,rad=(.28+rnd()*.42);
+   const hx=il.x+Math.cos(ang)*il.rx*rad,hz=il.z+Math.sin(ang)*il.rz*rad;
+   const n1=terrainNoise?(terrainNoise.GetNoise(hx*.7+il.sd,hz*.7)*.5+.5):.6;
+   const n2=detailNoise?(detailNoise.GetNoise(hx*1.2,hz*1.2-il.sd)*.5+.5):.5;
+   const hy=-26.5+Math.pow(Math.max(0,1-rad/1.05),1.28)*il.h*(.72+.58*n1+.22*n2);
+   if(hy>-22.5&&hy<-5)houseSpots.push({x:hx,y:hy,z:hz,ry:rnd()*Math.PI*2,sc:.85+rnd()*.7});
+  }
+ }
+}
+// InstancedMesh das casinhas (paredes claras + telhados terracota)
+const hWallMesh=new T.InstancedMesh(houseWallGeo,new T.MeshStandardMaterial({color:0xf2e9dc,roughness:.85}),houseSpots.length||1);
+const hRoofMesh=new T.InstancedMesh(houseRoofGeo,new T.MeshStandardMaterial({color:0xb8553a,roughness:.82}),houseSpots.length||1);
+houseSpots.forEach((h,i)=>{
+ _dm.position.set(h.x,h.y+h.sc*.9,h.z);_dm.rotation.set(0,h.ry,0);_dm.scale.setScalar(h.sc);_dm.updateMatrix();
+ hWallMesh.setMatrixAt(i,_dm.matrix);
+ _dm.position.set(h.x,h.y+h.sc*2.55,h.z);_dm.rotation.set(0,h.ry,0);_dm.scale.setScalar(h.sc);_dm.updateMatrix();
+ hRoofMesh.setMatrixAt(i,_dm.matrix);
+});
+hWallMesh.count=houseSpots.length;hRoofMesh.count=houseSpots.length;
+hWallMesh.instanceMatrix.needsUpdate=true;hRoofMesh.instanceMatrix.needsUpdate=true;
+distantGroup.add(hWallMesh,hRoofMesh);
+// Farol / torre costeira distante no lado esquerdo
+const lh=new T.Group();
+lh.add(
+ mkMesh(new T.CylinderGeometry(1.4,2.1,10,10),new T.MeshStandardMaterial({color:0xebe3d5,roughness:.85}),0,5,0),
+ mkMesh(new T.CylinderGeometry(1.55,1.55,1.8,10),new T.MeshStandardMaterial({color:0x9e3b2e,roughness:.8}),0,10.2,0),
+ mkMesh(new T.SphereGeometry(.85,8,8),new T.MeshBasicMaterial({color:0xffe599}),0,11.6,0),
+ mkMesh(new T.ConeGeometry(1.9,2.2,10),new T.MeshStandardMaterial({color:0x4a4f55,roughness:.8}),0,13,0)
+);
+lh.position.set(-96,-19.5,-106);distantGroup.add(lh);
+// Barquinhos à vela navegando suavemente no mar distante
+const sailBoats=[];
+for(const [bx,bz,ry,spd] of [[-72,-92,.5,.9],[68,-108,2.1,.7],[18,-132,1.1,.8],[-122,-84,1.6,.6],[104,-72,2.7,.75],[-28,-168,.2,.65]]){
+ const bg=new T.Group();
+ bg.add(
+  mkMesh(new T.BoxGeometry(1.4,.55,3.4),new T.MeshStandardMaterial({color:0x6e472b,roughness:.88}),0,.2,0),
+  mkMesh(new T.CylinderGeometry(.08,.09,3.6,6),new T.MeshStandardMaterial({color:0x4b321d}),0,2.1,0),
+  mkMesh(new T.ConeGeometry(1.25,2.9,3),new T.MeshStandardMaterial({color:0xf8fafc,roughness:.7,side:T.DoubleSide}),0,2.15,.25)
+ );
+ bg.position.set(bx,-23.65,bz);bg.rotation.y=ry;
+ distantGroup.add(bg);
+ sailBoats.push({m:bg,x0:bx,z0:bz,ph:rnd()*Math.PI*2,spd});
+}
+// 4) Três camadas de serras distantes no horizonte (degradê atmosférico azulado)
+function makeMountainRing(radius,baseY,minH,maxH,hex,segs,sd,op=1){
+ const geo=new T.CylinderGeometry(radius,radius*1.06,1,segs,1,true);
+ const p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  if(y>0){
+   const a=Math.atan2(z,x);
+   const n1=terrainNoise?(terrainNoise.GetNoise(Math.cos(a)*48+sd,Math.sin(a)*48-sd)*.5+.5):(.5+.5*Math.sin(a*5+sd));
+   const n2=detailNoise?(detailNoise.GetNoise(Math.cos(a)*95-sd,Math.sin(a)*95+sd)*.5+.5):(.5+.5*Math.cos(a*9-sd));
+   const h=minH+(maxH-minH)*Math.pow(n1*.72+n2*.28,1.15);
+   p.setY(i,h);
+  }else{
+   p.setY(i,-68);
+  }
+ }
+ geo.computeVertexNormals();
+ const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:hex,side:T.BackSide,transparent:op<1,opacity:op,fog:false}));
+ m.position.set(0,baseY,CZ);
+ scene.add(m);
+}
+makeMountainRing(295,-12,18,58,0x6e8b9c,112,43,.92);  // serra intermediária azulada
+makeMountainRing(390,-10,36,112,0xa2bad1,128,89,.86); // montanhas distantes suaves no horizonte
 
 // ---------- Inimigos ----------
 const enemies=[],pops=[],arrows=[],espells=[],SPAWNS=[[-10,-9],[10,-9],[0,-12]],ARCHERS=[[-16,-14],[16,-14]];
@@ -1051,22 +1670,24 @@ function scr(x,y,z){const v=new T.Vector3(x,y,z).project(cam);return[(v.x*.5+.5)
 function pop(x,y,z,txt,c){const el=document.createElement('div');el.className='dn';el.textContent=txt;el.style.color=c;document.body.append(el);pops.push({el,x,y,z,t:0})}
 function beginRespawn(reason){
  if(respawnActive||pl.state==='dead')return;
- pl.hp=0;pl.state='dead';pl.t=0;respawnActive=true;respawnT=10;
+ pl.hp=0;pl.state='dead';pl.t=0;pl.vx=pl.vz=pl.vy=0;respawnActive=true;respawnT=10;
+ document.exitPointerLock?.();
  updateHp();
- $('end').hidden=false;$('endmsg').textContent=`${reason||'Você caiu.'} Respawn disponível em 10s`;
+ $('end').hidden=false;$('btn-respawn').hidden=true;
+ $('endmsg').textContent=`${reason||'Você caiu.'} Respawn disponível em 10s`;
  showMsg(reason||'Você caiu!');
 }
 function respawnPlayer(){
  if(!respawnActive||respawnT>0)return;
  respawnActive=false;respawnT=0;
- pl.hp=pl.max;pl.x=0;pl.z=0;pl.y=0;pl.vx=pl.vz=pl.vy=0;pl.state='move';pl.inv=1.5;pl.stam=pl.smax;
- $('end').hidden=true;updateHp();
+ pl.hp=pl.max;pl.x=0;pl.z=0;pl.y=0;pl.visY=0;pl.vx=pl.vz=pl.vy=0;pl.state='move';pl.inv=1.5;pl.stam=pl.smax;
+ $('end').hidden=true;$('btn-respawn').hidden=true;updateHp();
 }
 function updateRespawn(dt){
  if(!respawnActive)return;
  respawnT=Math.max(0,respawnT-dt);
- if(respawnT>0)$('endmsg').textContent=`Respawn disponível em ${Math.ceil(respawnT)}s`;
- else $('endmsg').textContent='Respawn disponível — clique ou aperte R';
+ if(respawnT>0){$('endmsg').textContent=`Respawn disponível em ${Math.ceil(respawnT)}s`;$('btn-respawn').hidden=true}
+ else{$('endmsg').textContent='Respawn disponível — clique em Renascer ou aperte R';$('btn-respawn').hidden=false}
 }
 // Dano no jogador: a rolagem tem quadros de invencibilidade e todo golpe dá um tempo de proteção
 function hurtPlayer(d,fx,fz,owner){
@@ -1107,6 +1728,7 @@ function hurtEnemy(E,dmg,crit,col){
   }
  }
  E.hp-=dmg;E.flash=1;playHitSound(crit);
+ spawnVfxBurst(E.x,E.type==='spider'?.6:1.3,E.z,crit?0xffd23f:0xff8c42,crit?14:8,crit?6.5:4.5,11,.36,crit?1.15:.8);
  const kb=isBoss(E)?.2:E.type==='goblin_shield'?.45:E.type==='goblin_greatsword'?.7:1,dx=E.x-pl.x,dz=E.z-pl.z,l=Math.hypot(dx,dz)||1;
  E.vx=dx/l*(crit?9:6)*kb;E.vz=dz/l*(crit?9:6)*kb;
  pop(E.x,E.type==='troll_boss'?4.6:isBoss(E)?3.2:E.type==='spider'?1.1:1.9,E.z,Math.round(dmg)+(crit?'!':''),col||(crit?'#ffd23f':'#fff'));
@@ -1364,15 +1986,56 @@ function _sfxTone(type,f0,f1,dur,vol=.2){
  }catch(e){}
 }
 function playSwordSwing(n=0){
- const f=n===2?[920,210,.26,.3]:n===1?[1250,360,.19,.24]:[1450,420,.16,.2];
- _sfxNoise(f[2],f[0],f[1],f[3],'bandpass',1.5);
- _sfxTone('triangle',n===2?210:290,95,f[2]*.8,n===2?.14:.08);
+ const m=sfxMul();if(m<=0)return;
+ const ctx=getAudioCtx();if(!ctx)return;
+ try{
+  const now=ctx.currentTime;
+  const dur=n===2?.28:n===1?.21:.17;
+  const len=Math.max(1,Math.floor(ctx.sampleRate*dur));
+  const buf=ctx.createBuffer(1,len,ctx.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+  // Camada 1: deslocamento de ar (whoosh principal) — sobe rápido e corta o vento
+  const wSrc=ctx.createBufferSource(),wFlt=ctx.createBiquadFilter(),wG=ctx.createGain();
+  wSrc.buffer=buf;wFlt.type='bandpass';wFlt.Q.value=n===2?1.9:2.4;
+  const p0=n===2?340:n===1?460:560,pk=n===2?1150:n===1?1650:2050,p1=n===2?210:n===1?320:420;
+  wFlt.frequency.setValueAtTime(p0,now);
+  wFlt.frequency.exponentialRampToValueAtTime(pk,now+dur*.34);
+  wFlt.frequency.exponentialRampToValueAtTime(p1,now+dur);
+  wG.gain.setValueAtTime(.0001,now);
+  wG.gain.linearRampToValueAtTime((n===2?.42:n===1?.34:.29)*m,now+dur*.32);
+  wG.gain.exponentialRampToValueAtTime(.0001,now+dur);
+  wSrc.connect(wFlt);wFlt.connect(wG);wG.connect(ctx.destination);
+  wSrc.start(now);wSrc.stop(now+dur);
+  // Camada 2: fio da lâmina rasgando o ar (chiado agudo rápido)
+  const eSrc=ctx.createBufferSource(),eFlt=ctx.createBiquadFilter(),eG=ctx.createGain();
+  eSrc.buffer=buf;eFlt.type='highpass';
+  eFlt.frequency.setValueAtTime(n===2?2400:n===1?3000:3600,now);
+  eFlt.frequency.exponentialRampToValueAtTime(n===2?620:n===1?920:1200,now+dur*.85);
+  eG.gain.setValueAtTime(.0001,now);
+  eG.gain.linearRampToValueAtTime((n===2?.14:.11)*m,now+dur*.24);
+  eG.gain.exponentialRampToValueAtTime(.0001,now+dur*.9);
+  eSrc.connect(eFlt);eFlt.connect(eG);eG.connect(ctx.destination);
+  eSrc.start(now);eSrc.stop(now+dur);
+  // Camada 3: corpo grave sutil do vento (sem tom sintético)
+  const lSrc=ctx.createBufferSource(),lFlt=ctx.createBiquadFilter(),lG=ctx.createGain();
+  lSrc.buffer=buf;lFlt.type='lowpass';
+  lFlt.frequency.setValueAtTime(n===2?460:380,now);
+  lFlt.frequency.exponentialRampToValueAtTime(120,now+dur);
+  lG.gain.setValueAtTime(.0001,now);
+  lG.gain.linearRampToValueAtTime((n===2?.28:.18)*m,now+dur*.28);
+  lG.gain.exponentialRampToValueAtTime(.0001,now+dur);
+  lSrc.connect(lFlt);lFlt.connect(lG);lG.connect(ctx.destination);
+  lSrc.start(now);lSrc.stop(now+dur);
+ }catch(e){}
 }
 function playHitSound(crit=false){
- const now=performance.now();if(now-_lastHitSfx<45)return;_lastHitSfx=now;
- _sfxTone('triangle',crit?260:170,crit?85:58,crit?.16:.11,crit?.26:.18);
- _sfxNoise(crit?.12:.08,crit?2400:1100,260,crit?.2:.14,'lowpass',1);
- if(crit)_sfxTone('sine',880,1320,.12,.11);
+ const nowMs=performance.now();if(nowMs-_lastHitSfx<45)return;_lastHitSfx=nowMs;
+ // Impacto seco no corpo + corte nítido de lâmina atingindo o inimigo
+ _sfxTone('sine',crit?210:175,46,crit?.11:.085,crit?.32:.24);
+ _sfxNoise(crit?.095:.068,crit?3200:2500,crit?360:420,crit?.32:.24,'bandpass',1.4);
+ _sfxNoise(crit?.12:.08,crit?1200:900,180,crit?.24:.18,'lowpass',.9);
+ _sfxTone('triangle',crit?980:640,crit?620:390,crit?.14:.065,crit?.12:.06);
+ if(crit)_sfxTone('sine',1480,1040,.13,.09);
 }
 function playDodgeSound(){
  _sfxNoise(.22,650,240,.2,'bandpass',.9);
@@ -1381,6 +2044,49 @@ function playDodgeSound(){
 function playGuardRaiseSound(){
  _sfxTone('triangle',320,210,.07,.08);
  _sfxNoise(.06,900,450,.08,'bandpass',2);
+}
+// Sons de passos e aterrissagem (variam conforme andar/correr e altura da queda)
+function playFootstepSound(sprint=false){
+ const p=sprint?(560+Math.random()*220):(380+Math.random()*160);
+ _sfxNoise(sprint?.085:.065,p,p*.45,sprint?.11:.065,'bandpass',1.4);
+ _sfxTone('sine',sprint?110:88,48,.055,sprint?.045:.025);
+}
+function playLandSound(heavy=false){
+ _sfxTone('sine',heavy?135:108,38,heavy?.2:.13,heavy?.18:.1);
+ _sfxNoise(heavy?.18:.11,heavy?420:320,110,heavy?.16:.09,'lowpass',.9);
+}
+// Ambiente contínuo procedural (vento na montanha + ondas distantes do mar)
+let _ambInit=false,_ambGain=null,_ambStarted=false;
+function updateAmbience(){
+ const m=sfxMul();
+ const want=(started&&!paused&&!menuOpen&&m>0)?Math.min(.14,.11*m):0;
+ if(want<=0){if(_ambGain&&_ambInit){const ctx=getAudioCtx();if(ctx)_ambGain.gain.setTargetAtTime(0,ctx.currentTime,.35)}return}
+ const ctx=getAudioCtx();if(!ctx)return;
+ if(!_ambInit){
+  try{
+   const sr=ctx.sampleRate,len=sr*3,buf=ctx.createBuffer(1,len,sr),ch=buf.getChannelData(0);
+   let lastOut=0;
+   for(let i=0;i<len;i++){const w=Math.random()*2-1;lastOut=(lastOut+0.025*w)/1.025;ch[i]=lastOut*3.2}
+   const master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+   // Camada 1: vento suave no topo do penhasco
+   const windSrc=ctx.createBufferSource();windSrc.buffer=buf;windSrc.loop=true;
+   const windF=ctx.createBiquadFilter();windF.type='bandpass';windF.frequency.value=420;windF.Q.value=0.9;
+   const windLfo=ctx.createOscillator(),windLfoG=ctx.createGain();
+   windLfo.frequency.value=.13;windLfoG.gain.value=190;windLfo.connect(windLfoG);windLfoG.connect(windF.frequency);
+   const windG=ctx.createGain();windG.gain.value=.55;
+   windSrc.connect(windF);windF.connect(windG);windG.connect(master);
+   // Camada 2: ondas graves do mar lá embaixo
+   const seaSrc=ctx.createBufferSource();seaSrc.buffer=buf;seaSrc.loop=true;
+   const seaF=ctx.createBiquadFilter();seaF.type='lowpass';seaF.frequency.value=210;
+   const seaLfo=ctx.createOscillator(),seaLfoG=ctx.createGain();
+   seaLfo.frequency.value=.085;seaLfoG.gain.value=95;seaLfo.connect(seaLfoG);seaLfoG.connect(seaF.frequency);
+   const seaG=ctx.createGain();seaG.gain.value=.8;
+   seaSrc.connect(seaF);seaF.connect(seaG);seaG.connect(master);
+   windSrc.start();seaSrc.start();windLfo.start();seaLfo.start();
+   _ambGain=master;_ambInit=true;_ambStarted=true;
+  }catch(e){return}
+ }
+ if(_ambGain)_ambGain.gain.setTargetAtTime(want,ctx.currentTime,.4);
 }
 function playBlockSound(parry=false){
  if(parry){
@@ -1581,7 +2287,7 @@ function attachWolfGlb(E){
  if(wolfGlbData){applyWolfGlb(E,wolfGlbData);return}
  if(!T.GLTFLoader||wolfGlbState==='loading'||wolfGlbState==='error')return;
  wolfGlbState='loading';
- new T.GLTFLoader().load('./models/lobo_morgana.glb',gltf=>{
+ createGltfLoader().load('./models/lobo_morgana.glb',gltf=>{
   wolfGlbData=gltf;wolfGlbState='ready';
   for(const en of enemies)if(en.type==='wolf')applyWolfGlb(en,wolfGlbData);
  },undefined,err=>{
@@ -1854,9 +2560,26 @@ function animWolf(E,dt){
  }
 }
 function restart(){respawnPlayer()}
-$('end').onclick=restart;
+$('end').onclick=restart;$('btn-respawn').onclick=e=>{e.stopPropagation();restart()};
 // IA geral dos inimigos (goblin, variantes, aranha, lobo pequeno, arqueiro, magos e chefe lobo)
 // Ordem de alvo: Herói (se vivo e dentro do raio de aggro) -> Portão -> Cristal mágico (coração)
+// Navegação inteligente dos inimigos (roteia pelo portão, desvia de muralhas/pilares e evita bordas do penhasco)
+function recastSteer(ex,ez,tx,tz,r=.5){
+ const gateZ=CZ+HS;
+ // Se está fora da muralha frontal e o alvo está dentro do castelo, passa pelo vão do portão primeiro
+ let gx=tx,gz=tz;
+ if(ez>gateZ+1.2&&tz<gateZ-.6&&Math.abs(ex)>GATE_HW-.8){gx=0;gz=gateZ+1.0}
+ else if(ez<gateZ-1.2&&tz>gateZ+.6&&Math.abs(ex)>GATE_HW-.8){gx=0;gz=gateZ-1.0}
+ const base=Math.atan2(gx-ex,gz-ez);
+ const blocked=(ax,az)=>{if(terrainHeightAt(ax,az)<-8)return true;return hitCastle(ax,.9,az,r+.25)};
+ const probe=2.0;
+ if(!blocked(ex+Math.sin(base)*probe,ez+Math.cos(base)*probe))return base;
+ for(const off of[.52,-.52,.96,-0.96,1.4,-1.4,1.85,-1.85]){
+  const a=base+off;
+  if(!blocked(ex+Math.sin(a)*probe,ez+Math.cos(a)*probe))return a;
+ }
+ return base;
+}
 function updateEnemy(E,dt){
  if(E.chillT>0)E.chillT=Math.max(0,E.chillT-dt);
  if(E.burnT>0){
@@ -1877,10 +2600,11 @@ function updateEnemy(E,dt){
  const siege=phase==='night'&&!heroTarget&&gateIntact;
  const crystalSiege=phase==='night'&&!heroTarget&&!siege&&crystalHp>0;
  const tx=siege?0:crystalSiege?CRYSTAL_X:pl.x,tz=siege?CZ+HS+1.6:crystalSiege?CRYSTAL_Z:pl.z;
- const sdx=tx-E.x,sdz=tz-E.z,sd=Math.hypot(sdx,sdz),sto=Math.atan2(sdx,sdz);
- const targetTo=siege||crystalSiege?sto:to;
+ const sdx=tx-E.x,sdz=tz-E.z,sd=Math.hypot(sdx,sdz);
  const td=siege||crystalSiege?sd:d;
  const objTarget=siege||crystalSiege;
+ const rad=boss?1.5:E.type==='spider'?.35:.45;
+ const targetTo=(heroTarget||objTarget)?recastSteer(E.x,E.z,tx,tz,rad):to;
  const turn=r=>{E.face+=ang(E.face,targetTo)*Math.min(1,r*sdt)},go=s=>{E.x+=Math.sin(E.face)*s*sdt;E.z+=Math.cos(E.face)*s*sdt};
  const siegeDmg=E.type==='troll_boss'?46:E.type==='spider_boss'?38:E.type==='wolf'?32:E.type==='goblin_greatsword'?18:E.type==='spider'?6:12;
  if(siege&&sd<(boss?3.6:2.6)&&!isRanged){
@@ -2239,7 +2963,7 @@ function attachEnemyAsset(E,url,targetHeight){
  E.assetUrl=url;
  if(enemyAssetData[url]){applyEnemyAsset(E,enemyAssetData[url],targetHeight);return}
  if(!T.GLTFLoader||enemyAssetState[url]==='loading'||enemyAssetState[url]==='error')return;
- enemyAssetState[url]='loading';new T.GLTFLoader().load(url,data=>{
+ enemyAssetState[url]='loading';createGltfLoader().load(url,data=>{
   enemyAssetData[url]=data;enemyAssetState[url]='ready';
   for(const en of enemies)if(en.assetUrl===url)applyEnemyAsset(en,data,targetHeight);
  },undefined,err=>{enemyAssetState[url]='error';console.warn('Falha ao carregar asset '+url+'; mantendo modelo procedural:',err)});
@@ -2446,6 +3170,9 @@ sword.add(
  mkMesh(new T.ConeGeometry(.044,.18,4),CHAR_M.swordBlade,0,-1.09,0,Math.PI,Math.PI/4,0,1.2,1,.38)
 );
 P.armR.add(sword);
+const swordBase=new T.Object3D();swordBase.position.set(0,-.14,0);
+const swordTip=new T.Object3D();swordTip.position.set(0,-1.18,0);
+sword.add(swordBase,swordTip);
 body.add(P.armL,P.armR,P.legL,P.legR);
 // Escudo redondo medieval com borda metálica e boss abaulado (nas costas quando solto e no braço ao defender)
 function makeRoundShield(r){
@@ -2774,6 +3501,8 @@ function castNova(){
  if(pl.state==='dead'||pl.cds.nova>0||pl.stam<32)return;
  const lv=skillLv('nova'),rng=lv>=3?8.8:lv>=2?7.6:6.5;
  pl.stam-=32;pl.idle=0;pl.cds.nova=skillCd('nova');shake=.28+.06*(lv-1);playFireBoomSound();
+ spawnVfxBurst(pl.x,1.0,pl.z,lv>=3?0xff3b00:0xff7a1a,22,8.5,8,.55,1.25);
+ impulseJoltAt(pl.x,pl.y+.4,pl.z,9.5,420);
  const ring=new T.Mesh(new T.RingGeometry(.8,rng-.3,36),new T.MeshBasicMaterial({color:lv>=3?0xff3b00:0xff6a1a,side:T.DoubleSide,transparent:true,opacity:.82}));
  ring.rotation.x=-Math.PI/2;ring.position.set(pl.x,.2,pl.z);scene.add(ring);
  setTimeout(()=>scene.remove(ring),340);
@@ -3325,20 +4054,21 @@ addEventListener('keydown',e=>{
  if(e.code===b.night&&phase==='day'&&!panel&&!invOpen&&!treeOpen){startNight();return}
  if(panel){if(/^Digit[1-6]$/.test(e.code))spend(+e.code.slice(5)-1);return}
  if(invOpen||defOpen||treeOpen)return;
+ if(pl.state==='dead'){if(e.code==='KeyR'||e.code==='Enter'||e.code==='Space'||e.code===b.frost)restart();return}
  if(started&&cfg.lock!==false&&!locked)requestGamePointerLock();
  if(e.code===b.fireball)cast('fireball');
- if(e.code===b.frost){if(pl.state==='dead')restart();else cast('frost')}
+ if(e.code===b.frost)cast('frost');
  if(e.code===b.spin)spinSlash();
  if(e.code===b.dash)dashSlash();
  if(e.code===b.nova)castNova();
  if(e.code===b.heal)castHeal();
  if(e.code==='Space')pl.buf=.12;
  if(e.code===b.roll)roll();
- if(e.code===b.attack)attack();
+ if(e.code===b.attack&&!e.repeat)pressAttack();
 });
-addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===cfg.binds.guard)keys.Guard=false});
-addEventListener('mousedown',e=>{if(!started||menuOpen||panel||invOpen||defOpen||treeOpen||paused)return;if(cfg.lock!==false&&!locked)requestGamePointerLock(true);if(e.button===2)keys.Guard=true;else if(e.button===0)attack()});
-addEventListener('mouseup',e=>{if(e.button===2)keys.Guard=false});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===cfg.binds.guard)keys.Guard=false;if(e.code===cfg.binds.attack)releaseAttack()});
+addEventListener('mousedown',e=>{if(!started||menuOpen||panel||invOpen||defOpen||treeOpen||paused)return;if(cfg.lock!==false&&!locked)requestGamePointerLock(true);if(e.button===2)keys.Guard=true;else if(e.button===0)pressAttack()});
+addEventListener('mouseup',e=>{if(e.button===2)keys.Guard=false;else if(e.button===0)releaseAttack()});
 addEventListener('contextmenu',e=>e.preventDefault());
 let mouseX=-1,mouseY=-1;
 addEventListener('mousemove',e=>{
@@ -3366,19 +4096,89 @@ window.addEventListener('focus',()=>{
 window.addEventListener('blur',()=>{locked=false;mouseX=-1;mouseY=-1;syncCursor()});
 
 // ---------- Ações ----------
+let attackHeld=false,attackHoldT=0,attackQueuedCharge=false;
+function pressAttack(){
+ if(pl.state==='roll'||pl.state==='hurt'||pl.state==='dead'||pl.state==='spin'||pl.state==='dash'||pl.state==='thrust')return;
+ attackHeld=true;attackHoldT=0;attackQueuedCharge=false;
+ // Se já estiver atacando no combo, enfileira o próximo golpe normalmente
+ if(pl.state==='attack'){attack();return}
+ if(pl.stam>=12)attackQueuedCharge=true;
+}
+function releaseAttack(){
+ if(!attackHeld)return;
+ attackHeld=false;
+ if(pl.state==='charge'){
+  startThrust(pl.chargePct||0);
+  return;
+ }
+ if(attackQueuedCharge){
+  attackQueuedCharge=false;
+  attack();
+ }
+}
+function startThrust(pct=0){
+ const c=Math.max(0,Math.min(1,pct));
+ const cost=Math.round(18+10*c);
+ if(pl.stam<8){pl.state='move';return}
+ pl.stam=Math.max(0,pl.stam-cost);
+ pl.state='thrust';pl.t=0;pl.idle=0;pl.swingId++;
+ pl.thrustPct=c;
+ pl.aimYaw=yaw+Math.PI;pl.face=pl.aimYaw;
+ const f=pl.aimYaw,spd=11.5+5.5*c;
+ pl.vx=Math.sin(f)*spd;pl.vz=Math.cos(f)*spd;
+ pl.inv=Math.max(pl.inv,.18+.1*c);
+ playDashSound();
+ spawnSlashArc();
+ spawnDustRing(pl.x,pl.y,pl.z,c>=.99?0xffd23f:0x93c5fd,2.2+c*.8,.32);
+ impulseJoltAt(pl.x+Math.sin(f)*2.4,pl.y+.8,pl.z+Math.cos(f)*2.4,3.8,320+180*c);
+}
+function thrustHitTest(){
+ const c=pl.thrustPct||0,f=pl.face,fx=Math.sin(f),fz=Math.cos(f);
+ const baseDmg=24+24*c;
+ const critCh=.3+.25*c;
+ for(const E of enemies){
+  if(E.state==='dead'||E.hitId===pl.swingId)continue;
+  const dx=E.x-pl.x,dz=E.z-pl.z,dist=Math.hypot(dx,dz);
+  const maxR=isBoss(E)?4.9:3.9;
+  const dot=dist>0.01?(dx*fx+dz*fz)/dist:1;
+  if(dist<maxR&&dot>.58){
+   E.hitId=pl.swingId;pl.hits++;
+   const crit=Math.random()<critCh;
+   hurtEnemy(E,baseDmg*(1+.14*pl.at.fis)*(crit?1.5:1),crit,c>=.99?'#ffd23f':'#7dd3fc');
+   if(!isBoss(E)&&dist>.05){E.vx+=dx/dist*(9+6*c);E.vz+=dz/dist*(9+6*c)}
+  }
+ }
+ for(const d of dummies){
+  if(d.hitId===pl.swingId)continue;
+  const dx=d.x-pl.x,dz=d.z-pl.z,dist=Math.hypot(dx,dz);
+  if(dist<3.8&&(dx*fx+dz*fz)/dist>.58){d.hitId=pl.swingId;d.wob=1;d.flash=1;pl.hits++;setInfo()}
+ }
+}
 function attack(){
- if(pl.state==='roll'||pl.state==='hurt'||pl.state==='dead'||pl.state==='spin'||pl.state==='dash'||pl.stam<12)return;
+ if(pl.state==='roll'||pl.state==='hurt'||pl.state==='dead'||pl.state==='spin'||pl.state==='dash'||pl.state==='thrust'||pl.stam<12)return;
  const maxCombo=hasSkill('combo3')?2:hasSkill('combo')?1:0;
- if(pl.state==='attack'){if(pl.t>.3&&pl.combo<maxCombo){pl.next=true}return}   // começa só com 1 golpe; combo libera na Árvore (T)
+ if(pl.state==='attack'){if(pl.t>.26&&pl.combo<maxCombo){pl.next=true}return}   // começa só com 1 golpe; combo libera na Árvore (T)
  startSwing(0);
 }
-function startSwing(n){pl.state='attack';pl.combo=n;pl.t=0;pl.next=false;pl.stam-=12;pl.idle=0;pl.swingId++;playSwordSwing(n);
+function startSwing(n){
+ if(n===0){
+  if(pl.flipNextCombo){pl.comboMirror=(pl.comboMirror||1)*-1;pl.flipNextCombo=false}
+  else if(!pl.comboMirror)pl.comboMirror=1;
+ }
+ const mir=pl.comboMirror||1;
+ pl.state='attack';pl.combo=n;pl.t=0;pl.next=false;pl.stam-=12;pl.idle=0;pl.swingId++;playSwordSwing(n);
  pl.aimYaw=yaw+Math.PI;
- const f=pl.aimYaw;pl.vx=Math.sin(f)*3;pl.vz=Math.cos(f)*3}
+ const f=pl.aimYaw;
+ const lunge=n===2?4.2:n===1?3.4:2.8;
+ pl.vx=Math.sin(f)*lunge;pl.vz=Math.cos(f)*lunge;
+ spawnSlashArc(); // limpa e prepara o rastro real da lâmina
+ impulseJoltAt(pl.x+Math.sin(f)*1.9,pl.y+.8,pl.z+Math.cos(f)*1.9,3.2,n===2?300:240);
+}
 function roll(){
  if(pl.state==='roll'||pl.state==='hurt'||pl.state==='dead'||!pl.ground||pl.stam<25)return;
  const d=moveDir();pl.rollDir=d[0]||d[1]?d:[Math.sin(pl.face),Math.cos(pl.face)];
  pl.state='roll';pl.t=0;pl.stam-=25;pl.idle=0;pl.face=Math.atan2(pl.rollDir[0],pl.rollDir[1]);playDodgeSound();
+ spawnDustRing(pl.x,pl.y,pl.z,0xd6cbb8,2.1,.34);
 }
 function moveDir(){
  const ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iz=(keys.KeyW?1:0)-(keys.KeyS?1:0);
@@ -3410,9 +4210,15 @@ function resolveWallColl(ent,r,y){
 }
 function hitCastle(px,py,pz,r){
  for(const p of plats)if(!p.off&&py<=p.top+r&&!(p.bot!==undefined&&py<p.bot-r)&&Math.abs(px-p.x)<p.hw+r&&Math.abs(pz-p.z)<p.hd+r)return true;
+ for(const o of obst)if(!o.off&&o.walkable&&py<=o.top+r&&!(o.bot!==undefined&&py<o.bot-r)&&Math.hypot(px-o.x,pz-o.z)<o.r+r)return true;
  return false;
 }
-function floorAt(x,z,y){let f=0;for(const p of plats)if(!p.off&&Math.abs(x-p.x)<p.hw&&Math.abs(z-p.z)<p.hd&&y>=p.top-.35)f=Math.max(f,p.top);return f}
+function floorAt(x,z,y){
+ let f=terrainHeightAt(x,z);
+ for(const p of plats)if(!p.off&&Math.abs(x-p.x)<p.hw&&Math.abs(z-p.z)<p.hd&&y>=p.top-.35)f=Math.max(f,p.top);
+ for(const o of obst)if(!o.off&&o.walkable&&Math.hypot(x-o.x,z-o.z)<o.r&&y>=o.top-.35)f=Math.max(f,o.top);
+ return f;
+}
 function collide(){resolveWallColl(pl,.35,pl.y)}
 const ang=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
 function update(dt){
@@ -3441,6 +4247,21 @@ function update(dt){
   pl.vx+=(dx*target-pl.vx)*Math.min(1,acc*dt/target||1);pl.vz+=(dz*target-pl.vz)*Math.min(1,acc*dt/target||1);
   if(moving)pl.face+=ang(pl.face,Math.atan2(dx,dz))*Math.min(1,14*dt);
  }else if(pl.state==='attack'){pl.vx*=.9;pl.vz*=.9;if(pl.aimYaw!==undefined)pl.face+=ang(pl.face,pl.aimYaw)*Math.min(1,16*dt)}
+ else if(pl.state==='charge'){
+  pl.vx*=.82;pl.vz*=.82;pl.idle=0;
+  pl.face+=ang(pl.face,yaw+Math.PI)*Math.min(1,14*dt);
+  pl.chargePct=Math.min(1,(pl.chargePct||0)+dt/.85);
+  if(pl.chargePct>=1&&!pl.chargeReadyNotified){
+   pl.chargeReadyNotified=true;
+   playHitSound(true);
+   spawnVfxBurst(pl.x,pl.y+1.2,pl.z,0xffd23f,12,4.8,4,.42,1.0);
+   pop(pl.x,2.5,pl.z,'CARREGADO!','#ffd23f');
+  }
+ }
+ else if(pl.state==='thrust'){
+  pl.vx*=.92;pl.vz*=.92;
+  if(pl.aimYaw!==undefined)pl.face+=ang(pl.face,pl.aimYaw)*Math.min(1,18*dt);
+ }
  else if(pl.state==='guard'){            // anda devagar, de frente para onde a câmera olha, e não recupera estamina
   pl.t+=dt;pl.vx+=(dx*2.2*chillMul-pl.vx)*Math.min(1,20*dt);pl.vz+=(dz*2.2*chillMul-pl.vz)*Math.min(1,20*dt);
   pl.face+=ang(pl.face,yaw+Math.PI)*Math.min(1,16*dt);pl.idle=0;
@@ -3451,11 +4272,15 @@ function update(dt){
  // pulo com tolerância (coyote time e buffer)
  pl.coyote=pl.ground?.1:pl.coyote-dt;
  if(pl.buf>0&&pl.coyote>0&&pl.state==='move'&&pl.stam>=JUMP_COST){pl.vy=10;pl.ground=false;pl.coyote=0;pl.buf=0;pl.stam-=JUMP_COST;pl.idle=0}
- pl.prevY=pl.y;
+ pl.prevY=pl.y;const wasGround=pl.ground,prevVy=pl.vy,prevFace=pl.face;
  const prevFloor=floorAt(pl.x,pl.z,pl.y+.1);
  pl.vy-=28*dt;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pl.y+=pl.vy*dt;collide();
  const f=floorAt(pl.x,pl.z,pl.y+.1);
  const df=f-prevFloor,spdXZ=Math.hypot(pl.vx,pl.vz);
+ // Inclinação lateral natural ao fazer curvas correndo
+ const turnRate=ang(prevFace,pl.face)/Math.max(.001,dt);
+ const wantLean=pl.state==='move'&&spdXZ>1.5?Math.max(-.22,Math.min(.22,-turnRate*.045*(spdXZ/8))):0;
+ pl.turnLean=(pl.turnLean||0)+(wantLean-(pl.turnLean||0))*Math.min(1,10*dt);
  // Detecta subida ou descida de escada (degraus de ~0.30m) com suavização
  let rawStair=0;
  if(spdXZ>.35&&Math.abs(df)>.04&&Math.abs(df)<=.55){
@@ -3469,15 +4294,60 @@ function update(dt){
  pl.stair=(pl.stair||0)+(rawStair-(pl.stair||0))*Math.min(1,10*dt);
  // Ao descer degrau baixo (<=0.42m), gruda suavemente sem ficar em animação de "caindo no ar"
  if((pl.y<=f||(pl.ground&&pl.y-f<=.42&&pl.vy<=0))&&pl.vy<=0){pl.y=f;pl.vy=0;pl.ground=true}else if(pl.y>f+.05)pl.ground=false;
+ // Impacto de aterrissagem: poeira, compressão (squash & stretch) e micro-tremor
+ if(!wasGround&&pl.ground&&prevVy<-6.5&&pl.y>-20){
+  pl.landT=.22;
+  spawnDustRing(pl.x,pl.y+.06,pl.z,0xd6cbb8,prevVy<-13?2.4:1.5,.34);
+  playLandSound(prevVy<-13);
+  if(prevVy<-13)shake=Math.max(shake,.12);
+ }
+ if(pl.landT>0)pl.landT=Math.max(0,pl.landT-dt);
+ // Som de passos sincronizado com caminhada/corrida
+ pl.stepT=(pl.stepT||0)-dt;
+ if(pl.ground&&pl.state==='move'&&spdXZ>1.6&&pl.stepT<=0){
+  pl.stepT=sprint?.25:.40;
+  playFootstepSound(sprint);
+ }
+ // Poeira nos pés ao correr ou rolar + empurrão físico em caixotes Jolt
+ pl.dustT=(pl.dustT||0)-dt;
+ if(pl.ground&&(sprint||pl.state==='roll'||pl.state==='dash')&&pl.dustT<=0){
+  pl.dustT=pl.state==='roll'?.055:.11;
+  spawnVfxBurst(pl.x+(Math.random()-.5)*.35,pl.y+.12,pl.z+(Math.random()-.5)*.35,0xd4c7b0,2,1.3,1.8,.28,.45);
+ }
+ if((sprint||pl.state==='roll'||pl.state==='dash')&&spdXZ>4)impulseJoltAt(pl.x,pl.y+.5,pl.z,1.35,pl.state==='roll'?210:120);
+ if(pl.y<-21&&pl.state!=='dead'){
+  pop(pl.x,Math.max(pl.y+2.2,-19),pl.z,'QUEDA!','#f87171');
+  beginRespawn('Você caiu do penhasco!');
+ }
+ if(pl.y<-23.6){pl.y=-23.6;pl.vy=0;pl.vx*=.85;pl.vz*=.85;pl.ground=true}
  // estamina
  if(sprint&&pl.ground){pl.stam-=22*dt;pl.idle=0}else pl.idle+=dt;   // correr só gasta estamina no chão
  if(pl.idle>.7)pl.stam=Math.min(pl.smax,pl.stam+28*dt);
  pl.stam=Math.max(0,pl.stam);$('st').style.width=pl.stam/pl.smax*100+'%';
  // estados de ação
+ if(attackHeld&&attackQueuedCharge&&pl.state==='move'){
+  attackHoldT+=dt;
+  if(attackHoldT>=.28){
+   attackQueuedCharge=false;
+   pl.state='charge';pl.t=0;pl.chargePct=0;pl.chargeReadyNotified=false;
+   spawnVfxBurst(pl.x,pl.y+1.1,pl.z,0x93c5fd,6,3.2,3,.3,.75);
+  }
+ }
  if(pl.state==='attack'){
   pl.t+=dt*(1+.08*pl.at.atq);
-  if(pl.t>.18&&pl.t<.4)hitTest();
-  if(pl.t>.5){if(pl.next&&pl.stam>=12)startSwing(pl.combo+1);else if(pl.t>.62){pl.state='move';pl.comboT=.5}}
+  if(pl.t>.16&&pl.t<.42)hitTest();
+  if(pl.t>.5){
+   if(pl.next&&pl.stam>=12)startSwing(pl.combo+1);
+   else if(pl.t>.62){
+    if(pl.combo>=1||!hasSkill('combo'))pl.flipNextCombo=true;
+    pl.state='move';pl.comboT=.5;
+   }
+  }
+ }
+ if(pl.state==='thrust'){
+  pl.t+=dt;
+  if(pl.t>.04&&pl.t<.30)thrustHitTest();
+  if(pl.t>.38){pl.state='move';pl.flipNextCombo=true}
  }
  if(pl.state==='spin'){pl.t+=dt;if(pl.t>.42)pl.state='move'}
  if(pl.state==='dash'){
@@ -3570,15 +4440,76 @@ function animate(dt){
  }else if(pl.state==='spin'){
   by2=pl.t*Math.PI*14;bx=.18;
   ease(P.armR,-1.5,0,1.4,.6);ease(P.armL,-1.0,0,-1.0,.6);ease(P.legL,.35,0,0,k);ease(P.legR,-.35,0,0,k);
+ }else if(pl.state==='charge'){
+  // Postura carregando a estocada: espada puxada para trás na horizontal, corpo tenso e agachado
+  const cp=pl.chargePct||0,vib=cp>=1?Math.sin(time*48)*.04:0;
+  ease(P.armR,-.35-cp*.12+vib,-.55*cp,.42+cp*.22,.35);
+  ease(P.armL,-1.05,0,-.32,.35);
+  ease(P.legL,.38+cp*.14,0,0,.35);
+  ease(P.legR,-.44-cp*.16,0,0,.35);
+  by2=-.58-.24*cp;bx=.12+.08*cp;by=.86-.08*cp;
+ }else if(pl.state==='thrust'){
+  // Estocada explosiva: braço direito crava reto à frente, tronco e perna avançam com tudo
+  const p=Math.min(1,pl.t/.12),e=1-Math.pow(1-p,3);
+  ease(P.armR,-1.56*e,0,-.05,.88);
+  ease(P.armL,.55*e,0,-.48,.55);
+  ease(P.legL,.68*e,0,0,.6);
+  ease(P.legR,-.66*e,0,0,.6);
+  by2=.42*e;bx=.38*e;by=.86-.06*e;
  }else if(pl.state==='dash'){
   bx=.45;ease(P.armR,-1.8,0,.4,.7);ease(P.armL,-.5,0,-.6,k);ease(P.legL,-.6,0,0,k);ease(P.legR,.6,0,0,k);
- }else if(pl.state==='attack'){                          // golpes do combo
-  const [fx,fz,tx,tz]=COMBO[pl.combo],t=pl.t;
-  let u=t<.18?t/.18:t<.4?1+(t-.18)/.22:2;                // 0-1 preparação, 1-2 golpe, 2 recuperação
-  const a=u<=1?0:Math.min(1,u-1),e=a*a*(3-2*a);
-  const ax=u<=1?fx*u:fx+(tx-fx)*e,az=u<=1?fz*u:fz+(tz-fz)*e;
-  ease(P.armR,ax,0,az,.6);ease(P.armL,-.4,0,-.3,k);ease(P.legL,.3,0,0,k);ease(P.legR,-.4,0,0,k);
-  by2=(u<=1?-.4:.5*e)*(pl.combo===1?-1:1);bx=.15;
+ }else if(pl.state==='attack'){                          // combo: esq horizontal → dir vertical → finalizador (inverte a cada novo combo)
+  const t=pl.t,m=pl.comboMirror||1,c=pl.combo||0;
+  // 0..1 preparação, 1..2 golpe explosivo com ease-out, 2..3 follow-through/recuperação
+  const prep=Math.min(1,t/.18);
+  const swP=t<=.18?0:Math.min(1,(t-.18)/.21);
+  const swE=1-Math.pow(1-swP,3);
+  const rec=t<=.39?0:Math.min(1,(t-.39)/.23);
+  let rx,ry,rz,lx,ly,lz,tw,ln,hip,legF,legB;
+  if(c===0){
+   // Golpe 1: corte horizontal vindo da esquerda (varre esquerda → direita; invertido quando m = -1)
+   rx=-1.48*prep-0.08*swE;
+   ry=(0.95*m*prep)+((-2.15*m)*swE)+(0.16*m*rec);
+   rz=(0.82*m*prep)+((-1.52*m)*swE);
+   lx=(-0.95*prep)+(0.75*swE);
+   ly=(0.35*m*prep)-(0.65*m*swE);
+   lz=(-0.45*m*prep)-(0.22*m*swE);
+   tw=(-0.62*m*prep)+(1.42*m*swE)-(0.18*m*rec);
+   ln=0.06*prep+0.22*swE-0.06*rec;
+   hip=0.90-0.07*swE+0.03*rec;
+   legF=0.45*swE;legB=-0.50*swE;
+  }else if(c===1){
+   // Golpe 2: corte vertical pela direita (sobe alto e desce em leve diagonal pra mostrar bem o arco da lâmina)
+   const rise=prep*(1-swE);
+   rx=(-2.72*prep)+(2.32*swE)+(-0.18*rec);
+   ry=(-0.42*m*rise)+(0.68*m*swE);
+   rz=(-0.38*m*prep)+(0.74*m*swE);
+   lx=(-1.18*prep)+(1.35*swE);
+   ly=(0.24*m*prep)-(0.42*m*swE);
+   lz=(-0.42*m)+(0.16*m*swE);
+   tw=(-0.48*m*prep)+(0.88*m*swE)-(0.16*m*rec);
+   ln=-0.18*prep+(0.56*swE)-0.12*rec;
+   hip=0.92+0.08*rise-0.14*swE+0.05*rec;
+   legF=0.55*swE;legB=-0.56*swE;
+  }else{
+   // Golpe 3: finalizador diagonal pesado (oposto ao golpe 1)
+   const o=-m;
+   rx=(-2.38*prep)+(1.78*swE);
+   ry=(0.98*o*prep)+((-2.08*o)*swE);
+   rz=(0.88*o*prep)+((-1.58*o)*swE);
+   lx=(-1.08*prep)+(1.15*swE);
+   ly=(0.30*o*prep)-(0.58*o*swE);
+   lz=(-0.48*o)-(0.18*o*swE);
+   tw=(-0.78*o*prep)+(1.72*o*swE)-(0.22*o*rec);
+   ln=-0.14*prep+(0.52*swE)-0.1*rec;
+   hip=0.92+0.06*prep*(1-swE)-0.15*swE+0.06*rec;
+   legF=0.64*swE;legB=-0.62*swE;
+  }
+  ease(P.armR,rx,ry,rz,swP>0&&swP<1?.86:.55);
+  ease(P.armL,lx,ly,lz,.54);
+  ease(P.legL,m>0?legF:legB,0,0,.45);
+  ease(P.legR,m>0?legB:legF,0,0,.45);
+  by2=tw;bx=ln;by=hip;
  }else if(pl.state==='cast'){
   ease(P.armR,-1.6,0,.1,.6);ease(P.armL,-.6,0,-.4,k);ease(P.legL,.2,0,0,k);ease(P.legR,-.2,0,0,k);bx=.1;by=.9;
  }else if(pl.state==='guard'){
@@ -3621,6 +4552,10 @@ function animate(dt){
  }
  body.position.y+=(by-body.position.y)*.5;
  body.rotation.x+=(bx-body.rotation.x)*(pl.state==='roll'?1:.3);body.rotation.y+=(by2-body.rotation.y)*(pl.state==='spin'?1:.4);
+ body.rotation.z+=(((pl.turnLean||0))-body.rotation.z)*.28;
+ // Compressão elástica ao aterrissar (squash & stretch)
+ const ls=pl.landT>0?Math.sin((pl.landT/.22)*Math.PI):0;
+ body.scale.set(1+ls*.11,1-ls*.14,1+ls*.11);
  // Cabeça acompanha a direção da câmera sem nunca passar de 90° para cada lado
  const maxHead=Math.PI/2;
  const rawHeadY=(pl.state==='roll'||pl.state==='spin'||pl.state==='dead')?0:ang(pl.face+body.rotation.y,yaw+Math.PI);
@@ -3629,6 +4564,11 @@ function animate(dt){
  P.head.rotation.y=Math.max(-maxHead,Math.min(maxHead,P.head.rotation.y));
  const headPitch=(pl.state==='roll'||pl.state==='dead')?0:Math.max(-.35,Math.min(.35,-bx*.5+(pitch-.35)*.35+stairHead));
  P.head.rotation.x+=(headPitch-P.head.rotation.x)*.2;
+ if((pl.state==='attack'&&pl.t>.10&&pl.t<.46)||pl.state==='spin'||pl.state==='dash'||(pl.state==='thrust'&&pl.t>.02&&pl.t<.32)){
+  root.updateMatrixWorld(true);
+  const trailCol=pl.state==='thrust'?((pl.thrustPct||0)>=.99?0xffd23f:0x7dd3fc):pl.state==='attack'&&pl.combo===2?0xffd23f:pl.state==='dash'?0x38bdf8:0xe6f4ff;
+  if(typeof sampleBladeTrail==='function')sampleBladeTrail(trailCol);
+ }
 }
 // ---------- Câmera ----------
 let camY;
@@ -3640,14 +4580,370 @@ function updateCam(dt){
  if(camY===undefined||Math.abs(targetY-camY)>3.5)camY=targetY;
  else camY+=(targetY-camY)*Math.min(1,(stairAmt>.1?5.0:10)*dt);
  const tx=pl.x,ty=camY+1.5,tz=pl.z;
- const cx=tx+Math.sin(yaw)*Math.cos(pitch)*dist,cy=Math.max(.4,ty+Math.sin(pitch)*dist),cz=tz+Math.cos(yaw)*Math.cos(pitch)*dist;
+ const cx=tx+Math.sin(yaw)*Math.cos(pitch)*dist,cz=tz+Math.cos(yaw)*Math.cos(pitch)*dist;
+ const minCamY=Math.max(terrainHeightAt(cx,cz)+1.2,pl.y<-15?-19.5:.4);
+ const cy=Math.max(minCamY,ty+Math.sin(pitch)*dist);
  const k=Math.min(1,10*dt);
  const ky=Math.min(1,(stairAmt>.1?5.5:10)*dt);
  cam.position.x+=(cx-cam.position.x)*k;cam.position.y+=(cy-cam.position.y)*ky;cam.position.z+=(cz-cam.position.z)*k;
  if(shake>0){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt)}
+ // FOV dinâmico ao correr ou dar estocada carregada
+ const baseFov=cfg.fov||55;
+ const wantFov=baseFov+(pl.state==='thrust'?7:pl.state==='dash'?6:(keys.ShiftLeft&&pl.state==='move'&&Math.hypot(pl.vx,pl.vz)>5.5?4:0));
+ if(Math.abs(cam.fov-wantFov)>.05){cam.fov+=(wantFov-cam.fov)*Math.min(1,6.5*dt);cam.updateProjectionMatrix()}
  cam.lookAt(tx,ty,tz);
  sun.position.set(pl.x+15,30,pl.z+10);sun.target.position.set(pl.x,0,pl.z);
 }
+// ---------- VFX (partículas, faíscas e arcos de espada) ----------
+const vfxParts=[],vfxArcs=[];
+const _vfxGeo=new T.OctahedronGeometry(.14,0);
+function spawnVfxBurst(x,y,z,col=0xffb84d,n=12,spd=5.5,grav=9,life=.48,scale=1){
+ const matB=new T.MeshBasicMaterial({color:col,transparent:true,opacity:.95});
+ for(let i=0;i<n;i++){
+  const m=new T.Mesh(_vfxGeo,matB);
+  const a=Math.random()*Math.PI*2,el=Math.random()*.9-.1;
+  const s=spd*(.45+Math.random()*.75);
+  m.position.set(x,y,z);
+  const sc=scale*(.6+Math.random()*.8);m.scale.setScalar(sc);
+  scene.add(m);
+  vfxParts.push({m,vx:Math.cos(a)*Math.cos(el)*s,vy:Math.sin(el)*s+2.2,vz:Math.sin(a)*Math.cos(el)*s,grav,life,maxLife:life,mat:matB});
+ }
+}
+// Rastro real da lâmina (fita 3D presa exatamente à base e à ponta da espada)
+const _trailPts=[],_trailMax=20,_trailLife=.22;
+const _trailPos=new Float32Array((_trailMax)*2*3);
+const _trailCol=new Float32Array((_trailMax)*2*3);
+const _trailGeo=new T.BufferGeometry();
+_trailGeo.setAttribute('position',new T.BufferAttribute(_trailPos,3));
+_trailGeo.setAttribute('color',new T.BufferAttribute(_trailCol,3));
+const _trailIdx=[];
+for(let i=0;i<_trailMax-1;i++){const a=i*2; _trailIdx.push(a,a+1,a+2, a+1,a+3,a+2)}
+_trailGeo.setIndex(_trailIdx);
+_trailGeo.setDrawRange(0,0);
+const _trailMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.82,depthWrite:false,blending:T.AdditiveBlending});
+const _trailMesh=new T.Mesh(_trailGeo,_trailMat);
+_trailMesh.frustumCulled=false;
+scene.add(_trailMesh);
+const _tb=new T.Vector3(),_tt=new T.Vector3(),_tc=new T.Color();
+function spawnSlashArc(){_trailPts.length=0;_trailGeo.setDrawRange(0,0)}
+function sampleBladeTrail(hex=0xe6f4ff){
+ swordBase.getWorldPosition(_tb);
+ swordTip.getWorldPosition(_tt);
+ const last=_trailPts[0];
+ if(last&&last.tip.distanceToSquared(_tt)<.004)return;
+ _trailPts.unshift({base:_tb.clone(),tip:_tt.clone(),life:_trailLife,col:hex});
+ if(_trailPts.length>_trailMax)_trailPts.length=_trailMax;
+}
+function updateBladeTrail(dt){
+ for(let i=_trailPts.length-1;i>=0;i--){
+  _trailPts[i].life-=dt;
+  if(_trailPts[i].life<=0)_trailPts.splice(i,1);
+ }
+ const n=_trailPts.length;
+ if(n<2){_trailGeo.setDrawRange(0,0);return}
+ for(let i=0;i<n;i++){
+  const p=_trailPts[i],f=Math.max(0,p.life/_trailLife);
+  _tc.setHex(p.col);
+  const bi=i*6,ti=i*6+3;
+  _trailPos[bi]=p.base.x;_trailPos[bi+1]=p.base.y;_trailPos[bi+2]=p.base.z;
+  _trailPos[ti]=p.tip.x;_trailPos[ti+1]=p.tip.y;_trailPos[ti+2]=p.tip.z;
+  // Base mais suave e ponta da espada bem brilhante (com fade suave ao longo do rastro)
+  _trailCol[bi]=_tc.r*f*.32;_trailCol[bi+1]=_tc.g*f*.32;_trailCol[bi+2]=_tc.b*f*.32;
+  _trailCol[ti]=_tc.r*f;_trailCol[ti+1]=_tc.g*f;_trailCol[ti+2]=_tc.b*f;
+ }
+ _trailGeo.attributes.position.needsUpdate=true;
+ _trailGeo.attributes.color.needsUpdate=true;
+ _trailGeo.setDrawRange(0,(n-1)*6);
+}
+function spawnDustRing(x,y,z,col=0xd6cbb8,rMax=2.2,dur=.38){
+ const geo=new T.RingGeometry(.25,.55,20);
+ const matA=new T.MeshBasicMaterial({color:col,side:T.DoubleSide,transparent:true,opacity:.65});
+ const m=new T.Mesh(geo,matA);
+ m.rotation.x=-Math.PI/2;m.position.set(x,y+.08,z);scene.add(m);
+ vfxArcs.push({m,mesh:m,mat:matA,geo,t:0,dur,grow:rMax});
+}
+function updateVfx(dt){
+ updateBladeTrail(dt);
+ for(let i=vfxParts.length-1;i>=0;i--){
+  const p=vfxParts[i];p.life-=dt;
+  if(p.life<=0){scene.remove(p.m);vfxParts.splice(i,1);continue}
+  p.vy-=p.grav*dt;
+  p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;
+  if(p.m.position.y<.08){p.m.position.y=.08;p.vy*=-.35;p.vx*=.65;p.vz*=.65}
+  const f=Math.max(0,p.life/p.maxLife);
+  p.m.rotation.x+=8*dt;p.m.rotation.y+=6*dt;
+  p.m.scale.multiplyScalar(.96);
+  p.mat.opacity=f;
+ }
+ for(let i=vfxArcs.length-1;i>=0;i--){
+  const a=vfxArcs[i];a.t+=dt;
+  if(a.t>=a.dur){scene.remove(a.m);a.geo.dispose();a.mat.dispose();vfxArcs.splice(i,1);continue}
+  const u=a.t/a.dur;
+  if(a.grow){const s=1+u*a.grow;a.m.scale.set(s,s,1)}
+  else{a.mesh.rotation.z+=a.spin*dt;const s=1+u*.18;a.m.scale.set(s,s,s)}
+  a.mat.opacity=(1-u)*.82;
+ }
+}
+// ---------- Jolt Physics (WASM) — Caixotes e detritos rígidos no pátio ----------
+let joltReady=false,joltMod=null,joltSys=null,joltBI=null,joltIfc=null;
+const joltBodies=[];
+window.joltStatus='loading';
+function initJoltPhysics(){
+ if(typeof window._loadJoltPhysics!=='function'){window.joltStatus='unavailable';return}
+ window._loadJoltPhysics().then(J=>{
+  if(!J){window.joltStatus='fallback';return}
+  try{
+   joltMod=J;
+   const settings=new J.JoltSettings();
+   const oFilter=new J.ObjectLayerPairFilterTable(2);
+   oFilter.EnableCollision(0,1);oFilter.EnableCollision(1,1);
+   const bpFilter=new J.BroadPhaseLayerInterfaceTable(2,2);
+   bpFilter.MapObjectToBroadPhaseLayer(0,new J.BroadPhaseLayer(0));
+   bpFilter.MapObjectToBroadPhaseLayer(1,new J.BroadPhaseLayer(1));
+   settings.mObjectLayerPairFilter=oFilter;
+   settings.mBroadPhaseLayerInterface=bpFilter;
+   settings.mObjectVsBroadPhaseLayerFilter=new J.ObjectVsBroadPhaseLayerFilterTable(bpFilter,2,oFilter,2);
+   joltIfc=new J.JoltInterface(settings);
+   joltSys=joltIfc.GetPhysicsSystem();
+   joltBI=joltSys.GetBodyInterface();
+   // Chão estático
+   const floorShape=new J.BoxShape(new J.Vec3(80,1,80),0.05);
+   const floorCS=new J.BodyCreationSettings(floorShape,new J.RVec3(0,-1,0),J.Quat.prototype.sIdentity(),J.EMotionType_Static,0);
+   joltBI.CreateAndAddBody(floorCS,J.EActivation_DontActivate);
+   // Textura procedural PBR de caixote de madeira com travessa diagonal e cantoneiras de ferro
+   const crateTex=mkTex(128,(c,s)=>{c.fillStyle='#8c5c34';c.fillRect(0,0,s,s);const r=hashRng(512);
+    for(let y=0;y<s;y+=16){c.fillStyle=r()>.5?'#99663a':'#7d512c';c.fillRect(0,y,s,15);c.fillStyle='rgba(0,0,0,.28)';c.fillRect(0,y+15,s,1)}
+    c.strokeStyle='#633e1f';c.lineWidth=10;c.strokeRect(5,5,s-10,s-10);
+    c.beginPath();c.moveTo(10,10);c.lineTo(s-10,s-10);c.stroke();
+    c.fillStyle='#4a4e54';for(const[nx,ny]of[[8,8],[s-14,8],[8,s-14],[s-14,s-14]])c.fillRect(nx,ny,6,6);
+   },false);
+   const crateMat=new T.MeshStandardMaterial({map:crateTex,bumpMap:crateTex,bumpScale:.04,roughness:.84});
+   const spots=[
+    [-6.5,.45,-16.5],[-5.4,.45,-16.2],[-6.0,1.35,-16.4],
+    [6.5,.45,-16.5],[5.5,.45,-16.0],[6.1,1.35,-16.2],
+    [-9.5,.45,-26],[9.5,.45,-26],[-10.6,.45,-25.8],[10.6,.45,-25.8],
+    [-5.8,.45,-11.5],[5.8,.45,-11.5],[-6.4,.45,2.5],[6.4,.45,2.5]
+   ];
+   for(const [x,y,z] of spots){
+    const s=0.45;
+    const shape=new J.BoxShape(new J.Vec3(s,s,s),0.04);
+    const cs=new J.BodyCreationSettings(shape,new J.RVec3(x,y,z),J.Quat.prototype.sIdentity(),J.EMotionType_Dynamic,1);
+    cs.mRestitution=0.28;cs.mFriction=0.58;
+    const body=joltBI.CreateBody(cs);
+    joltBI.AddBody(body.GetID(),J.EActivation_Activate);
+    const mesh=new T.Mesh(new T.BoxGeometry(s*2,s*2,s*2),crateMat);
+    mesh.castShadow=mesh.receiveShadow=true;
+    mesh.position.set(x,y,z);scene.add(mesh);
+    joltBodies.push({body,id:body.GetID(),mesh});
+   }
+   joltReady=true;
+   window.joltStatus='ready';
+  }catch(e){
+   window.joltStatus='fallback';
+   console.warn('Jolt Physics fallback:',e);
+  }
+ });
+}
+function impulseJoltAt(x,y,z,radius=4.5,force=260){
+ if(!joltReady||!joltBI||!joltMod)return;
+ try{
+  for(const o of joltBodies){
+   const pos=o.body.GetPosition();
+   const dx=pos.GetX()-x,dy=pos.GetY()-y+.4,dz=pos.GetZ()-z;
+   const d=Math.hypot(dx,dy,dz);
+   if(d<radius&&d>0.01){
+    const k=(1-d/radius)*force;
+    joltBI.ActivateBody(o.id);
+    joltBI.AddImpulse(o.id,new joltMod.Vec3(dx/d*k,Math.max(45,k*.55),dz/d*k));
+   }
+  }
+ }catch(e){}
+}
+function updateJolt(dt){
+ if(!joltReady||!joltIfc)return;
+ try{
+  joltIfc.Step(Math.min(.033,dt),1);
+  for(const o of joltBodies){
+   const p=o.body.GetPosition(),q=o.body.GetRotation();
+   o.mesh.position.set(p.GetX(),p.GetY(),p.GetZ());
+   o.mesh.quaternion.set(q.GetX(),q.GetY(),q.GetZ(),q.GetW());
+  }
+ }catch(e){}
+}
+// ---------- Recast Navigation (WASM) — Suporte a NavMesh/pathfinding ----------
+let recastReady=false,recastMod=null;
+window.recastStatus='loading';
+function initRecastNav(){
+ if(typeof window._loadRecastNav!=='function'){window.recastStatus='unavailable';return}
+ window._loadRecastNav().then(R=>{
+  if(!R){window.recastStatus='fallback';return}
+  recastMod=R;recastReady=true;window.recastStatus='ready';
+ });
+}
+initJoltPhysics();
+initRecastNav();
+// ---------- Multiplayer Co-op Fase 1 (WebRTC / PeerJS, até 4 jogadores) ----------
+const MP_COLORS=['#2563eb','#dc2626','#16a34a','#d97706'];
+const MP_PREFIX='andarilho3d-';
+const MP_MAX=4;
+const mp={peer:null,isHost:false,code:'',myId:'',name:localStorage.getItem('mp_name')||'Andarilho',color:localStorage.getItem('mp_color')||MP_COLORS[0],conns:new Map(),hostConn:null,peers:new Map(),sendAcc:0,active:false};
+const mpRemoteMeshes=new Map();
+let _peerJsPromise=null;
+function ensurePeerJS(){
+ if(typeof Peer==='function')return Promise.resolve(true);
+ if(_peerJsPromise)return _peerJsPromise;
+ const loadSrc=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(typeof Peer==='function');s.onerror=()=>rej(src);document.head.appendChild(s)});
+ _peerJsPromise=loadSrc('./libs/peerjs.min.js').catch(()=>loadSrc('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')).catch(()=>false);
+ return _peerJsPromise;
+}
+function mpSetStatus(t,err=false){const el=$('mp-status');if(el){el.textContent=t||'';el.style.color=err?'#fca5a5':'#93c5fd'}}
+function mpGenCode(){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=ch[Math.floor(Math.random()*ch.length)];return s}
+function makeNameSprite(name,col){
+ const cv=document.createElement('canvas');cv.width=256;cv.height=64;
+ const ctx=cv.getContext('2d');ctx.clearRect(0,0,256,64);
+ ctx.fillStyle='rgba(8,14,26,.72)';ctx.beginPath();ctx.roundRect(14,12,228,40,12);ctx.fill();
+ ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle='#f8fafc';ctx.font='700 24px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name||'Herói',128,33);
+ const tex=new T.CanvasTexture(cv);
+ const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+ sp.scale.set(2.4,.6,1);sp.position.y=2.35;return sp;
+}
+function makeRemoteHero(name,color){
+ const g=new T.Group(),b=new T.Group();b.position.y=.92;g.add(b);
+ const armorM=new T.MeshStandardMaterial({color:0x9aa3b2,metalness:.55,roughness:.35});
+ const capeM=new T.MeshStandardMaterial({color:new T.Color(color||MP_COLORS[0]),roughness:.72});
+ const skinM=new T.MeshStandardMaterial({color:0xe8be9e,roughness:.65});
+ const torso=new T.Mesh(new T.BoxGeometry(.58,.68,.34),armorM);torso.castShadow=true;b.add(torso);
+ const cape=new T.Mesh(new T.BoxGeometry(.56,.78,.08),capeM);cape.position.set(0,-.04,-.22);b.add(cape);
+ const head=new T.Mesh(new T.SphereGeometry(.22,12,10),skinM);head.position.y=.56;b.add(head);
+ const helm=new T.Mesh(new T.SphereGeometry(.24,12,8,0,Math.PI*2,0,Math.PI*.6),armorM);helm.position.y=.58;b.add(helm);
+ const armL=new T.Mesh(new T.BoxGeometry(.18,.58,.18),armorM);armL.position.set(-.4,0,0);b.add(armL);
+ const armR=new T.Mesh(new T.BoxGeometry(.18,.58,.18),armorM);armR.position.set(.4,0,0);b.add(armR);
+ const legL=new T.Mesh(new T.BoxGeometry(.2,.58,.2),armorM);legL.position.set(-.15,-.6,0);b.add(legL);
+ const legR=new T.Mesh(new T.BoxGeometry(.2,.58,.2),armorM);legR.position.set(.15,-.6,0);b.add(legR);
+ const shield=new T.Mesh(new T.BoxGeometry(.42,.56,.08),capeM);shield.position.set(-.48,-.04,.22);b.add(shield);
+ const sword=new T.Mesh(new T.BoxGeometry(.07,.95,.04),new T.MeshStandardMaterial({color:0xe2e8f0,metalness:.85,roughness:.2}));sword.position.set(.45,.36,.22);sword.rotation.x=-.35;b.add(sword);
+ const label=makeNameSprite(name,color);
+ g.add(label);scene.add(g);
+ return{g,b,armL,armR,legL,legR,cape,shield,label,tx:0,ty:0,tz:0,tface:0,state:'move',ph:0,name,color};
+}
+function mpRemoveRemote(id){
+ const r=mpRemoteMeshes.get(id);if(r){scene.remove(r.g);mpRemoteMeshes.delete(id)}
+ mp.peers.delete(id);
+}
+function mpUpdateUI(){
+ const active=mp.active;
+ const setup=$('mp-lobby-setup'),act=$('mp-lobby-active'),hud=$('mp-hud');
+ if(setup)setup.hidden=active;
+ if(act)act.hidden=!active;
+ if($('mp-room-code'))$('mp-room-code').textContent=mp.code||'----';
+ const count=1+mp.peers.size;
+ if(hud){hud.hidden=!active;$('mp-hud-code').textContent=mp.code||'----';$('mp-hud-count').textContent=String(count)}
+ const list=$('mp-player-list');if(!list)return;
+ let html=`<div class="mp-p"><span><i class="mp-dot" style="background:${mp.color}"></i>${mp.name} ${mp.isHost?'(Host)':''}</span><span>Você</span></div>`;
+ for(const[id,p]of mp.peers)html+=`<div class="mp-p"><span><i class="mp-dot" style="background:${p.color||'#38bdf8'}"></i>${p.name||'Amigo'}</span><span>${p.host?'Host':'Online'}</span></div>`;
+ list.innerHTML=html;
+}
+function mpApplySnapshot(id,st){
+ if(!id||id===mp.myId||!st)return;
+ let p=mp.peers.get(id);
+ if(!p){p={id,name:st.name||'Amigo',color:st.color||MP_COLORS[1],host:!!st.host};mp.peers.set(id,p);mpUpdateUI()}
+ let r=mpRemoteMeshes.get(id);
+ if(!r){r=makeRemoteHero(p.name,p.color);mpRemoteMeshes.set(id,r)}
+ r.tx=+st.x||0;r.ty=+st.y||0;r.tz=+st.z||0;r.tface=+st.face||0;r.state=st.state||'move';
+}
+function mpMyState(){return{id:mp.myId,name:mp.name,color:mp.color,host:mp.isHost,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),face:+pl.face.toFixed(2),state:pl.state||'move',hp:Math.round(pl.hp),max:Math.round(pl.max)}}
+function mpBroadcast(msg,skipId=''){
+ for(const[id,c]of mp.conns)if(id!==skipId&&c.open)try{c.send(msg)}catch(e){}
+}
+function mpLeaveRoom(){
+ if(mp.peer){try{mp.peer.destroy()}catch(e){}}
+ mp.peer=null;mp.hostConn=null;mp.conns.clear();mp.isHost=false;mp.active=false;mp.code='';mp.myId='';
+ for(const id of [...mpRemoteMeshes.keys()])mpRemoveRemote(id);
+ mpUpdateUI();mpSetStatus('');
+}
+async function mpHostRoom(){
+ mpLeaveRoom();mpSetStatus('Carregando PeerJS...');
+ const ok=await ensurePeerJS();
+ if(!ok){mpSetStatus('PeerJS indisponível. Rode "npm install peerjs" no VS Code e copie para libs/peerjs.min.js.',true);return}
+ mp.code=mpGenCode();mp.isHost=true;mpSetStatus('Criando sala '+mp.code+'...');
+ const peer=new Peer(MP_PREFIX+mp.code);
+ mp.peer=peer;
+ peer.on('open',id=>{mp.myId=id;mp.active=true;mpUpdateUI();mpSetStatus('Sala criada! Compartilhe o código '+mp.code)});
+ peer.on('error',err=>{mpSetStatus('Erro ao criar sala: '+(err.type||err.message),true)});
+ peer.on('connection',conn=>{
+  if(mp.conns.size>=MP_MAX-1){conn.on('open',()=>{conn.send({t:'full'});setTimeout(()=>conn.close(),200)});return}
+  conn.on('open',()=>{mp.conns.set(conn.peer,conn);conn.send({t:'welcome',hostId:mp.myId});mpUpdateUI()});
+  conn.on('data',d=>{
+   if(!d||!d.t)return;
+   if(d.t==='st'){mpApplySnapshot(conn.peer,d.s);mpBroadcast({t:'st',id:conn.peer,s:d.s},conn.peer)}
+  });
+  conn.on('close',()=>{mp.conns.delete(conn.peer);mpRemoveRemote(conn.peer);mpBroadcast({t:'leave',id:conn.peer});mpUpdateUI()});
+ });
+}
+async function mpJoinRoom(rawCode){
+ const code=(rawCode||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+ if(!code){mpSetStatus('Digite o código da sala.',true);return}
+ mpLeaveRoom();mpSetStatus('Conectando à sala '+code+'...');
+ const ok=await ensurePeerJS();
+ if(!ok){mpSetStatus('PeerJS indisponível. Rode "npm install peerjs" no VS Code e copie para libs/peerjs.min.js.',true);return}
+ mp.code=code;mp.isHost=false;
+ const peer=new Peer();
+ mp.peer=peer;
+ peer.on('open',id=>{
+  mp.myId=id;
+  const conn=peer.connect(MP_PREFIX+code,{reliable:false});
+  mp.hostConn=conn;
+  conn.on('open',()=>{mp.active=true;mpUpdateUI();mpSetStatus('Conectado à sala '+code+'!')});
+  conn.on('data',d=>{
+   if(!d||!d.t)return;
+   if(d.t==='full'){mpSetStatus('Sala cheia (máximo 4 jogadores).',true);mpLeaveRoom()}
+   else if(d.t==='st')mpApplySnapshot(d.id,d.s);
+   else if(d.t==='leave'){mpRemoveRemote(d.id);mpUpdateUI()}
+  });
+  conn.on('close',()=>{mpSetStatus('Desconectado do Host.',true);mpLeaveRoom()});
+ });
+ peer.on('error',err=>{mpSetStatus('Não foi possível entrar: '+(err.type||err.message),true)});
+}
+function updateMultiplayer(dt){
+ for(const[,r]of mpRemoteMeshes){
+  const k=Math.min(1,14*dt);
+  const dx=r.tx-r.g.position.x,dz=r.tz-r.g.position.z,spd=Math.hypot(dx,dz)/Math.max(.001,dt);
+  r.g.position.x+=dx*k;r.g.position.y+=(r.ty-r.g.position.y)*k;r.g.position.z+=dz*k;
+  r.g.rotation.y+=ang(r.g.rotation.y,r.tface)*k;
+  if(r.state==='dead'){r.b.rotation.x+=(-1.45-r.b.rotation.x)*k;r.b.position.y+=(.32-r.b.position.y)*k}
+  else if(r.state==='roll'){r.b.rotation.x+=dt*11;r.b.position.y+=(.58-r.b.position.y)*k}
+  else{
+   r.b.rotation.x+=(0-r.b.rotation.x)*k;r.b.position.y+=(.92-r.b.position.y)*k;
+   r.ph+=dt*(spd>.4?Math.min(14,spd*1.4):2);
+   const sw=spd>.4?Math.sin(r.ph)*.65:0;
+   r.legL.rotation.x=sw;r.legR.rotation.x=-sw;r.armL.rotation.x=-sw*.6;
+   r.armR.rotation.x=r.state==='attack'||r.state==='thrust'?-1.5:sw*.6;
+  }
+ }
+ if(!mp.active)return;
+ mp.sendAcc+=dt;
+ if(mp.sendAcc>=.05){
+  mp.sendAcc=0;const s=mpMyState();
+  if(mp.isHost)mpBroadcast({t:'st',id:mp.myId,s});
+  else if(mp.hostConn&&mp.hostConn.open)try{mp.hostConn.send({t:'st',id:mp.myId,s})}catch(e){}
+ }
+}
+(function initMpUI(){
+ const nameIn=$('mp-name');if(nameIn){nameIn.value=mp.name;nameIn.oninput=()=>{mp.name=nameIn.value.trim().slice(0,16)||'Andarilho';localStorage.setItem('mp_name',mp.name)}}
+ const sw=$('mp-swatches');
+ if(sw){
+  MP_COLORS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='mp-sw'+(c===mp.color?' act':'');b.style.background=c;b.onclick=()=>{mp.color=c;localStorage.setItem('mp_color',c);sw.querySelectorAll('.mp-sw').forEach(x=>x.classList.toggle('act',x===b))};sw.appendChild(b)});
+ }
+ const openMp=()=>{$('mp-modal').hidden=false;mpUpdateUI()};
+ const closeMp=()=>{$('mp-modal').hidden=true};
+ if($('mm-mp'))$('mm-mp').onclick=openMp;
+ if($('mp-close-btn'))$('mp-close-btn').onclick=closeMp;
+ if($('mp-host-btn'))$('mp-host-btn').onclick=mpHostRoom;
+ if($('mp-join-btn'))$('mp-join-btn').onclick=()=>mpJoinRoom($('mp-code-in').value);
+ if($('mp-leave-btn'))$('mp-leave-btn').onclick=mpLeaveRoom;
+ if($('mp-play-btn'))$('mp-play-btn').onclick=()=>{closeMp();if(menuOpen){if($('mm-new'))$('mm-new').click()}};
+})();
 // ---------- Laço do jogo ----------
 applyStats();pl.hp=pl.max;pl.stam=pl.smax;hud2();updateSkBar();
 updateMainMenu();startMenuFire();
@@ -3662,7 +4958,8 @@ function loop(now){
   }
  }
  if(menuOpen){yaw+=dt*.08;updateDecor(dt)}
- if(started&&!panel){update(dt);animate(dt)}
+ if(started&&!panel){update(dt);animate(dt);updateJolt(dt);updateMultiplayer(dt)}
+ updateVfx(dt);
  updateCam(dt);renderer.render(scene,cam);updatePops(dt);requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
