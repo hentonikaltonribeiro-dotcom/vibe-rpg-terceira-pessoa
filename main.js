@@ -51,9 +51,10 @@ function setupAutoUpdater() {
     });
   });
   autoUpdater.on('error', (err) => {
+    const detail = String(err?.message || err || '').slice(0, 90);
     sendUpdateStatus({
       state: 'error',
-      message: 'Não foi possível verificar atualizações agora.'
+      message: `Erro ao atualizar: ${detail || 'sem resposta do GitHub Releases.'}`
     });
     console.warn('Erro no auto-updater:', err?.message || err);
   });
@@ -112,8 +113,9 @@ ipcMain.on('updater:check', () => {
     sendUpdateStatus({ state: 'dev', message: `Modo desenvolvimento (v${app.getVersion()}). Atualizações funcionam no jogo instalado.` });
     return;
   }
-  autoUpdater.checkForUpdates().catch(() => {
-    sendUpdateStatus({ state: 'error', message: 'Falha ao conectar ao GitHub Releases.' });
+  autoUpdater.checkForUpdates().catch((err) => {
+    const detail = String(err?.message || err || '').slice(0, 90);
+    sendUpdateStatus({ state: 'error', message: `Falha ao conectar ao GitHub Releases (${detail || 'erro desconhecido'}).` });
   });
 });
 
