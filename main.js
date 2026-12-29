@@ -66,10 +66,18 @@ function setupAutoUpdater() {
 }
 
 function createWindow() {
+  const fs = require('fs');
+  const iconCandidates = [
+    path.join(__dirname, 'assets', 'lobo-branco.ico'),
+    path.join(__dirname, 'assets', 'lobo-branco.png'),
+    path.join(__dirname, 'assets', 'lobo-branco.webp')
+  ];
+  const winIcon = iconCandidates.find(p => fs.existsSync(p));
   win = new BrowserWindow({
     width: 1280,
     height: 720,
-    title: 'Andarilho 3D',
+    title: 'Lobo Branco',
+    icon: winIcon,
     autoHideMenuBar: true,
     webPreferences: {
       nodeIntegration: false,
