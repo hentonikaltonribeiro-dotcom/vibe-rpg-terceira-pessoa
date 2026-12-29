@@ -47,8 +47,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/Andarilho-3D-Setup-*.exe
-            dist/Andarilho-3D-Setup-*.exe.blockmap
+            dist/Lobo-Branco-Setup-*.exe
+            dist/Lobo-Branco-Setup-*.exe.blockmap
             dist/latest.yml
           fail_on_unmatched_files: true
         env:
