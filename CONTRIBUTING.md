@@ -121,5 +121,12 @@ A partir da **`v0.13`**, o jogo usa **instalador Windows (`nsis`)** com **`elect
      git tag v0.14.0
      git push origin v0.14.0
      ```
-  3. O workflow `.github/workflows/release.yml` valida automaticamente se o commit pertence à `main`, compila o instalador `Andarilho-3D-Setup-${version}.exe` (mais `.blockmap` e `latest.yml`) e publica na aba **Releases**.
-  4. Quem já tem o jogo instalado recebe a atualização automaticamente pelo botão **Verificar atualização** (menu `Esc`) ou pelo aviso na tela (**Atualizar e reiniciar**), mantendo todos os saves intactos.
+  3. O workflow `.github/workflows/release.yml` valida automaticamente se o commit pertence à `main`, compila o instalador `Lobo-Branco-Setup-${version}.exe` (mais `.blockmap` e `latest.yml`) e publica na aba **Releases**.
+  4. Quem já tem o jogo instalado recebe a atualização automaticamente pelo botão **Verificar atualização** (menu `Esc`) ou pelo aviso na tela (**Atualizar e reiniciar**), mantendo todos os saves intactos (`andarilho_*`, `altarDestroyed`).
+
+## Nota técnica atual (para todas as IAs)
+
+- **Nome/Identidade:** o jogo se chama **Lobo Branco** (`appId`: `com.lobobranco.app`, `productName`: `Lobo Branco`, `artifactName`: `Lobo-Branco-Setup-${version}.exe`). **Não** altere `localStorage` keys (`andarilho_*`, `altarDestroyed`) nem `window.andarilhoApp`.
+- **100% offline / assets locais:** mantenha `three.min.js`, `GLTFLoader.js`, `libs/`, `models/` e `assets/` locais. Novos modelos 3D usam **Tripo Studio** (não Blender) e podem receber transferência de rig via `scripts/transfer-rig.js`.
+- **Controles:** `E` é **exclusivo para interações** (Trono, Forja, Quartel, Mercado, Sino), com prompt flutuante `#interact-prompt` atualizado por frame (`updateInteractPrompt()`). A **Bola de Fogo** usa **`1`** (`Digit1`, migrada automaticamente no `loadCfg()` caso o `localStorage` ainda tenha `KeyE`).
+- **Co-op (PeerJS):** Host autoritativo para `night`, `horde` (`E.mpId`), `world` e `defSync`; cliente envia `reqNight`, `defSync` e `hit` (`mpId`), recebendo `kill` individual (ouro/XP próprios por abate).
