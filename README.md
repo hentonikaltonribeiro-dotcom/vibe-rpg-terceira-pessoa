@@ -34,14 +34,16 @@ npm run build   # gera o instalador .exe na pasta dist/
 | Iniciar Noite (atalho rápido) | `N` (ou tocar o Sino com `E` / qualquer ataque) |
 | Câmera / Zoom / Menu | Mouse / Roda do mouse / `Esc` |
 
-## Estado atual (pós-`v0.19.0`, em teste)
+## Estado atual (`v0.23.0`)
 
 - **Identidade:** renomeado de *Andarilho 3D* para **Lobo Branco** (`assets/lobo-branco.ico` / `.png`, instalador `Lobo-Branco-Setup-${version}.exe`). Chaves antigas de `localStorage` (`andarilho_*`, `altarDestroyed`) são preservadas para manter os saves.
+- **Modo PvP & 5 Escolas de Bruxo:** lobby PvP com ilhas clonadas, noites simultâneas, simulações 3D por ilha e câmera espectador (`Tab`, `←`, `→`). Facções temáticas (`Lobo`, `Gato`, `Grifo`, `Urso`, `Víbora`) com buffs únicos, cores de cristal/laser, brasão no portão, bandeiras, estandartes e tapete real sincronizados. Heróis inimigos usam o mesmo modelo completo do host (`./models/hero.glb` + `AnimationMixer`).
+- **Trono & Inventário:** o herói inicia e renasce sempre sentado no trono (`placeHeroAtThrone(true)`). O inventário conta com ícones SVG por slot/arquétipo, badges de nível/escola/delta de poder e comparação lado a lado com o item equipado ao passar o mouse.
 - **Multiplayer Co-op (WebRTC / PeerJS, até 4 jogadores):** modelo 3D remoto (`./models/hero.glb` + `AnimationMixer`), horda/castelo/defesas/abates compartilhados e ouro/XP individuais por abate.
-- **Quartel & Soldados evolutivos:** modelos `models/assets/guard_t1.glb` e `guard_t2.glb` (rig transferido via `scripts/transfer-rig.js`), posicionados fora do portão, com vida própria, barra flutuante, queda/respawn (12s), regeneração diurna, ataque orgânico com lança e monstros próximos mirando neles.
+- **Quartel, Balistas & Soldados evolutivos:** modelos `models/assets/guard_t1.glb` e `guard_t2.glb` (rig transferido via `scripts/transfer-rig.js`), posicionados fora do portão, com vida própria, barra flutuante, queda/respawn (12s), regeneração diurna e ataque orgânico com lança. O jogo começa sem balista (`def.bal = 0`); o atirador automático usa o modelo `guard_t1.glb` sentado em banco giratório com animação de braços e tiros independentes.
 - **Forja, Mercado & Bandeiras:** melhoria de itens `+0..+10` (`#forge-modal`), equipamento de soldados (`#barracks-modal`) e bandeiras animadas (`bldFlags`).
-- **Sino & Portal:** colisão física (`altarObst`), acionamento por `E` ou qualquer ataque (`triggerBellByAttack`), efeito de invocação da horda (`spawnPortalSurge`) e **Dragão remodelado** (`makeDragon`).
-- **Combate & VFX:** raycaster alinhado ao `#dot`, impactos elementais de gelo/fogo/dragão (`spawnMagicImpact`) e espada do herói alinhada à bainha esculpida do `hero.glb`.
+- **Menu, Carregamento & Auto-update:** `#loading-screen` com barra de progresso, pausa da renderização 3D no menu, botão **Buscar atualizações** e instalação silenciosa via `electron-updater`.
+- **Sino, Portal & Combate:** colisão física (`altarObst`), acionamento por `E` ou qualquer ataque (`triggerBellByAttack`), efeito de invocação da horda (`spawnPortalSurge`), **Dragão remodelado** (`makeDragon`) com animação de morte refeita e impactos elementais (`spawnMagicImpact`).
 
 ## Estrutura
 
