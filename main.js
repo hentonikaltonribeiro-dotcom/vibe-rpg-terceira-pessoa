@@ -129,7 +129,8 @@ ipcMain.on('updater:check', () => {
 
 ipcMain.on('updater:install', () => {
   if (autoUpdater && app.isPackaged) {
-    autoUpdater.quitAndInstall(false, true);
+    // Instalação silenciosa (sem o assistente genérico do NSIS) e reinício automático
+    autoUpdater.quitAndInstall(true, true);
   }
 });
 
