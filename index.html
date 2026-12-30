@@ -293,7 +293,7 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
 <div id="skbar"></div>
 <div id="interact-prompt" hidden style="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:25;padding:7px 16px;border-radius:999px;background:rgba(10,15,28,.86);border:1.5px solid #f59e0b;color:#f8fafc;font:700 14px system-ui,sans-serif;letter-spacing:.3px;box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap"></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E interagir · 1 Bola de Fogo · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.20.0 · [gemini] co-op hero.glb/horda compartilhada, soldados com vida fora do portao, E exclusivo + prompt, sino fisico/ataque, dragao e portal VFX · 2026-12-29</div>
+<div id="ver">v0.21.0 · [gemini] tela de carregamento, update silencioso, botao buscar atualizacoes, co-op sem duplicatas/root motion/escadas e morte do dragao · 2026-12-29</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p><button class="mbtn pri" id="btn-respawn" hidden style="margin-top:.8rem">Renascer</button></div></div>
 <div id="credits" hidden><div>
@@ -478,6 +478,8 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
   <button class="mm-btn" id="mm-mp">Multiplayer (Co-op 4P)</button>
   <button class="mm-btn" id="mm-load">Carregar Jogo</button>
   <button class="mm-btn" id="mm-cfg">Configurações</button>
+  <button class="mm-btn" id="mm-upd">Buscar atualizações</button>
+  <div id="mm-upd-status" hidden style="font-size:.78rem;color:#93c5fd;text-align:center;margin:-4px 0 8px;line-height:1.3"></div>
   <button class="mm-btn dng" id="mm-exit">Sair do Jogo</button>
   <div class="mm-foot">
    <span id="mm-ver">v0.18</span>
@@ -509,6 +511,22 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
  </div>
 </div>
 <div id="mp-hud" hidden>Co-op · Sala <span id="mp-hud-code">----</span> · <span id="mp-hud-count">1</span>/4</div>
+<div id="loading-screen" hidden style="position:fixed;inset:0;z-index:9990;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#1e293b 0%,#090d16 70%,#04060b 100%);color:#f8fafc;font-family:system-ui,sans-serif;transition:opacity .38s ease">
+ <div style="font-size:2.3rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#f8fafc;text-shadow:0 4px 24px rgba(245,158,11,.45)">Lobo Branco</div>
+ <div style="font-size:.9rem;letter-spacing:2.5px;text-transform:uppercase;color:#f59e0b;margin:4px 0 28px;opacity:.9">Defesa do Castelo</div>
+ <div style="width:min(420px,80vw);height:10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(245,158,11,.45);overflow:hidden;box-shadow:0 0 24px rgba(245,158,11,.18)">
+  <div id="ld-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);transition:width .24s ease"></div>
+ </div>
+ <div id="ld-stage" style="margin-top:14px;font-size:.95rem;color:#e2e8f0;font-weight:600">Preparando o mundo...</div>
+ <div id="ld-tip" style="margin-top:26px;max-width:460px;text-align:center;font-size:.82rem;color:#94a3b8;padding:0 20px">Dica: aperte E perto da Forja, Quartel, Mercado ou Sino — ou acerte o Sino com qualquer ataque!</div>
+</div>
+<div id="upd-overlay" hidden style="position:fixed;inset:0;z-index:9995;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#1f2937 0%,#090d16 75%);color:#f8fafc;font-family:system-ui,sans-serif">
+ <div style="font-size:1.85rem;font-weight:800;letter-spacing:2px;color:#fde047;margin-bottom:8px">Atualizando Lobo Branco</div>
+ <div id="upd-ov-msg" style="font-size:.95rem;color:#cbd5e1;margin-bottom:22px">Aplicando a nova versão silenciosamente. O jogo vai reiniciar sozinho!</div>
+ <div style="width:min(360px,76vw);height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden">
+  <div id="upd-ov-bar" style="width:65%;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);border-radius:999px;transition:width .3s ease"></div>
+ </div>
+</div>
 <script src="./three.min.js"></script>
 <script src="./GLTFLoader.js"></script>
 <script src="./libs/FastNoiseLite.js"></script>
@@ -3161,30 +3179,76 @@ function updateDragonShots(dt){
   }
  }
 }
-function updateDragons(dt){
- const tNow=performance.now()*.001;
- for(const E of enemies){
-  if(!E.flying||E.state==='dead')continue;
-  E.orbitA+=dt*.42;
-  const tx=Math.sin(E.orbitA)*E.orbitR;
-  const tz=CZ+HS+7.5+Math.cos(E.orbitA*.8)*3.2;
-  const ty=E.baseAlt+Math.sin(tNow*2.4+E.orbitA)*.42;
-  E.x+=(tx-E.x)*Math.min(1,dt*1.8);
-  E.z+=(tz-E.z)*Math.min(1,dt*1.8);
-  E.y+=(ty-E.y)*Math.min(1,dt*2.4);
-  E.g.position.set(E.x,E.y,E.z);
-  E.g.rotation.y=Math.atan2(E.x,E.z-(CZ+HS));
-  const flap=Math.sin(tNow*8.5+E.orbitA)*.58;
-  if(E.lWing)E.lWing.rotation.z=flap;
-  if(E.rWing)E.rWing.rotation.z=-flap;
-  E.cd-=dt;
-  if(E.cd<=0&&phase==='night'){
-   E.cd=3.4+Math.random()*1.4;
-   fireDragonFireball(E);
+ function updateDragons(dt){
+  const tNow=performance.now()*.001;
+  for(const E of enemies){
+   if(!E.flying)continue;
+   if(E.state==='dead'){
+    E._dT=(E._dT||0)+dt;
+    const gy=terrainHeightAt(E.x,E.z);
+    if(!E._crashed){
+     if(E._dVy===undefined){
+      E._dVy=2.0;E._dSpin=(Math.random()<.5?1:-1)*1.85;E._dSmokeT=0;
+      if(typeof spawnVfxBurst==='function')spawnVfxBurst(E.x,E.y,E.z,0xff5a1a,16,7,5,.7,1.1);
+     }
+     E._dVy-=16.5*dt;
+     E.y+=E._dVy*dt;
+     E.x+=Math.sin(E.g.rotation.y)*2.8*dt;
+     E.z+=Math.cos(E.g.rotation.y)*2.8*dt;
+     E.g.rotation.z+=E._dSpin*dt;
+     E.g.rotation.x=Math.min(1.05,E.g.rotation.x+dt*2.1);
+     const droop=Math.sin(tNow*18)*.18-.62;
+     if(E.lWing)E.lWing.rotation.z+=(droop-E.lWing.rotation.z)*Math.min(1,dt*6);
+     if(E.rWing)E.rWing.rotation.z+=(-droop-E.rWing.rotation.z)*Math.min(1,dt*6);
+     E._dSmokeT-=dt;
+     if(E._dSmokeT<=0){
+      E._dSmokeT=.065;
+      if(typeof spawnVfxBurst==='function'){
+       spawnVfxBurst(E.x,E.y,E.z,0x333333,3,2.5,2.0,.75,1.25);
+       spawnVfxBurst(E.x,E.y,E.z,0xff6b1a,2,3.5,1.5,.45,.75);
+      }
+     }
+     if(E.y<=gy+.55){
+      E.y=gy+.55;E._crashed=true;E._crashT=0;
+      if(typeof spawnMagicImpact==='function')spawnMagicImpact(E.x,gy+.6,E.z,'dragon_fire',1.65);
+      if(typeof spawnDustRing==='function')spawnDustRing(E.x,gy+.1,E.z,0xcbbba0,5.5,.75);
+      if(typeof spawnVfxBurst==='function')spawnVfxBurst(E.x,gy+.8,E.z,0xff4d00,24,10,6,.9,1.3);
+      if(typeof playFireBoomSound==='function')playFireBoomSound();
+      if(typeof shake!=='undefined')shake=Math.max(shake,.42);
+     }
+     E.g.position.set(E.x,E.y,E.z);
+    }else{
+     E._crashT=(E._crashT||0)+dt;
+     const side=E._dSpin>=0?1.32:-1.32;
+     E.g.rotation.z+=(side-E.g.rotation.z)*Math.min(1,dt*6);
+     E.g.rotation.x+=(.18-E.g.rotation.x)*Math.min(1,dt*6);
+     if(E.lWing)E.lWing.rotation.z+=(-1.1-E.lWing.rotation.z)*Math.min(1,dt*4);
+     if(E.rWing)E.rWing.rotation.z+=(1.1-E.rWing.rotation.z)*Math.min(1,dt*4);
+     if(E._crashT>1.2){E.y-=dt*.65;E.g.position.y=E.y}
+     if(E._crashT>2.6)E.g.visible=false;
+    }
+    continue;
+   }
+   E.orbitA+=dt*.42;
+   const tx=Math.sin(E.orbitA)*E.orbitR;
+   const tz=CZ+HS+7.5+Math.cos(E.orbitA*.8)*3.2;
+   const ty=E.baseAlt+Math.sin(tNow*2.4+E.orbitA)*.42;
+   E.x+=(tx-E.x)*Math.min(1,dt*1.8);
+   E.z+=(tz-E.z)*Math.min(1,dt*1.8);
+   E.y+=(ty-E.y)*Math.min(1,dt*2.4);
+   E.g.position.set(E.x,E.y,E.z);
+   E.g.rotation.y=Math.atan2(E.x,E.z-(CZ+HS));
+   const flap=Math.sin(tNow*8.5+E.orbitA)*.58;
+   if(E.lWing)E.lWing.rotation.z=flap;
+   if(E.rWing)E.rWing.rotation.z=-flap;
+   E.cd-=dt;
+   if(E.cd<=0&&phase==='night'){
+    E.cd=3.4+Math.random()*1.4;
+    fireDragonFireball(E);
+   }
   }
+  updateDragonShots(dt);
  }
- updateDragonShots(dt);
-}
 
 const allyGuards=[];
 const _guardCache={},_guardLoading={},_guardQueues={};
@@ -3727,9 +3791,14 @@ function beginNightSpawn(card,fromNet=false){
  phase='night';activeCombatCard=card||activeCombatCard;
  if(gateHp>0){gateGrp.visible=true;setGateOpen(false)}
  for(const E of enemies){scene.remove(E.g);E.bar.remove()}enemies.length=0;
- if(typeof mp!=='undefined'&&mp.active&&!mp.isHost&&!fromNet){
+ if(typeof mp!=='undefined'&&mp.active&&!mp.isHost){
+  for(const a of arrows)scene.remove(a.m);arrows.length=0;
+  for(const sp of espells)scene.remove(sp.m);espells.length=0;
+  for(const w of waves)scene.remove(w.m);waves.length=0;
+  if(typeof dragonShots!=='undefined'){for(const s of dragonShots)scene.remove(s.m);dragonShots.length=0}
+  if(typeof debrisList!=='undefined'){for(const d of debrisList)scene.remove(d.m);debrisList.length=0}
   spawnPortalSurge(0,(typeof HELL_Z==='number'?HELL_Z:38),day%5===0);
-  showMsg(`Noite ${day}: Aguardando a horda do Host...`);
+  showMsg(`Noite ${day}: A horda despertou no Portal do Inferno!`);
   setInfo();updateDayHud();return;
  }
  for(const a of arrows)scene.remove(a.m);arrows.length=0;
@@ -5402,7 +5471,7 @@ function updateArrows(dt){
 }
 function animEnemy(E,dt){
  if(E.type==='wolf'){animWolf(E,dt);return}
- if(E.flying||E.type==='dragon'){E.g.visible=!(E.state==='dead'&&E.t>1.8);return}
+ if(E.flying||E.type==='dragon'){if(E.state==='dead'&&E._crashT>2.6)E.g.visible=false;return}
  const k=Math.min(1,14*dt),s=E.state,t=E.t,sw=Math.sin(E.ph);
  E.g.position.set(E.x,E.y||0,E.z);E.g.rotation.y=E.face;E.g.visible=!(s==='dead'&&t>2.5);
  const chillB=E.chillT>0?.38:0;
@@ -6996,14 +7065,52 @@ function updateMainMenu(){
  if(mv&&$('ver'))mv.textContent=($('ver').textContent.split('·')[0]||'v0.16').trim();
  syncMusicBtn();
 }
+let _worldWarmed=false,_loadingBusy=false;
+const _LD_TIPS=[
+ 'Dica: aperte E perto da Forja, Quartel, Mercado ou Sino — ou acerte o Sino com qualquer ataque!',
+ 'Dica: use 1 para Bola de Fogo, R para Lança de Gelo e F para Corte Giratório.',
+ 'Dica: os soldados do Quartel ficam de guarda fora do portão e podem ser equipados com itens da sua mochila.',
+ 'Dica: no Co-op até 4 jogadores, o castelo e a horda são compartilhados, mas ouro e XP vão para quem abater!'
+];
 function enterGame(){
- menuOpen=false;paused=false;inCfg=false;started=true;
- document.body.classList.remove('on-menu');
- stopMenuFire();
- $('ov').hidden=true;$('pause').hidden=true;$('cfg').hidden=true;$('saves').hidden=true;
- updateMenuMusicVol();
- syncCursor();
- if(cfg.lock!==false){noLock=false;requestGamePointerLock(true)}
+ if(_loadingBusy)return;
+ const ld=$('loading-screen'),bar=$('ld-bar'),stg=$('ld-stage'),tip=$('ld-tip');
+ const finishEnter=()=>{
+  menuOpen=false;paused=false;inCfg=false;started=true;
+  document.body.classList.remove('on-menu');
+  stopMenuFire();
+  $('ov').hidden=true;$('pause').hidden=true;$('cfg').hidden=true;$('saves').hidden=true;
+  updateMenuMusicVol();
+  syncCursor();
+  if(cfg.lock!==false){noLock=false;requestGamePointerLock(true)}
+ };
+ if(!ld||_worldWarmed){finishEnter();return}
+ _loadingBusy=true;
+ if(tip)tip.textContent=_LD_TIPS[Math.floor(Math.random()*_LD_TIPS.length)];
+ ld.hidden=false;ld.style.display='flex';ld.style.opacity='1';
+ $('ov').hidden=true;stopMenuFire();
+ const steps=[
+  [22,'Preparando terreno, penhasco e mar...',()=>{if(typeof updateAtmosphereFx==='function')updateAtmosphereFx(.016,0)}],
+  [54,'Erguendo castelo, salão do trono e bandeiras...',()=>{if(typeof applyCastleVisuals==='function')applyCastleVisuals();if(typeof syncCastleStructures==='function')syncCastleStructures()}],
+  [82,'Compilando shaders e modelos 3D...',()=>{try{renderer.compile(scene,cam)}catch(e){}try{updateCam(.016);renderer.render(scene,cam)}catch(e){}}],
+  [100,'Pronto para defender o castelo!',()=>{}]
+ ];
+ let si=0;
+ const runStep=()=>{
+  if(si>=steps.length){
+   _worldWarmed=true;
+   finishEnter();
+   ld.style.opacity='0';
+   setTimeout(()=>{ld.hidden=true;ld.style.display='none';_loadingBusy=false},400);
+   return;
+  }
+  const[pct,txt,fn]=steps[si++];
+  if(bar)bar.style.width=pct+'%';
+  if(stg)stg.textContent=txt;
+  try{fn()}catch(e){}
+  setTimeout(runStep,si===steps.length?240:280);
+ };
+ setTimeout(runStep,60);
 }
 function openMainMenu(){
  if(started)saveG(true);
@@ -7100,6 +7207,14 @@ $('btn-cr-close').onclick=()=>{$('credits').hidden=true;enterGame()};
 let updReady=false;
 const setUpdUi=(st)=>{
  const box=$('upd-box'),msg=$('upd-msg'),bw=$('upd-bar-wrap'),bar=$('upd-bar'),btn=$('btn-upd'),toast=$('upd-toast'),tmsg=$('upd-toast-msg');
+ const mbtn=$('mm-upd'),mmsg=$('mm-upd-status');
+ if(mmsg){mmsg.textContent=st.message||'';mmsg.hidden=!st.message;mmsg.style.color=st.state==='error'?'#fca5a5':st.state==='downloaded'?'#fde047':'#93c5fd'}
+ if(mbtn){
+  if(st.state==='progress')mbtn.textContent=`Baixando... ${st.percent||0}%`;
+  else if(st.state==='downloaded'){mbtn.textContent='Atualizar e reiniciar';mbtn.classList.add('pri')}
+  else if(st.state==='checking')mbtn.textContent='Verificando...';
+  else{mbtn.textContent='Buscar atualizações';mbtn.classList.remove('pri')}
+ }
  if(!box||!btn)return;
  box.hidden=false;
  msg.textContent=st.message||'';
@@ -7115,8 +7230,13 @@ const setUpdUi=(st)=>{
   bw.hidden=true;btn.textContent='Verificar atualização';
  }
 };
-$('btn-upd').onclick=()=>{
- if(updReady){saveG();window.andarilhoApp?.installUpdate();return}
+const _startSilentUpd=()=>{
+ saveG();
+ const ov=$('upd-overlay');if(ov){ov.hidden=false;ov.style.display='flex';}
+ setTimeout(()=>window.andarilhoApp?.installUpdate(),350);
+};
+const _triggerUpdCheck=()=>{
+ if(updReady){_startSilentUpd();return}
  if(window.andarilhoApp?.checkForUpdates){
   setUpdUi({state:'checking',message:'Verificando atualizações...'});
   window.andarilhoApp.checkForUpdates();
@@ -7124,7 +7244,9 @@ $('btn-upd').onclick=()=>{
   setUpdUi({state:'dev',message:'Abra pelo instalador do Windows para verificar atualizações.'});
  }
 };
-$('btn-upd-install').onclick=()=>{saveG();window.andarilhoApp?.installUpdate()};
+$('btn-upd').onclick=_triggerUpdCheck;
+if($('mm-upd'))$('mm-upd').onclick=_triggerUpdCheck;
+$('btn-upd-install').onclick=_startSilentUpd;
 if(window.andarilhoApp?.onUpdateStatus)window.andarilhoApp.onUpdateStatus(setUpdUi);
 if(window.andarilhoApp?.getVersion)window.andarilhoApp.getVersion().then(v=>{
  if(v){
@@ -8550,17 +8672,26 @@ function mpAttachHeroGlb(r,gltf){
   model.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false}});
   const mixer=new T.AnimationMixer(model);
   const acts={};
-  const clips=gltf.animations||[];
-  for(const c of clips){
-   const n=(c.name||'').toLowerCase();
+  const oneshot=new Set(['front_kick_02','defeat_03']);
+  for(const raw of(gltf.animations||[])){
+   // Remove o deslocamento (root motion) de Hips.position para o amigo nunca sair da tela nem deslizar!
+   const c=raw.clone();
+   if(c.name!=='defeat_03'){
+    c.tracks=c.tracks.filter(tr=>!/Hips\.position$/i.test(tr.name));
+   }
    const a=mixer.clipAction(c);
-   if(n.includes('standing')||n.includes('idle')||n.includes('wait'))acts.idle=acts.idle||a;
-   if(n.includes('walk'))acts.walk=acts.walk||a;
-   if(n.includes('run'))acts.run=acts.run||a;
-   if(n.includes('defeat')||n.includes('death')||n.includes('fall'))acts.dead=acts.dead||a;
-   if(n.includes('attack')||n.includes('slash')||n.includes('swing'))acts.atk=acts.atk||a;
+   if(oneshot.has(c.name)){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true}
+   acts[c.name]=a;
+   const n=(c.name||'').toLowerCase();
+   if(n.includes('standing')||n.includes('idle')||n.includes('wait'))acts._idle=acts._idle||a;
+   if(n.includes('upstairs')||n.includes('stair'))acts._stair=acts._stair||a;
+   else if(n.includes('walk'))acts._walk=acts._walk||a;
+   else if(n.includes('run'))acts._run=acts._run||a;
+   if(n.includes('defeat')||n.includes('death'))acts._dead=acts._dead||a;
+   if(n.includes('fall'))acts._fall=acts._fall||a;
+   if(n.includes('kick'))acts._kick=acts._kick||a;
   }
-  const idleAct=acts.idle||(clips[0]?mixer.clipAction(clips[0]):null);
+  const idleAct=acts.standing_relax||acts._idle||(mixer._actions&&mixer._actions[0]);
   if(idleAct){idleAct.play();r.curAct=idleAct}
   r.g.remove(r.b);
   r.g.add(model);
@@ -8649,6 +8780,7 @@ function mpApplyHorde(list){
   if(!E)E=mpSpawnEnemyByType(m.type,m.x,m.z,m.id);
   if(E){
    E.mpTx=m.x;E.mpTz=m.z;E.mpFace=m.face;
+   if(typeof m.y==='number')E.mpTy=m.y;
    E.max=m.max||E.max;E.hp=Math.max(0,m.hp);
    if(m.st&&m.st!=='dead'&&E.state!=='dead')E.state=m.st;
   }
@@ -8694,8 +8826,9 @@ function mpApplySnapshot(id,st){
  let r=mpRemoteMeshes.get(id);
  if(!r){r=makeRemoteHero(p.name,p.color);mpRemoteMeshes.set(id,r)}
  r.tx=+st.x||0;r.ty=+st.y||0;r.tz=+st.z||0;r.tface=+st.face||0;r.state=st.state||'move';
+ r.tspd=+st.spd||0;r.tstair=+st.stair||0;r.tact=st.act||'';
 }
-function mpMyState(){return{id:mp.myId,name:mp.name,color:mp.color,host:mp.isHost,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),face:+pl.face.toFixed(2),state:pl.state||'move',hp:Math.round(pl.hp),max:Math.round(pl.max)}}
+function mpMyState(){return{id:mp.myId,name:mp.name,color:mp.color,host:mp.isHost,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),face:+pl.face.toFixed(2),state:pl.state||'move',spd:+(pl.run||0).toFixed(2),stair:+(pl.stair||0).toFixed(2),act:(typeof heroRig!=='undefined'&&heroRig&&heroRig.active)||'',hp:Math.round(pl.hp),max:Math.round(pl.max)}}
 function mpBroadcast(msg,skipId=''){
  for(const[id,c]of mp.conns)if(id!==skipId&&c.open)try{c.send(msg)}catch(e){}
 }
@@ -8776,7 +8909,7 @@ async function mpJoinRoom(rawCode){
  mp.peer=peer;
  peer.on('open',id=>{
   mp.myId=id;
-  const conn=peer.connect(MP_PREFIX+code,{reliable:false});
+  const conn=peer.connect(MP_PREFIX+code,{reliable:true});
   mp.hostConn=conn;
   conn.on('open',()=>{mp.active=true;mpUpdateUI();mpSetStatus('Conectado à sala '+code+'!')});
   conn.on('data',d=>{
@@ -8796,13 +8929,20 @@ async function mpJoinRoom(rawCode){
 function updateMultiplayer(dt){
  for(const[,r]of mpRemoteMeshes){
   const k=Math.min(1,14*dt);
-  const dx=r.tx-r.g.position.x,dz=r.tz-r.g.position.z,spd=Math.hypot(dx,dz)/Math.max(.001,dt);
+  const dx=r.tx-r.g.position.x,dz=r.tz-r.g.position.z;
+  const spd=typeof r.tspd==='number'?r.tspd:Math.hypot(dx,dz)/Math.max(.001,dt);
   r.g.position.x+=dx*k;r.g.position.y+=(r.ty-r.g.position.y)*k;r.g.position.z+=dz*k;
   r.g.rotation.y+=ang(r.g.rotation.y,r.tface)*k;
   if(r.glb){
    r.glb.mixer.update(dt);
    const a=r.glb.acts;
-   const want=r.state==='dead'?(a.dead||a.idle):((r.state==='attack'||r.state==='thrust')&&a.atk)?a.atk:spd>3.0?(a.run||a.walk||a.idle):spd>.35?(a.walk||a.run||a.idle):a.idle;
+   const stair=Math.abs(r.tstair||0)>.18;
+   const exact=r.tact&&a[r.tact]?a[r.tact]:null;
+   const want=r.state==='dead'?(a._dead||a.defeat_03||a._idle):
+    (exact?exact:
+    (stair&&a._stair?a._stair:
+    (spd>3.0?(a._run||a._walk||a._idle):
+    (spd>.35?(a._walk||a._run||a._idle):a._idle))));
    if(want&&r.curAct!==want){if(r.curAct)r.curAct.fadeOut(.14);want.reset().fadeIn(.14).play();r.curAct=want}
   }else if(r.state==='dead'){r.b.rotation.x+=(-1.45-r.b.rotation.x)*k;r.b.position.y+=(.32-r.b.position.y)*k}
   else if(r.state==='roll'){r.b.rotation.x+=dt*11;r.b.position.y+=(.58-r.b.position.y)*k}
@@ -8820,8 +8960,11 @@ function updateMultiplayer(dt){
    if(typeof E.mpTx==='number'&&E.state!=='dead'){
     const ek=Math.min(1,12*dt);
     E.x+=(E.mpTx-E.x)*ek;E.z+=(E.mpTz-E.z)*ek;
+    if(typeof E.mpTy==='number')E.y=(E.y||0)+(E.mpTy-(E.y||0))*ek;
     if(typeof E.mpFace==='number')E.face+=ang(E.face,E.mpFace)*ek;
-    E.g.position.set(E.x,terrainHeightAt(E.x,E.z),E.z);E.g.rotation.y=E.face;
+    const isFly=E.flying||E.type==='dragon';
+    const ey=isFly?(typeof E.mpTy==='number'?E.mpTy:(E.y||6)):(typeof E.mpTy==='number'?E.mpTy:terrainHeightAt(E.x,E.z));
+    E.g.position.set(E.x,ey,E.z);E.g.rotation.y=E.face;
    }
   }
  }
@@ -8843,7 +8986,7 @@ function updateMultiplayer(dt){
   mp.hordeAcc+=dt;
   if(mp.hordeAcc>=.10&&enemies.length>0){
    mp.hordeAcc=0;
-   const list=enemies.filter(e=>e.state!=='dead').map(e=>{if(!e.mpId)e.mpId=++mpNextEnemyId;return{id:e.mpId,type:e.type,x:+e.x.toFixed(2),z:+e.z.toFixed(2),face:+e.face.toFixed(2),hp:Math.round(e.hp),max:Math.round(e.max),st:e.state}});
+   const list=enemies.filter(e=>e.state!=='dead').map(e=>{if(!e.mpId)e.mpId=++mpNextEnemyId;return{id:e.mpId,type:e.type,x:+e.x.toFixed(2),y:+(e.y||0).toFixed(2),z:+e.z.toFixed(2),face:+e.face.toFixed(2),hp:Math.round(e.hp),max:Math.round(e.max),st:e.state}});
    mpBroadcast({t:'horde',list});
   }
  }
@@ -8876,7 +9019,7 @@ function loop(now){
    _fpsFrames=0;_fpsAcc=0;
   }
  }
- if(menuOpen){yaw+=dt*.08;updateDecor(dt)}
+ if(menuOpen){yaw+=dt*.08;requestAnimationFrame(loop);return}
  if(started&&!panel){update(dt);animate(dt);updateJolt(dt);updateMultiplayer(dt)}
  updateVfx(dt);
  if(typeof updateAtmosphereFx==='function')updateAtmosphereFx(dt,now*.001);
