@@ -411,10 +411,13 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
  <div class="cm-grid" id="cm-grid"></div>
 </div></div>
 <div id="pulse-hud" hidden>💎 Pulso (Q): 0%</div>
+<div id="god-badge" hidden style="position:fixed;top:14px;right:16px;z-index:24;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,.24);border:1.5px solid #fde047;color:#fef08a;font:800 11.5px system-ui,sans-serif;letter-spacing:.4px;pointer-events:none">🛡️ GOD MODE (F9)</div>
 <div id="pause" hidden><div>
  <h2>Pausado</h2>
  <button class="mbtn pri" id="btn-res">Continuar</button>
  <button class="mbtn" id="btn-cfg">Configurações</button>
+ <button class="mbtn" id="btn-god" style="border-color:#f59e0b88;color:#fde68a">God Mode (Teste): OFF</button>
+ <button class="mbtn" id="btn-god-gold" hidden style="border-color:#facc1588;background:#facc151e;color:#fef08a">+1000 Ouro (Teste)</button>
  <button class="mbtn" id="btn-upd">Verificar atualização</button>
  <div id="upd-box" hidden><span id="upd-msg"></span><div class="upd-bar" id="upd-bar-wrap" hidden><i id="upd-bar"></i></div></div>
  <button class="mbtn" id="btn-sav">Salvar agora</button>
@@ -439,11 +442,14 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
   <button type="button" class="cfg-tab" data-tab="gen">Geral</button>
  </div>
  <div class="cfg-pane" data-pane="gfx">
+  <label class="cfg-row"><span>Preset gráfico</span><select id="cfg-preset"><option value="low">Baixo (PC Fraco)</option><option value="med">Médio (Equilibrado)</option><option value="high">Alto</option><option value="ultra">Ultra (PC Forte)</option><option value="custom">Personalizado</option></select></label>
   <label class="cfg-row"><span>Resolução</span><select id="cfg-res"><option value="1024x576">1024×576</option><option value="1280x720">1280×720</option><option value="1600x900">1600×900</option><option value="1920x1080">1920×1080</option><option value="2560x1440">2560×1440</option></select></label>
   <label class="cfg-row"><span>Modo de tela</span><select id="cfg-win"><option value="win">Modo janela</option><option value="full">Tela cheia</option></select></label>
   <label class="cfg-row"><span>Sombras</span><select id="cfg-shq"><option value="off">Desligadas</option><option value="med">Médias</option><option value="high">Altas</option></select></label>
   <label class="cfg-row"><span>Qualidade de render</span><select id="cfg-dpr"><option value="1">Desempenho (1.0×)</option><option value="1.5">Equilibrado (1.5×)</option><option value="2">Alta (Nativo)</option></select></label>
-  <label class="cfg-row"><span>Distância de neblina</span><select id="cfg-fog"><option value="short">Curta</option><option value="med">Padrão</option><option value="far">Longa</option></select></label>
+  <label class="cfg-row"><span>Distância de neblina</span><select id="cfg-fog"><option value="short">Curta</option><option value="med">Padrão</option><option value="far">Longa</option><option value="ultra">Ultra (Visão Total)</option><option value="off">Desligada</option></select></label>
+  <label class="cfg-row"><span>Ilhas distantes (PvP)</span><select id="cfg-pvpdist"><option value="lite">Leve (Miniatura)</option><option value="clone">Real (Clone 3D)</option></select></label>
+  <label class="cfg-row"><span>Efeitos atmosféricos</span><select id="cfg-fx"><option value="low">Baixos (Raios deslig.)</option><option value="med">Médios</option><option value="high">Altos (Completo)</option></select></label>
   <label class="cfg-row"><span>Mostrar mira central</span><input type="checkbox" id="cfg-dot" checked></label>
  </div>
  <div class="cfg-pane" data-pane="aud" hidden>
@@ -476,6 +482,7 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
   <button class="mm-btn pri" id="mm-cont" hidden>Continuar</button>
   <button class="mm-btn" id="mm-new">Novo Jogo</button>
   <button class="mm-btn" id="mm-mp">Multiplayer (Co-op 4P)</button>
+  <button class="mm-btn" id="mm-pvp" style="border-color:#f9731688;background:linear-gradient(180deg,rgba(234,88,12,.22),rgba(124,45,18,.18))">Multiplayer PvP (2-4P)</button>
   <button class="mm-btn" id="mm-load">Carregar Jogo</button>
   <button class="mm-btn" id="mm-cfg">Configurações</button>
   <button class="mm-btn" id="mm-upd">Buscar atualizações</button>
@@ -488,11 +495,24 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
  </div>
 </div>
 <div id="mp-modal" hidden>
- <div class="mp-card">
-  <h2>Co-op até 4 jogadores</h2>
-  <p class="mp-sub">WebRTC (PeerJS) · Fase 1: movimentação e presença sincronizadas por código de sala.</p>
+ <div class="mp-card" style="max-width:460px">
+  <h2 id="mp-modal-title">Co-op até 4 jogadores</h2>
+  <p class="mp-sub" id="mp-modal-sub">WebRTC (PeerJS) · Co-op com horda e castelo compartilhados.</p>
+  <div style="display:flex;gap:8px;margin-bottom:10px">
+   <button type="button" class="mbtn pri" id="mp-mode-pve" style="flex:1;padding:7px 10px;font-size:.82rem">🛡️ PvE Co-op</button>
+   <button type="button" class="mbtn" id="mp-mode-pvp" style="flex:1;padding:7px 10px;font-size:.82rem">⚔️ PvP (Roleta)</button>
+  </div>
   <div class="mp-row"><input class="mp-inp" id="mp-name" maxlength="16" placeholder="Seu nome"></div>
   <div class="mp-swatches" id="mp-swatches"></div>
+  <div id="mp-team-row" hidden style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:.84rem;color:#e2e8f0">
+   <span>Sua equipe (PvP):</span>
+   <select id="mp-team-sel" style="background:#0f172a;color:#f8fafc;border:1px solid #f9731666;border-radius:8px;padding:5px 8px;font-size:.82rem">
+    <option value="1">Equipe 1 (Vermelha)</option>
+    <option value="2">Equipe 2 (Azul)</option>
+    <option value="3">Equipe 3 (Verde)</option>
+    <option value="4">Equipe 4 (Amarela)</option>
+   </select>
+  </div>
   <div id="mp-lobby-setup">
    <button class="mm-btn pri" id="mp-host-btn">Criar Sala (Host)</button>
    <div class="mp-row" style="margin-top:10px">
@@ -511,6 +531,73 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
  </div>
 </div>
 <div id="mp-hud" hidden>Co-op · Sala <span id="mp-hud-code">----</span> · <span id="mp-hud-count">1</span>/4</div>
+<div id="pvp-hud" hidden style="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(15,23,42,.88);border:1.5px solid #f97316aa;color:#f8fafc;font:600 12.5px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45)">
+ <span id="pvp-hud-txt">⚔️ PvP · Noite 1</span>
+ <button type="button" id="pvp-army-open" style="background:#f9731633;border:1px solid #f9731688;color:#fed7aa;border-radius:999px;padding:3px 10px;font:700 11.5px system-ui,sans-serif;cursor:pointer">Exército (G)</button>
+ <button type="button" id="pvp-return-home" hidden style="background:#0ea5e933;border:1px solid #38bdf8aa;color:#bae6fd;border-radius:999px;padding:3px 10px;font:700 11.5px system-ui,sans-serif;cursor:pointer">Voltar à Minha Ilha</button>
+</div>
+<div id="pvp-army-modal" hidden style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#080c14c8;z-index:28">
+ <div class="bld-box" style="max-width:680px">
+  <div class="bld-head">
+   <div>
+    <h2 style="margin:0;font-size:1.25rem">⚔️ Exército de Invasão (PvP)</h2>
+    <small id="pvp-army-sub" style="opacity:.8">Alvo da roleta nesta noite: —</small>
+   </div>
+   <div style="display:flex;gap:8px;align-items:center">
+    <span class="pts-badge" id="pvp-army-gold" style="border-color:#ffd23f88;color:#ffd23f;background:#ffd23f22">0 ouro</span>
+    <button type="button" class="mbtn" id="pvp-army-close" style="padding:5px 10px">Fechar</button>
+   </div>
+  </div>
+  <div id="pvp-army-summary" style="font-size:.82rem;color:#fed7aa;background:#7c2d1244;border:1px solid #f9731655;border-radius:8px;padding:7px 10px;margin-bottom:8px">Total pronto no portal: 0 tropas</div>
+  <div class="bld-scroll" id="pvp-army-list"></div>
+  <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
+   <button type="button" class="mbtn" id="pvp-army-clear" style="padding:6px 12px;font-size:.82rem">Limpar fila</button>
+   <button type="button" class="mbtn pri" id="pvp-army-send" style="padding:6px 14px;font-size:.82rem">Confirmar Exército no Portal</button>
+  </div>
+ </div>
+</div>
+<div id="pvp-choice-modal" hidden style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#080c14d4;z-index:29">
+ <div class="bld-box" style="max-width:560px;text-align:center">
+  <h2 id="pvp-ch-title" style="margin:0 0 6px;font-size:1.35rem;color:#fde68a">Noite PvP — Sua Estratégia</h2>
+  <p id="pvp-ch-sub" style="margin:0 0 14px;font-size:.88rem;color:#cbd5e1">Escolha sua postura para esta rodada da roleta:</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+   <button type="button" class="mbtn" id="pvp-ch-atk" style="padding:16px 12px;border:1.5px solid #f97316aa;background:linear-gradient(180deg,rgba(234,88,12,.3),rgba(124,45,18,.22));display:flex;flex-direction:column;gap:6px;align-items:center">
+    <span style="font-size:1.4rem">⚔️</span>
+    <strong style="font-size:1rem">Atacar pelo Portal</strong>
+    <small id="pvp-ch-atk-sub" style="opacity:.82;font-weight:400">Vai junto do seu exército</small>
+   </button>
+   <button type="button" class="mbtn" id="pvp-ch-def" style="padding:16px 12px;border:1.5px solid #38bdf8aa;background:linear-gradient(180deg,rgba(14,165,233,.28),rgba(12,74,110,.22));display:flex;flex-direction:column;gap:6px;align-items:center">
+    <span style="font-size:1.4rem">🛡️</span>
+    <strong style="font-size:1rem">Defender seu Castelo</strong>
+    <small id="pvp-ch-def-sub" style="opacity:.82;font-weight:400">Fica com torres e armadilhas</small>
+   </button>
+  </div>
+ </div>
+</div>
+<div id="pvp-lobby-modal" hidden style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,rgba(124,45,18,.35),rgba(4,6,11,.94));z-index:30">
+ <div class="bld-box" style="width:min(860px,95vw);max-height:min(680px,90vh)">
+  <div class="bld-head">
+   <div>
+    <h2 style="margin:0;font-size:1.35rem;color:#fde68a">⚔️ Lobby PvP — Equipes & Roleta</h2>
+    <small id="pvp-lb-sub" style="opacity:.82">Sala: LOCAL · 1/4 jogadores · Adicione IAs ou convide amigos pelo código</small>
+   </div>
+   <div style="display:flex;gap:8px;align-items:center">
+    <button type="button" class="mbtn" id="pvp-lb-copy" style="padding:5px 10px;font-size:.8rem" hidden>Copiar código</button>
+    <button type="button" class="mbtn" id="pvp-lb-add-bot" style="padding:6px 12px;font-size:.82rem;border-color:#22c55e88;background:#15803d33;color:#bbf7d0">+ Adicionar IA</button>
+   </div>
+  </div>
+  <div id="pvp-lb-ring" style="font-size:.82rem;color:#fed7aa;background:#7c2d1238;border:1px solid #f9731655;border-radius:9px;padding:7px 12px;margin-bottom:10px">Roleta (sentido horário): aguardando jogadores...</div>
+  <div id="pvp-lb-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;overflow-y:auto;flex:1;padding:2px"></div>
+  <div id="pvp-lb-err" style="font-size:.82rem;color:#fca5a5;min-height:18px;margin-top:6px"></div>
+  <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap">
+   <button type="button" class="mbtn" id="pvp-lb-back" style="padding:8px 14px">Voltar ao Menu</button>
+   <div style="display:flex;gap:8px;align-items:center">
+    <button type="button" class="mbtn" id="pvp-lb-online" style="padding:8px 14px;border-color:#38bdf888;background:#0369a133">Criar / Entrar Sala Online</button>
+    <button type="button" class="mbtn pri" id="pvp-lb-start" style="padding:9px 18px;font-size:.92rem">Iniciar Partida PvP</button>
+   </div>
+  </div>
+ </div>
+</div>
 <div id="loading-screen" hidden style="position:fixed;inset:0;z-index:9990;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#1e293b 0%,#090d16 70%,#04060b 100%);color:#f8fafc;font-family:system-ui,sans-serif;transition:opacity .38s ease">
  <div style="font-size:2.3rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#f8fafc;text-shadow:0 4px 24px rgba(245,158,11,.45)">Lobo Branco</div>
  <div style="font-size:.9rem;letter-spacing:2.5px;text-transform:uppercase;color:#f59e0b;margin:4px 0 28px;opacity:.9">Defesa do Castelo</div>
@@ -1950,6 +2037,7 @@ for(const [bx,bz,ry,spd] of [[-72,-92,.5,.9],[68,-108,2.1,.7],[18,-132,1.1,.8],[
  sailBoats.push({m:bg,x0:bx,z0:bz,ph:rnd()*Math.PI*2,spd});
 }
 // 4) Três camadas de serras distantes no horizonte (degradê atmosférico azulado)
+const mountainRings=[];
 function makeMountainRing(radius,baseY,minH,maxH,hex,segs,sd,op=1){
  const geo=new T.CylinderGeometry(radius,radius*1.06,1,segs,1,true);
  const p=geo.attributes.position;
@@ -1969,6 +2057,7 @@ function makeMountainRing(radius,baseY,minH,maxH,hex,segs,sd,op=1){
  const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:hex,side:T.BackSide,transparent:op<1,opacity:op,fog:false}));
  m.position.set(0,baseY,CZ);
  scene.add(m);
+ mountainRings.push(m);
 }
 makeMountainRing(295,-12,18,58,0x6e8b9c,112,43,.92);  // serra intermediária azulada
 makeMountainRing(390,-10,36,112,0xa2bad1,128,89,.86); // montanhas distantes suaves no horizonte
@@ -2761,7 +2850,16 @@ function damageCrystal(amt){
  if(phase!=='night'||crystalHp<=0)return;
  crystalHp=Math.max(0,crystalHp-amt);crystalMat.emissiveIntensity=Math.max(.15,1.8*crystalHp/crystalMax);
  pop(CRYSTAL_X,2.9,CRYSTAL_Z,`-${Math.round(amt)}`,'#67e8f9');shake=.22;
- if(crystalHp<=0){setCrystalVisible();resetRun('O cristal mágico foi destruído! A run recomeça no Dia 1.');return}
+ if(crystalHp<=0){
+  if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'&&pvp.visitingId&&typeof pvpReturnHomeIsland==='function'){
+   const loser=pvp.visitingId;
+   pvp.eliminated.add(loser);
+   gold+=250;
+   pvpReturnHomeIsland(`💥 Cristal de ${pvpNameOf(loser)} destruído! +250 ouro — você retornou ao seu castelo!`);
+   return;
+  }
+  setCrystalVisible();resetRun('O cristal mágico foi destruído! A run recomeça no Dia 1.');return
+ }
  updateDayHud();
 }
 function damageCastle(kind,amt){
@@ -3732,6 +3830,13 @@ function startNight(byAttack=false){
   showMsg('Vá até o Sino ao lado do Portal do Inferno para tocar (E ou ataque) e chamar a onda!');
   return;
  }
+ if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'){
+  if(defOpen){defOpen=false;$('def').hidden=true}
+  if(typeof ringBell==='function')ringBell();bellShockT=1.0;
+  if(mp.isHost){mpBroadcast({t:'pvpOpenChoice',day});if(typeof pvpOpenChoiceModal==='function')pvpOpenChoiceModal()}
+  else if(mp.hostConn&&mp.hostConn.open){try{mp.hostConn.send({t:'reqNight'})}catch(e){}showMsg('Sino tocado! Iniciando escolha da Noite PvP...')}
+  return;
+ }
  if(typeof mp!=='undefined'&&mp.active&&!mp.isHost){
   if(mp.hostConn&&mp.hostConn.open){try{mp.hostConn.send({t:'reqNight'})}catch(e){}showMsg('Sino tocado! Pedindo ao Host para despertar a horda...');if(typeof ringBell==='function')ringBell();bellShockT=1.0;}
   return;
@@ -3791,6 +3896,17 @@ function beginNightSpawn(card,fromNet=false){
  phase='night';activeCombatCard=card||activeCombatCard;
  if(gateHp>0){gateGrp.visible=true;setGateOpen(false)}
  for(const E of enemies){scene.remove(E.g);E.bar.remove()}enemies.length=0;
+ if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'){
+  for(const a of arrows)scene.remove(a.m);arrows.length=0;
+  for(const sp of espells)scene.remove(sp.m);espells.length=0;
+  for(const w of waves)scene.remove(w.m);waves.length=0;
+  if(typeof dragonShots!=='undefined'){for(const s of dragonShots)scene.remove(s.m);dragonShots.length=0}
+  if(typeof debrisList!=='undefined'){for(const d of debrisList)scene.remove(d.m);debrisList.length=0}
+  const hZ=(typeof HELL_Z==='number'?HELL_Z:38);
+  spawnPortalSurge(0,hZ,false);
+  if(typeof pvpSpawnIncomingArmy==='function')pvpSpawnIncomingArmy(hZ);
+  setInfo();updateDayHud();return;
+ }
  if(typeof mp!=='undefined'&&mp.active&&!mp.isHost){
   for(const a of arrows)scene.remove(a.m);arrows.length=0;
   for(const sp of espells)scene.remove(sp.m);espells.length=0;
@@ -3874,6 +3990,7 @@ function finishNight(){
  if(wonFinal&&typeof explodeAltar==='function')explodeAltar();
  day++;if(day>meta.bestDay){meta.bestDay=day;saveMeta()}
  phase='day';dayT=9999;activeCombatCard=null;
+ if(typeof pvp!=='undefined'&&pvp.spectator){pvp.spectator=false;if(typeof pvpUpdateHud==='function')pvpUpdateHud()}
  for(const E of enemies){scene.remove(E.g);E.bar.remove()}enemies.length=0;
  if(gateHp>0){gateGrp.visible=true;setGateOpen(true)}
  setInfo();updateDayHud();if(typeof saveG==='function')saveG();
@@ -4014,6 +4131,7 @@ function buyDef(act){
  renderDef();updateDayHud();if(typeof saveG==='function')saveG();
 }
 function toggleDef(){
+ if(typeof pvp!=='undefined'&&pvp.spectator){showMsg('Modo Espectador: você não pode construir nem ajudar a defender até amanhecer.');return}
  if(panel){panel=false;$('up').hidden=true}
  if(invOpen){invOpen=false;$('inv').hidden=true}
  if(treeOpen){treeOpen=false;$('tree').hidden=true}
@@ -4028,6 +4146,14 @@ function scr(x,y,z){const v=new T.Vector3(x,y,z).project(cam);return[(v.x*.5+.5)
 function pop(x,y,z,txt,c){const el=document.createElement('div');el.className='dn';el.textContent=txt;el.style.color=c;document.body.append(el);pops.push({el,x,y,z,t:0})}
 function beginRespawn(reason){
  if(respawnActive||pl.state==='dead')return;
+ if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'&&pvp.visitingId&&typeof pvpReturnHomeIsland==='function'){
+  pvpReturnHomeIsland('☠️ Você morreu na invasão! Voltou ao seu castelo em Modo Espectador (não pode ajudar a defender até amanhecer).');
+  pvp.spectator=true;
+  pl.hp=pl.max;pl.state='move';pl.vx=pl.vz=pl.vy=0;pl.inv=2;
+  if(typeof updateHp==='function')updateHp();
+  if(typeof pvpUpdateHud==='function')pvpUpdateHud();
+  return;
+ }
  pl.hp=0;pl.state='dead';pl.t=0;pl.vx=pl.vz=pl.vy=0;respawnActive=true;respawnT=10;
  document.exitPointerLock?.();
  updateHp();
@@ -4048,8 +4174,18 @@ function updateRespawn(dt){
  else{$('endmsg').textContent='Respawn disponível — clique em Renascer ou aperte R';$('btn-respawn').hidden=false}
 }
 // Dano no jogador: a rolagem tem quadros de invencibilidade e todo golpe dá um tempo de proteção
+let godMode=false;
+function toggleGodMode(){
+ godMode=!godMode;
+ if(godMode){pl.hp=pl.max;pl.stam=pl.smax;if(typeof updateHp==='function')updateHp()}
+ const btn=$('btn-god'),gb=$('btn-god-gold'),badge=$('god-badge');
+ if(btn){btn.textContent='God Mode (Teste): '+(godMode?'ON':'OFF');btn.style.background=godMode?'#f59e0b38':''}
+ if(gb)gb.hidden=!godMode;
+ if(badge)badge.hidden=!godMode;
+ if(typeof showMsg==='function')showMsg(godMode?'🛡️ GOD MODE ATIVADO (teste: imortal, estamina infinita, +1000 ouro no Esc)':'God Mode desativado.');
+}
 function hurtPlayer(d,fx,fz,owner){
- if(pl.inv>0||pl.state==='dead')return;
+ if(godMode||(typeof pvp!=='undefined'&&pvp.spectator)||pl.inv>0||pl.state==='dead')return;
  if(pl.state==='roll'&&pl.t>.05&&pl.t<.45)return;
  if(pl.state==='guard'){
   const gx=fx-pl.x,gz=fz-pl.z,gl=Math.hypot(gx,gz)||1;
@@ -5053,8 +5189,10 @@ function updateEnemy(E,dt){
   return;
  }
  if(E.flying||E.type==='dragon'){E.flash=Math.max(0,(E.flash||0)-dt*4);return}
- let dx=pl.x-E.x,dz=pl.z-E.z,d=Math.hypot(dx,dz),to=Math.atan2(dx,dz);
- const vivo=pl.state!=='dead';
+ const tgtH=(typeof mpPickNearestHero==='function')?mpPickNearestHero(E.x,E.z):{isRemote:false,x:pl.x,y:pl.y,z:pl.z,alive:pl.state!=='dead',d:Math.hypot(pl.x-E.x,pl.z-E.z)};
+ let dx=tgtH.x-E.x,dz=tgtH.z-E.z,d=tgtH.d,to=Math.atan2(dx,dz);
+ const vivo=tgtH.alive;
+ const hitHero=(dmg)=>{if(tgtH.isRemote&&typeof mpDamageRemoteHero==='function')mpDamageRemoteHero(tgtH.id,dmg,E.x,E.z,E);else hurtPlayer(dmg,E.x,E.z,E)};
  E.flash=Math.max(0,E.flash-dt*4);E.ph+=sdt*(E.type==='spider'?18:E.type==='wolf_pup'?13:8);
  const isRanged=E.type==='archer'||E.type==='mage_fire'||E.type==='mage_ice';
  const boss=isBoss(E);
@@ -5067,7 +5205,7 @@ function updateEnemy(E,dt){
  const heroTarget=useGuard||(vivo&&d<=aggroDist);
  const siege=phase==='night'&&!heroTarget&&gateIntact;
  const crystalSiege=phase==='night'&&!heroTarget&&!siege&&crystalHp>0;
- const tx=siege?0:crystalSiege?CRYSTAL_X:useGuard?tgtG.x:pl.x,tz=siege?CZ+HS+1.6:crystalSiege?CRYSTAL_Z:useGuard?tgtG.z:pl.z;
+ const tx=siege?0:crystalSiege?CRYSTAL_X:useGuard?tgtG.x:tgtH.x,tz=siege?CZ+HS+1.6:crystalSiege?CRYSTAL_Z:useGuard?tgtG.z:tgtH.z;
  const sdx=tx-E.x,sdz=tz-E.z,sd=Math.hypot(sdx,sdz);
  const td=siege||crystalSiege?sd:d;
  const objTarget=siege||crystalSiege;
@@ -5096,7 +5234,7 @@ function updateEnemy(E,dt){
     if(!heroTarget&&!objTarget)E.state='idle';
     else if(heroTarget&&d<rng&&E.t>.25){E.state='slam';E.t=0;E.did=false}break;
    case'slam':if(E.t<wind*.7)turn(6);
-    if(E.t>=wind&&!E.did){E.did=true;go(3.5);playEnemySlashSound(false);if(d<rng+.6&&Math.cos(ang(E.face,to))>.15){if(useGuard)hurtGuard(tgtG,dmg);else if(vivo)hurtPlayer(dmg,E.x,E.z,E)}}
+    if(E.t>=wind&&!E.did){E.did=true;go(3.5);playEnemySlashSound(false);if(d<rng+.6&&Math.cos(ang(E.face,to))>.15){if(useGuard)hurtGuard(tgtG,dmg);else if(vivo)hitHero(dmg)}}
     if(E.t>wind+.48){E.state='chase';E.t=0}break;
    case'stagger':if(E.t>.35){E.state='chase';E.t=0}break;
   }
@@ -5112,18 +5250,18 @@ function updateEnemy(E,dt){
     else if(heroTarget&&d<rng&&E.t>.45){E.state='slam';E.t=0;E.did=false;E.did2=false}
     else if(heroTarget&&E.type==='goblin'&&d>5&&d<12&&E.t>1.5&&Math.random()<sdt*.9){E.state='charge-w';E.t=0;E.did=false}break;
    case'slam':if(E.t<wind*.75)turn(3.5);
-    if(E.t>=wind&&!E.did){E.did=true;playEnemySlashSound(E.type==='goblin_greatsword');if(d<rng+.15&&Math.cos(ang(E.face,to))>.25){if(useGuard)hurtGuard(tgtG,dmg);else if(vivo)hurtPlayer(dmg,E.x,E.z,E)}}
-    if(E.type==='goblin_dual'&&E.t>=wind+.28&&!E.did2){E.did2=true;playEnemySlashSound(false);if(d<rng+.15&&Math.cos(ang(E.face,to))>.2){if(useGuard)hurtGuard(tgtG,dmg);else if(vivo)hurtPlayer(dmg,E.x,E.z,E)}}
+    if(E.t>=wind&&!E.did){E.did=true;playEnemySlashSound(E.type==='goblin_greatsword');if(d<rng+.15&&Math.cos(ang(E.face,to))>.25){if(useGuard)hurtGuard(tgtG,dmg);else if(vivo)hitHero(dmg)}}
+    if(E.type==='goblin_dual'&&E.t>=wind+.28&&!E.did2){E.did2=true;playEnemySlashSound(false);if(d<rng+.15&&Math.cos(ang(E.face,to))>.2){if(useGuard)hurtGuard(tgtG,dmg);else if(vivo)hitHero(dmg)}}
     if(E.t>(E.type==='goblin_greatsword'?1.65:E.type==='goblin_dual'?1.1:1.4)){E.state='chase';E.t=0}break;
    case'charge-w':if(E.t<.5)turn(5);if(E.t>.8){E.state='charge';E.t=0;playEnemySlashSound(false)}break;
-   case'charge':go(13);if(!E.did&&d<1.4){E.did=true;if(useGuard)hurtGuard(tgtG,20);else hurtPlayer(20,E.x,E.z,E)}if(E.t>.55){E.state='recover';E.t=0}break;
+   case'charge':go(13);if(!E.did&&d<1.4){E.did=true;if(useGuard)hurtGuard(tgtG,20);else if(vivo)hitHero(20)}if(E.t>.55){E.state='recover';E.t=0}break;
    case'recover':if(E.t>1){E.state='chase';E.t=0}break;
    case'stagger':if(E.t>.45){E.state='chase';E.t=0}break;
   }
  }
  const minD=E.type==='troll_boss'?2.3:E.type==='spider_boss'?2.2:E.type==='wolf'?1.9:E.type==='spider'?.72:E.type==='wolf_pup'?.9:1;
  if(d<minD&&d>0){
-  if(useGuard){E.x-=dx/d*(minD-d)*.5;E.z-=dz/d*(minD-d)*.5}
+  if(useGuard||tgtH.isRemote){E.x-=dx/d*(minD-d)*.5;E.z-=dz/d*(minD-d)*.5}
   else if(Math.abs(pl.y-E.y)<1.8){E.x-=dx/d*(minD-d)*.35;E.z-=dz/d*(minD-d)*.35;pl.x+=dx/d*(minD-d)*.65;pl.z+=dz/d*(minD-d)*.65}
  }
  resolveWallColl(E,rad,E.y);
@@ -6802,7 +6940,8 @@ const BIND_LABELS=[
  ['def','Defesas'],['night','Iniciar Noite']
 ];
 const cfg={
- sens:1,invY:false,dot:true,sh:true,shq:'med',dpr:1.5,fog:'med',
+ sens:1,invY:false,dot:true,sh:true,shq:'med',dpr:1.5,fog:'far',
+ preset:'med',pvpdist:'clone',fx:'med',
  res:'1280x720',full:false,lock:true,
  musVol:.45,sfxVol:.85,muted:false,
  fps:false,autoSave:true,
@@ -6850,9 +6989,28 @@ function applyDisplay(){
 }
 function applyFog(){
  if(!scene.fog)return;
- if(cfg.fog==='short'){scene.fog.near=38;scene.fog.far=115}
- else if(cfg.fog==='far'){scene.fog.near=78;scene.fog.far=230}
- else{scene.fog.near=55;scene.fog.far=165}
+ let isPvp=false;
+ try{isPvp=!!(mp.active&&mp.mode==='pvp')}catch(e){}
+ if(cfg.fog==='off'){scene.fog.near=900;scene.fog.far=1600;cam.far=950}
+ else if(cfg.fog==='ultra'){scene.fog.near=380;scene.fog.far=820;cam.far=900}
+ else if(cfg.fog==='far'){scene.fog.near=220;scene.fog.far=560;cam.far=800}
+ else if(cfg.fog==='short'){scene.fog.near=38;scene.fog.far=115;cam.far=420}
+ else{scene.fog.near=85;scene.fog.far=240;cam.far=600}
+ try{if(typeof mist!=='undefined'&&mist)mist.visible=!isPvp&&cfg.fog!=='off'&&cfg.fog!=='ultra'}catch(e){}
+ try{if(typeof mountainRings!=='undefined')for(const mr of mountainRings)mr.visible=!isPvp}catch(e){}
+ try{if(typeof skyDome!=='undefined'&&skyDome)skyDome.scale.setScalar(isPvp?2.2:1)}catch(e){}
+ cam.updateProjectionMatrix();
+}
+function applyGraphicsPreset(name){
+ if(name==='low'){cfg.shq='off';cfg.sh=false;cfg.dpr=1;cfg.fog='short';cfg.pvpdist='lite';cfg.fx='low'}
+ else if(name==='med'){cfg.shq='med';cfg.sh=true;cfg.dpr=1.5;cfg.fog='far';cfg.pvpdist='clone';cfg.fx='med'}
+ else if(name==='high'){cfg.shq='high';cfg.sh=true;cfg.dpr=1.5;cfg.fog='ultra';cfg.pvpdist='clone';cfg.fx='high'}
+ else if(name==='ultra'){cfg.shq='high';cfg.sh=true;cfg.dpr=2;cfg.fog='off';cfg.pvpdist='clone';cfg.fx='high'}
+ else{cfg.preset='custom';saveCfg();return}
+ cfg.preset=name;
+ applyCfg();applyDisplay();
+ try{if(typeof buildPvpArchipelago==='function'&&mp.active&&mp.mode==='pvp')buildPvpArchipelago()}catch(e){}
+ saveCfg();
 }
 function renderKeybinds(){
  const grid=$('kb-grid');if(!grid)return;
@@ -6870,13 +7028,17 @@ function applyCfg(){
  const shq=cfg.shq||(cfg.sh===false?'off':'med');
  cfg.shq=shq;cfg.sh=shq!=='off';
  if($('cfg-shq'))$('cfg-shq').value=shq;
+ if($('cfg-preset'))$('cfg-preset').value=cfg.preset||'med';
+ if($('cfg-pvpdist'))$('cfg-pvpdist').value=cfg.pvpdist||'clone';
+ if($('cfg-fx'))$('cfg-fx').value=cfg.fx||'med';
+ if(typeof godRayGrp!=='undefined'&&godRayGrp)godRayGrp.visible=(cfg.fx||'med')!=='low';
  renderer.shadowMap.enabled=shq!=='off';sun.castShadow=shq!=='off';
  if(shq!=='off'){
   const sz=shq==='high'?2048:1024;
   if(sun.shadow.mapSize.width!==sz){sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  }
  if($('cfg-dpr'))$('cfg-dpr').value=String(cfg.dpr||1.5);
- if($('cfg-fog'))$('cfg-fog').value=cfg.fog||'med';
+ if($('cfg-fog'))$('cfg-fog').value=cfg.fog||'far';
  applyFog();
  $('cfg-res').value=cfg.res||'1280x720';
  $('cfg-win').value=cfg.full?'full':'win';
@@ -7021,14 +7183,18 @@ function _drawMenuFire(){
 }
 function startMenuFire(){if(!_fireRaf&&menuOpen)_fireRaf=requestAnimationFrame(_drawMenuFire)}
 function stopMenuFire(){if(_fireRaf){cancelAnimationFrame(_fireRaf);_fireRaf=0}}
+function isAnyPvpModalOpen(){
+ const a=$('pvp-army-modal'),c=$('pvp-choice-modal'),l=$('pvp-lobby-modal');
+ return !!((a&&!a.hidden)||(c&&!c.hidden)||(l&&!l.hidden));
+}
 function syncCursor(){
- const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen);
+ const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen)||isAnyPvpModalOpen();
  const playing=started&&!paused&&!menuOpen&&!panel&&!invOpen&&!defOpen&&!treeOpen&&!cardModalOpen&&!bldOpen&&cfg.lock!==false;
  document.body.style.cursor=playing?'none':'default';
 }
 function requestGamePointerLock(force=false){
  syncCursor();
- const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen);
+ const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen)||isAnyPvpModalOpen();
  if(cfg.lock===false||!started||paused||menuOpen||panel||invOpen||defOpen||treeOpen||cardModalOpen||bldOpen)return;
  const c=$('c');
  if(document.pointerLockElement===c)return;
@@ -7113,11 +7279,27 @@ function enterGame(){
  setTimeout(runStep,60);
 }
 function openMainMenu(){
- if(started)saveG(true);
+ let isPvpActive=false,isVisiting=false;
+ try{isPvpActive=!!(mp.active&&mp.mode==='pvp');isVisiting=!!pvp.visitingId}catch(e){}
+ if(started&&!isPvpActive&&!isVisiting)saveG(true);
+ try{if(pvp.visitingId&&typeof pvpReturnHomeIsland==='function')pvpReturnHomeIsland()}catch(e){}
+ try{if(mp.active&&typeof mpLeaveRoom==='function')mpLeaveRoom()}catch(e){}
+ try{if(typeof clearPvpArchipelago==='function')clearPvpArchipelago()}catch(e){}
+ try{pvp.spectator=false;pvp.attackActive=false;pvp.attackSpawned=false;pvp.attackArmy={};pvp.myChoice='';pvp.army={}}catch(e){}
+ for(const E of enemies){try{scene.remove(E.g);E.bar.remove()}catch(e){}}enemies.length=0;
+ for(const a of arrows){try{scene.remove(a.m)}catch(e){}}arrows.length=0;
+ for(const sp of espells){try{scene.remove(sp.m)}catch(e){}}espells.length=0;
+ for(const w of waves){try{scene.remove(w.m)}catch(e){}}waves.length=0;
+ phase='day';activeCombatCard=null;
  menuOpen=true;paused=false;inCfg=false;started=false;
+ panel=false;defOpen=false;invOpen=false;treeOpen=false;locked=false;respawnActive=false;respawnT=0;
  for(const k in keys)keys[k]=false;
- $('pause').hidden=true;$('cfg').hidden=true;$('saves').hidden=true;$('ov').hidden=false;
+ for(const id of ['pause','cfg','saves','def','up','inv','tree','end','mp-modal','pvp-lobby-modal','pvp-army-modal','pvp-choice-modal','pvp-hud','mp-hud','pvp-return-home']){
+  const el=$(id);if(el){el.hidden=true;if(id.startsWith('pvp-')&&el.style)el.style.display=''}
+ }
+ $('ov').hidden=false;
  document.body.classList.add('on-menu');
+ if(typeof applyFog==='function')applyFog();
  updateMainMenu();
  startMenuFire();
  updateMenuMusicVol();
@@ -7267,9 +7449,12 @@ document.querySelectorAll('.cfg-tab').forEach(tab=>{
 $('cfg-sens').oninput=e=>{cfg.sens=+e.target.value;$('sens-v').textContent=cfg.sens.toFixed(1)+'×';saveCfg()};
 $('cfg-inv').onchange=e=>{cfg.invY=e.target.checked;saveCfg()};
 $('cfg-dot').onchange=e=>{cfg.dot=e.target.checked;applyCfg();saveCfg()};
-$('cfg-shq').onchange=e=>{cfg.shq=e.target.value;cfg.sh=cfg.shq!=='off';applyCfg();saveCfg()};
-$('cfg-dpr').onchange=e=>{cfg.dpr=+e.target.value;applyDisplay();saveCfg()};
-$('cfg-fog').onchange=e=>{cfg.fog=e.target.value;applyFog();saveCfg()};
+$('cfg-shq').onchange=e=>{cfg.shq=e.target.value;cfg.sh=cfg.shq!=='off';cfg.preset='custom';applyCfg();saveCfg()};
+$('cfg-dpr').onchange=e=>{cfg.dpr=+e.target.value;cfg.preset='custom';applyDisplay();if($('cfg-preset'))$('cfg-preset').value='custom';saveCfg()};
+$('cfg-fog').onchange=e=>{cfg.fog=e.target.value;cfg.preset='custom';applyFog();if($('cfg-preset'))$('cfg-preset').value='custom';saveCfg()};
+if($('cfg-pvpdist'))$('cfg-pvpdist').onchange=e=>{cfg.pvpdist=e.target.value;cfg.preset='custom';if(typeof buildPvpArchipelago==='function'&&mp.active&&mp.mode==='pvp')buildPvpArchipelago();if($('cfg-preset'))$('cfg-preset').value='custom';saveCfg()};
+if($('cfg-fx'))$('cfg-fx').onchange=e=>{cfg.fx=e.target.value;cfg.preset='custom';applyCfg();saveCfg()};
+if($('cfg-preset'))$('cfg-preset').onchange=e=>{if(typeof applyGraphicsPreset==='function')applyGraphicsPreset(e.target.value)};
 $('cfg-res').onchange=e=>{cfg.res=e.target.value;applyDisplay();saveCfg()};
 $('cfg-win').onchange=e=>{cfg.full=e.target.value==='full';applyDisplay();saveCfg()};
 $('cfg-lock').onchange=e=>{cfg.lock=e.target.checked;if(!cfg.lock)try{document.exitPointerLock()}catch(err){}else{noLock=false;requestGamePointerLock()}saveCfg()};
@@ -7311,6 +7496,8 @@ addEventListener('keydown',e=>{
  }
  if(e.ctrlKey||e.metaKey){if(/^(KeyW|KeyQ|KeyR|KeyN|KeyT|KeyS|KeyD|KeyA)$/.test(e.code))e.preventDefault()}
  if(e.code==='Escape'){
+  if($('pvp-army-modal')&&!$('pvp-army-modal').hidden){if(typeof pvpCloseArmyModal==='function')pvpCloseArmyModal();return}
+  if($('pvp-lobby-modal')&&!$('pvp-lobby-modal').hidden){if(typeof pvpCloseLobby==='function')pvpCloseLobby();return}
   if(typeof forgeOpen!=='undefined'&&forgeOpen){closeForgeModal();return}
   if(typeof barracksOpen!=='undefined'&&barracksOpen){closeBarracksModal();return}
   if(treeOpen){toggleTree();return}
@@ -7370,13 +7557,13 @@ addEventListener('keydown',e=>{
  if(e.code===b.attack&&!e.repeat)pressAttack();
 });
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===cfg.binds.guard)keys.Guard=false;if(e.code===cfg.binds.attack)releaseAttack()});
-addEventListener('mousedown',e=>{const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen);if(!started||menuOpen||panel||invOpen||defOpen||treeOpen||cardModalOpen||bldOpen||paused)return;if(cfg.lock!==false&&!locked)requestGamePointerLock(true);if(e.button===2)keys.Guard=true;else if(e.button===0)pressAttack()});
+addEventListener('mousedown',e=>{const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen)||isAnyPvpModalOpen();if(!started||menuOpen||panel||invOpen||defOpen||treeOpen||cardModalOpen||bldOpen||paused)return;if(cfg.lock!==false&&!locked)requestGamePointerLock(true);if(e.button===2)keys.Guard=true;else if(e.button===0)pressAttack()});
 addEventListener('mouseup',e=>{if(e.button===2)keys.Guard=false;else if(e.button===0)releaseAttack()});
 addEventListener('contextmenu',e=>e.preventDefault());
 let mouseX=-1,mouseY=-1;
 addEventListener('mousemove',e=>{
  mouseX=e.clientX;mouseY=e.clientY;
- const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen);
+ const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen)||isAnyPvpModalOpen();
  if(started&&!menuOpen&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&!cardModalOpen&&!bldOpen){
   if(cfg.lock!==false&&!locked)requestGamePointerLock();
   if(locked||noLock||cfg.lock===false||rmb){
@@ -7385,7 +7572,7 @@ addEventListener('mousemove',e=>{
   }
  }
 });
-addEventListener('wheel',e=>{const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen);if(!menuOpen&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&!cardModalOpen&&!bldOpen)dist=Math.min(14,Math.max(3,dist+e.deltaY*.01))});
+addEventListener('wheel',e=>{const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen)||isAnyPvpModalOpen();if(!menuOpen&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&!cardModalOpen&&!bldOpen)dist=Math.min(14,Math.max(3,dist+e.deltaY*.01))});
 // Câmera presa ao mouse (giro infinito 360°). Se o pointer lock não ativar, a borda da tela também gira suavemente.
 let noLock=false;
 document.addEventListener('pointerlockerror',()=>{locked=false;syncCursor()});
@@ -7395,7 +7582,7 @@ document.addEventListener('pointerlockchange',()=>{
  if(locked){noLock=false;mouseX=-1;mouseY=-1}
 });
 window.addEventListener('focus',()=>{
- const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen);
+ const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen)||isAnyPvpModalOpen();
  if(started&&!menuOpen&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&!cardModalOpen&&!bldOpen&&cfg.lock!==false){noLock=false;requestGamePointerLock(true)}
 });
 window.addEventListener('blur',()=>{locked=false;mouseX=-1;mouseY=-1;syncCursor()});
@@ -7628,12 +7815,23 @@ function update(dt){
  else if(pl.state==='roll'){pl.vx=pl.rollDir[0]*10*chillMul;pl.vz=pl.rollDir[1]*10*chillMul}
  else if(pl.state==='dash'){pl.vx=Math.sin(pl.face)*19;pl.vz=Math.cos(pl.face)*19}
  else{pl.vx*=.9;pl.vz*=.9}
- // pulo com tolerância (coyote time e buffer)
+ // pulo com tolerância (coyote time e buffer) ou voo livre no God Mode
  pl.coyote=pl.ground?.1:pl.coyote-dt;
- if(pl.buf>0&&pl.coyote>0&&pl.state==='move'&&pl.stam>=JUMP_COST){pl.vy=10;pl.ground=false;pl.coyote=0;pl.buf=0;pl.stam-=JUMP_COST;pl.idle=0}
  pl.prevY=pl.y;const wasGround=pl.ground,prevVy=pl.vy,prevFace=pl.face;
  const prevFloor=floorAt(pl.x,pl.z,pl.y+.1);
- pl.vy-=28*dt;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pl.y+=pl.vy*dt;collide();
+ if(typeof godMode!=='undefined'&&godMode){
+  const flyUp=!!(keys.Space);
+  const flyDn=!!(keys.KeyC||keys.ControlLeft||keys.ControlRight);
+  const flyBoost=!!(keys.ShiftLeft||keys.ShiftRight);
+  const vSpd=flyBoost?30:18;
+  pl.vy=flyUp?vSpd:(flyDn?-vSpd:0);
+  const hBoost=flyBoost?2.8:1.65;
+  pl.x+=pl.vx*hBoost*dt;pl.z+=pl.vz*hBoost*dt;pl.y+=pl.vy*dt;
+  if(pl.y<floorAt(pl.x,pl.z,pl.y+.1)){pl.y=floorAt(pl.x,pl.z,pl.y+.1);pl.vy=0}
+ }else{
+  if(pl.buf>0&&pl.coyote>0&&pl.state==='move'&&pl.stam>=JUMP_COST){pl.vy=10;pl.ground=false;pl.coyote=0;pl.buf=0;pl.stam-=JUMP_COST;pl.idle=0}
+  pl.vy-=28*dt;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;pl.y+=pl.vy*dt;collide();
+ }
  const f=floorAt(pl.x,pl.z,pl.y+.1);
  const df=f-prevFloor,spdXZ=Math.hypot(pl.vx,pl.vz);
  // Inclinação lateral natural ao fazer curvas correndo
@@ -8626,7 +8824,8 @@ initRecastNav();
 const MP_COLORS=['#2563eb','#dc2626','#16a34a','#d97706'];
 const MP_PREFIX='andarilho3d-';
 const MP_MAX=4;
-const mp={peer:null,isHost:false,code:'',myId:'',name:localStorage.getItem('mp_name')||'Andarilho',color:localStorage.getItem('mp_color')||MP_COLORS[0],conns:new Map(),hostConn:null,peers:new Map(),sendAcc:0,hordeAcc:0,worldAcc:0,lastDefJson:'',active:false};
+function normPvpTeam(t){if(t==='A'||t==='1')return'1';if(t==='B'||t==='2')return'2';if(t==='C'||t==='3')return'3';if(t==='D'||t==='4')return'4';return'1'}
+const mp={peer:null,isHost:false,mode:'pve',team:normPvpTeam(localStorage.getItem('mp_team')),code:'',myId:'',name:localStorage.getItem('mp_name')||'Andarilho',color:localStorage.getItem('mp_color')||MP_COLORS[0],conns:new Map(),hostConn:null,peers:new Map(),sendAcc:0,hordeAcc:0,worldAcc:0,lastDefJson:'',active:false};
 const mpRemoteMeshes=new Map();
 let mpNextEnemyId=1;
 let _peerJsPromise=null,_mpHeroBase=null,_mpHeroLoading=false,_mpHeroWait=[];
@@ -8806,35 +9005,652 @@ function mpRemoveRemote(id){
  const r=mpRemoteMeshes.get(id);if(r){scene.remove(r.g);mpRemoteMeshes.delete(id)}
  mp.peers.delete(id);
 }
+const PVP_TROOPS=[
+ {type:'goblin',name:'Goblin',cost:25,desc:'Rápido, corpo a corpo'},
+ {type:'goblin_shield',name:'Goblin Escudo',cost:45,desc:'Tanque, bloqueia pela frente'},
+ {type:'archer',name:'Arqueiro',cost:50,desc:'Ataca à distância'},
+ {type:'goblin_greatsword',name:'Goblin Espadão',cost:65,desc:'Dano pesado no portão'},
+ {type:'goblin_dual',name:'Goblin Duplo',cost:65,desc:'Veloz, golpe duplo'},
+ {type:'mage_fire',name:'Mago de Fogo',cost:85,desc:'Bolas de fogo à distância'},
+ {type:'mage_ice',name:'Mago de Gelo',cost:85,desc:'Lentidão em área'},
+ {type:'dragon',name:'Dragão',cost:180,desc:'Voador, cospe fogo'},
+ {type:'wolf',name:'Lobo Chefe',cost:220,desc:'Boss brutal contra o castelo'}
+];
+const PVP_TEAM_LABEL={'1':'Eq. 1','2':'Eq. 2','3':'Eq. 3','4':'Eq. 4'};
+const PVP_TEAM_COL={'1':'#ef4444','2':'#38bdf8','3':'#22c55e','4':'#f59e0b'};
+const PVP_BOT_NAMES=['IA Lobo','IA Corvo','IA Urso','IA Falcão'];
+const pvp={ring:[],army:{},sentArmies:new Map(),choices:new Map(),eliminated:new Set(),bots:[],myChoice:'',active:false,islands:new Map(),visitingId:'',homeBackup:null,spectator:false,attackActive:false,attackSpawned:false,attackArmy:{}};
+function pvpCloneDef(src){return JSON.parse(JSON.stringify(src||def||{}))}
+function pvpIslandLevel(d){
+ if(!d)return 0;
+ let s=0;for(const k in d){if(typeof d[k]==='number')s+=d[k]}
+ return s;
+}
+function pvpGetIsland(id){
+ if(!id)id=mp.myId||'local';
+ let isl=pvp.islands.get(id);
+ if(!isl){
+  isl={
+   id,
+   def:pvpCloneDef(typeof def!=='undefined'?def:{}),
+   wallHp:Math.round(typeof wallHp==='number'?wallHp:200),
+   wallMax:Math.round(typeof wallMax==='number'?wallMax:200),
+   gateHp:Math.round(typeof gateHp==='number'?gateHp:250),
+   gateMax:Math.round(typeof gateMax==='number'?gateMax:250),
+   crystalHp:Math.round(typeof crystalHp==='number'?crystalHp:300),
+   crystalMax:Math.round(typeof crystalMax==='number'?crystalMax:300)
+  };
+  pvp.islands.set(id,isl);
+ }
+ return isl;
+}
+function pvpSyncMyIsland(){
+ if(pvp.visitingId)return;
+ const id=mp.myId||'local';
+ const isl=pvpGetIsland(id);
+ isl.def=pvpCloneDef(def);
+ isl.wallHp=Math.round(wallHp);isl.wallMax=Math.round(wallMax);
+ isl.gateHp=Math.round(gateHp);isl.gateMax=Math.round(gateMax);
+ isl.crystalHp=Math.round(crystalHp);isl.crystalMax=Math.round(crystalMax);
+}
+function pvpUpgradeBotsForDay(){
+ const d=Math.max(1,day|0);
+ for(const b of pvp.bots){
+  const isl=pvpGetIsland(b.id);
+  const wLv=Math.min(4,Math.floor(d/2));
+  const bLv=Math.min(4,Math.floor((d+1)/2));
+  const eLv=Math.min(3,Math.floor(d/3));
+  if((isl.def.wall|0)<wLv)isl.def.wall=wLv;
+  if((isl.def.bal|0)<bLv)isl.def.bal=bLv;
+  if((isl.def.forge|0)<eLv)isl.def.forge=eLv;
+  if((isl.def.barracks|0)<eLv)isl.def.barracks=eLv;
+  if((isl.def.market|0)<eLv)isl.def.market=eLv;
+  isl.wallMax=Math.max(isl.wallMax,200+wLv*120);isl.wallHp=isl.wallMax;
+  isl.gateMax=Math.max(isl.gateMax,250+wLv*150);isl.gateHp=isl.gateMax;
+  isl.crystalMax=Math.max(isl.crystalMax,300+wLv*100);isl.crystalHp=isl.crystalMax;
+ }
+ if(mp.active&&mp.mode==='pvp'&&typeof buildPvpArchipelago==='function')buildPvpArchipelago();
+}
+function pvpEnterEnemyIsland(targetId){
+ if(!targetId||targetId===(mp.myId||'local'))return;
+ if(!pvp.visitingId){
+  pvpSyncMyIsland();
+  pvp.homeBackup={
+   def:pvpCloneDef(def),wallHp,wallMax,gateHp,gateMax,crystalHp,crystalMax,
+   px:pl.x,py:pl.y,pz:pl.z,pface:pl.face
+  };
+ }else{
+  const prev=pvpGetIsland(pvp.visitingId);
+  prev.def=pvpCloneDef(def);prev.wallHp=wallHp;prev.wallMax=wallMax;
+  prev.gateHp=gateHp;prev.gateMax=gateMax;prev.crystalHp=crystalHp;prev.crystalMax=crystalMax;
+ }
+ const isl=pvpGetIsland(targetId);
+ pvp.visitingId=targetId;
+ Object.assign(def,pvpCloneDef(isl.def));
+ wallMax=isl.wallMax;wallHp=isl.wallHp;
+ gateMax=isl.gateMax;gateHp=isl.gateHp;
+ crystalMax=isl.crystalMax;crystalHp=isl.crystalHp;
+ if(typeof applyCastleVisuals==='function')applyCastleVisuals();
+ if(typeof syncCastleStructures==='function')syncCastleStructures();
+ if(typeof setCrystalVisible==='function')setCrystalVisible();
+ if(typeof crystalMat!=='undefined'&&crystalMax>0)crystalMat.emissiveIntensity=Math.max(.15,1.8*crystalHp/crystalMax);
+ if(typeof gateGrp!=='undefined')gateGrp.visible=gateHp>0;
+ if(typeof updateDayHud==='function')updateDayHud();
+ const spawnZ=(typeof HELL_Z==='number'?HELL_Z-6:36);
+ pl.x=0;pl.z=spawnZ;pl.y=terrainHeightAt(0,spawnZ);pl.face=Math.PI;
+ const retBtn=$('pvp-return-home');if(retBtn)retBtn.hidden=true;
+ showMsg(`⚔️ Você invadiu a ilha real de ${pvpNameOf(targetId)} (Nv. ${pvpIslandLevel(isl.def)})!`);
+}
+function pvpReturnHomeIsland(reason){
+ if(!pvp.visitingId||!pvp.homeBackup)return;
+ const cur=pvpGetIsland(pvp.visitingId);
+ cur.def=pvpCloneDef(def);cur.wallHp=Math.round(wallHp);cur.wallMax=Math.round(wallMax);
+ cur.gateHp=Math.round(gateHp);cur.gateMax=Math.round(gateMax);
+ cur.crystalHp=Math.round(crystalHp);cur.crystalMax=Math.round(crystalMax);
+ for(const E of enemies){scene.remove(E.g);E.bar.remove()}enemies.length=0;
+ const hb=pvp.homeBackup;
+ Object.assign(def,pvpCloneDef(hb.def));
+ wallMax=hb.wallMax;wallHp=hb.wallHp;
+ gateMax=hb.gateMax;gateHp=hb.gateHp;
+ crystalMax=hb.crystalMax;crystalHp=hb.crystalHp;
+ pl.x=hb.px;pl.y=hb.py;pl.z=hb.pz;pl.face=hb.pface;
+ pvp.visitingId='';pvp.homeBackup=null;pvp.attackActive=false;pvp.attackSpawned=false;pvp.attackArmy={};
+ if(typeof applyCastleVisuals==='function')applyCastleVisuals();
+ if(typeof syncCastleStructures==='function')syncCastleStructures();
+ if(typeof setCrystalVisible==='function')setCrystalVisible();
+ if(typeof crystalMat!=='undefined'&&crystalMax>0)crystalMat.emissiveIntensity=Math.max(.15,1.8*crystalHp/crystalMax);
+ if(typeof gateGrp!=='undefined')gateGrp.visible=gateHp>0;
+ if(typeof updateDayHud==='function')updateDayHud();
+ if(typeof buildPvpArchipelago==='function')buildPvpArchipelago();
+ const retBtn=$('pvp-return-home');if(retBtn)retBtn.hidden=true;
+ showMsg(reason||'🏰 Você retornou à sua própria ilha!');
+}
+const pvpArchipelagoGrp=new T.Group();
+pvpArchipelagoGrp.visible=false;
+scene.add(pvpArchipelagoGrp);
+let _pvpPrevFogFar=null;
+function clearPvpArchipelago(){
+ while(pvpArchipelagoGrp.children.length){pvpArchipelagoGrp.remove(pvpArchipelagoGrp.children[0])}
+ if(_pvpPrevFogFar!==null&&scene.fog&&typeof scene.fog.far==='number'){scene.fog.far=_pvpPrevFogFar;_pvpPrevFogFar=null}
+ pvpArchipelagoGrp.visible=false;
+}
+function makePvpCenterIsland(cx,cz){
+ const g=new T.Group();g.position.set(cx,0,cz);
+ const rockM=new T.MeshStandardMaterial({color:0x4b5563,roughness:.92});
+ const grassM=new T.MeshStandardMaterial({color:0x3f6212,roughness:.9});
+ const stoneM=new T.MeshStandardMaterial({color:0x94a3b8,roughness:.85});
+ const crysM=new T.MeshStandardMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:1.1,roughness:.2});
+ // Base rochosa e platô da ilha central
+ const base=new T.Mesh(new T.CylinderGeometry(20,27,16,12),rockM);base.position.y=-7.5;g.add(base);
+ const top=new T.Mesh(new T.CylinderGeometry(19.5,20.5,2.4,12),grassM);top.position.y=.6;g.add(top);
+ // Anel de ruínas e obelisco central (futuros objetivos PvP)
+ const ring=new T.Mesh(new T.TorusGeometry(6.5,.9,8,20),stoneM);ring.rotation.x=Math.PI/2;ring.position.y=1.9;g.add(ring);
+ const ped=new T.Mesh(new T.CylinderGeometry(3.2,4.2,2.2,8),stoneM);ped.position.y=2.6;g.add(ped);
+ const obelisk=new T.Mesh(new T.OctahedronGeometry(2.4,0),crysM);obelisk.scale.set(1,2.6,1);obelisk.position.y=7.2;g.add(obelisk);
+ const beam=new T.Mesh(new T.CylinderGeometry(.55,.9,46,10,1,true),new T.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false}));
+ beam.position.y=25;g.add(beam);
+ // Árvores ao redor do centro
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4+.3,r=13.5+(i%2)*1.5;
+  const trunk=new T.Mesh(new T.CylinderGeometry(.35,.5,3.2,6),new T.MeshStandardMaterial({color:0x5c3a21}));trunk.position.set(Math.cos(a)*r,3.2,Math.sin(a)*r);g.add(trunk);
+  const pine=new T.Mesh(new T.ConeGeometry(2.1,5.4,7),new T.MeshStandardMaterial({color:0x166534,roughness:.9}));pine.position.set(Math.cos(a)*r,6.6,Math.sin(a)*r);g.add(pine);
+ }
+ if(typeof makeNameSprite==='function'){const lb=makeNameSprite('Ilha Central','#38bdf8');lb.position.y=15.5;lb.scale.set(12,3,1);g.add(lb)}
+ return g;
+}
+let _pvpCastleSrc=null;
+function pvpGetCastleCloneSources(){
+ if(_pvpCastleSrc)return _pvpCastleSrc;
+ const skip=new Set();
+ if(typeof skyDome!=='undefined'&&skyDome)skip.add(skyDome);
+ if(typeof seaMesh!=='undefined'&&seaMesh)skip.add(seaMesh);
+ if(typeof mist!=='undefined'&&mist)skip.add(mist);
+ if(typeof mountainRings!=='undefined'&&Array.isArray(mountainRings))for(const mr of mountainRings)skip.add(mr);
+ if(typeof distantGroup!=='undefined'&&distantGroup)skip.add(distantGroup);
+ if(typeof godRayGrp!=='undefined'&&godRayGrp)skip.add(godRayGrp);
+ if(typeof pvpArchipelagoGrp!=='undefined'&&pvpArchipelagoGrp)skip.add(pvpArchipelagoGrp);
+ if(typeof pl!=='undefined'&&pl&&pl.g)skip.add(pl.g);
+ if(typeof hero!=='undefined'&&hero)skip.add(hero);
+ const dynSet=new Set();
+ if(typeof enemies!=='undefined'&&Array.isArray(enemies))for(const e of enemies)if(e&&e.g)dynSet.add(e.g);
+ if(typeof mpRemoteMeshes!=='undefined'&&mpRemoteMeshes)for(const r of mpRemoteMeshes.values())if(r&&r.g)dynSet.add(r.g);
+ const out=[];
+ for(const ch of scene.children){
+  if(!ch||skip.has(ch)||dynSet.has(ch))continue;
+  if(ch.isLight||ch.isCamera||ch.isSprite||ch.isPoints)continue;
+  if(ch.userData&&ch.userData.noPvpClone)continue;
+  // Evita clonar a própria cópia do herói/grupos de partículas gigantes
+  const n=(ch.name||'').toLowerCase();
+  if(n.includes('sky')||n.includes('sea')||n.includes('cloud')||n.includes('bird'))continue;
+  out.push(ch);
+ }
+ _pvpCastleSrc=out;
+ return out;
+}
+function makePvpDistantCastleIsland(cx,cz,rotY,pInfo){
+ const g=new T.Group();g.position.set(cx,0,cz);g.rotation.y=rotY;
+ const teamKey=normPvpTeam(pInfo&&pInfo.team);
+ const tHex=PVP_TEAM_COL[teamKey]||'#f59e0b';
+ const tCol=new T.Color(tHex);
+ const isl=pInfo?pvpGetIsland(pInfo.id):null;
+ const idf=(isl&&isl.def)||{};
+ const wLv=idf.wall|0,gLv=idf.gate|0,fLv=idf.forge|0,mLv=idf.mine|0,brLv=idf.barracks|0,oilLv=idf.oil|0,spLv=idf.spikes|0;
+ const totLv=pvpIslandLevel(idf);
+ // Mapeia cada grupo original de upgrade/estrutura para aplicar visibilidade real da ilha inimiga
+ const visRules=new Map();
+ if(typeof wallUpg!=='undefined'&&Array.isArray(wallUpg)){
+  for(let i=0;i<wallUpg.length;i++)if(wallUpg[i])visRules.set(wallUpg[i],wLv>i);
+ }
+ if(typeof gateUpg!=='undefined'&&Array.isArray(gateUpg)){
+  for(let i=0;i<gateUpg.length;i++)if(gateUpg[i])visRules.set(gateUpg[i],gLv>i);
+ }
+ if(typeof forgeGrp!=='undefined'&&forgeGrp)visRules.set(forgeGrp,fLv>0);
+ if(typeof mineGrp!=='undefined'&&mineGrp)visRules.set(mineGrp,mLv>0);
+ if(typeof barracksGrp!=='undefined'&&barracksGrp)visRules.set(barracksGrp,brLv>0);
+ if(typeof oilFrame!=='undefined'&&oilFrame)visRules.set(oilFrame,oilLv>0);
+ if(typeof spikeTrap!=='undefined'&&spikeTrap)visRules.set(spikeTrap,spLv>0);
+ if(typeof gateGrp!=='undefined'&&gateGrp)visRules.set(gateGrp,!isl||isl.gateHp>0);
+ if(typeof crystalGrp!=='undefined'&&crystalGrp)visRules.set(crystalGrp,!isl||isl.crystalHp>0);
+ // Clona a geometria 3D REAL do castelo e da ilha do jogador
+ const srcs=pvpGetCastleCloneSources();
+ const cloneGrp=new T.Group();
+ for(const src of srcs){
+  try{
+   const cl=src.clone(true);
+   if(visRules.has(src))cl.visible=visRules.get(src);
+   cloneGrp.add(cl);
+  }catch(e){}
+ }
+ g.add(cloneGrp);
+ // Montanhas nevadas, vila costeira e farol no fundo de cada castelo (rotacionadas para fora da cruz "+")
+ if(typeof distantGroup!=='undefined'&&distantGroup){
+  try{g.add(distantGroup.clone(true))}catch(e){}
+ }
+ // Farol vertical da equipe + identificação acima da torre principal
+ const beam=new T.Mesh(new T.CylinderGeometry(.55,.85,54,8,1,true),new T.MeshBasicMaterial({color:tCol,transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false}));
+ beam.position.set(0,30,typeof CZ==='number'?CZ:0);g.add(beam);
+ const labelTxt=pInfo?`${pInfo.name} (${PVP_TEAM_LABEL[teamKey]||'Eq.'}) · Nv.${totLv}`:'Ilha Vazia';
+ if(typeof makeNameSprite==='function'){
+  const lb=makeNameSprite(labelTxt,tHex);
+  lb.position.set(0,34,typeof CZ==='number'?CZ:0);lb.scale.set(18,4.5,1);
+  g.add(lb);
+ }
+ return g;
+}
+function makePvpLiteCastleIsland(cx,cz,rotY,pInfo){
+ const g=new T.Group();g.position.set(cx,0,cz);g.rotation.y=rotY;
+ const teamKey=normPvpTeam(pInfo&&pInfo.team);
+ const tHex=PVP_TEAM_COL[teamKey]||'#f59e0b';
+ const tCol=new T.Color(tHex);
+ const isl=pInfo?pvpGetIsland(pInfo.id):null;
+ const idf=(isl&&isl.def)||{};
+ const wLv=idf.wall|0,totLv=pvpIslandLevel(idf);
+ const wallM=new T.MeshStandardMaterial({color:wLv>=2?0x64748b:0x94a3b8,roughness:.85});
+ const roofM=new T.MeshStandardMaterial({color:tCol,roughness:.65});
+ const cliff=new T.Mesh(new T.CylinderGeometry(34,44,22,10),new T.MeshStandardMaterial({color:0x475569,roughness:.92}));cliff.position.y=-10;g.add(cliff);
+ const top=new T.Mesh(new T.CylinderGeometry(33.5,34.5,2,10),new T.MeshStandardMaterial({color:0x365314,roughness:.92}));top.position.y=.8;g.add(top);
+ const wallH=7+Math.min(4,wLv)*1.3,wallY=2+wallH/2;
+ const wGeo=new T.BoxGeometry(28,wallH,2.4);
+ for(const sz of[-13,13]){const m=new T.Mesh(wGeo,wallM);m.position.set(0,wallY,sz);g.add(m)}
+ const wSGeo=new T.BoxGeometry(2.4,wallH,28);
+ for(const sx of[-13,13]){const m=new T.Mesh(wSGeo,wallM);m.position.set(sx,wallY,0);g.add(m)}
+ const keep=new T.Mesh(new T.BoxGeometry(10,12+wLv,10),wallM);keep.position.set(0,7.5+wLv*.5,-2);g.add(keep);
+ const kRoof=new T.Mesh(new T.ConeGeometry(8,6,4),roofM);kRoof.rotation.y=Math.PI/4;kRoof.position.set(0,16.5+wLv,-2);g.add(kRoof);
+ const beam=new T.Mesh(new T.CylinderGeometry(.55,.85,50,8,1,true),new T.MeshBasicMaterial({color:tCol,transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false}));beam.position.set(0,28,-2);g.add(beam);
+ const labelTxt=pInfo?`${pInfo.name} (${PVP_TEAM_LABEL[teamKey]||'Eq.'}) · Nv.${totLv}`:'Ilha Vazia';
+ if(typeof makeNameSprite==='function'){const lb=makeNameSprite(labelTxt,tHex);lb.position.set(0,32,-2);lb.scale.set(17,4,1);g.add(lb)}
+ return g;
+}
+function buildPvpArchipelago(){
+ clearPvpArchipelago();
+ if(!mp.active||mp.mode!=='pvp')return;
+ if(typeof applyFog==='function')applyFog();
+ const useLite=(typeof cfg!=='undefined'&&cfg.pvpdist==='lite');
+ // Formato geográfico em "+" orientado pela FRENTE do castelo (+Z, lado do portão/portal):
+ // sua ilha fica no braço (0,0,0), a pequena Ilha Central em (0,0,+108) e as 3 ilhas adversárias nos braços oposto, oeste e leste.
+ pvpArchipelagoGrp.add(makePvpCenterIsland(0,108));
+ const others=pvpAllPlayers().filter(p=>!p.isMe);
+ const arms=[
+  {x:0,z:216,rot:Math.PI},
+  {x:-108,z:108,rot:Math.PI/2},
+  {x:108,z:108,rot:-Math.PI/2}
+ ];
+ const count=Math.min(3,others.length);
+ for(let i=0;i<count;i++){
+  const a=arms[i];
+  pvpArchipelagoGrp.add(useLite?makePvpLiteCastleIsland(a.x,a.z,a.rot,others[i]):makePvpDistantCastleIsland(a.x,a.z,a.rot,others[i]));
+ }
+ pvpArchipelagoGrp.visible=true;
+}
+function pvpAllPlayers(){
+ const list=[{id:mp.myId||'local',name:mp.name||'Você',color:mp.color||'#38bdf8',team:normPvpTeam(mp.team),host:mp.isHost||!mp.active,isBot:false,isMe:true}];
+ for(const[id,p]of mp.peers){if(!p.isBot)list.push({id,name:p.name||'Amigo',color:p.color||'#38bdf8',team:normPvpTeam(p.team),host:!!p.host,isBot:false,isMe:false})}
+ for(const b of pvp.bots){list.push({id:b.id,name:b.name,color:b.color,team:normPvpTeam(b.team),host:false,isBot:true,isMe:false})}
+ return list;
+}
+function pvpCanEditLobby(){return !mp.active||mp.isHost}
+function pvpAddBot(){
+ if(!pvpCanEditLobby())return;
+ const all=pvpAllPlayers();
+ if(all.length>=MP_MAX){const e=$('pvp-lb-err');if(e)e.textContent='Máximo de 4 jogadores (humanos + IAs).';return}
+ const used=new Set(all.map(x=>x.team));
+ const n=pvp.bots.length+1;
+ const id='bot-'+Date.now().toString(36)+'-'+n;
+ const defTeam=['1','2','3','4'].find(t=>!used.has(t))||String(((all.length)%4)+1);
+ const col=PVP_TEAM_COL[defTeam]||MP_COLORS[all.length%MP_COLORS.length];
+ const name=PVP_BOT_NAMES[(pvp.bots.length)%PVP_BOT_NAMES.length]||('IA '+n);
+ pvp.bots.push({id,name,color:col,team:defTeam,isBot:true});
+ const e=$('pvp-lb-err');if(e)e.textContent='';
+ pvpRenderLobby();
+ if(mp.isHost)mpBroadcastLobby();
+}
+function pvpRemoveBot(id){
+ if(!pvpCanEditLobby())return;
+ pvp.bots=pvp.bots.filter(b=>b.id!==id);
+ pvp.sentArmies.delete(id);
+ pvpRenderLobby();
+ if(mp.isHost)mpBroadcastLobby();
+}
+function pvpSetSlotTeam(id,team){
+ const nt=normPvpTeam(team);
+ if(id===(mp.myId||'local')){mp.team=nt;localStorage.setItem('mp_team',nt)}
+ else{
+  const b=pvp.bots.find(x=>x.id===id);
+  if(b){b.team=nt;b.color=PVP_TEAM_COL[nt]||b.color}
+  else{const p=mp.peers.get(id);if(p&&mp.isHost)p.team=nt}
+ }
+ mpUpdateUI();pvpRenderLobby();
+ if(mp.isHost)mpBroadcastLobby();
+}
+function pvpGenerateBotArmy(round){
+ const a={};
+ a.goblin=Math.max(1,Math.min(5,1+Math.floor(round/2)));
+ if(round>=2)a.archer=Math.min(3,Math.floor(round/2));
+ if(round>=3)a.goblin_shield=Math.min(2,Math.floor((round-1)/2));
+ if(round>=4)a.goblin_greatsword=Math.min(2,Math.floor((round-2)/2));
+ if(round>=5)a.mage_fire=Math.min(2,Math.floor((round-3)/2));
+ if(round>=6)a.mage_ice=Math.min(2,Math.floor((round-4)/2));
+ if(round>=7)a.dragon=1;
+ if(round>=10)a.wolf=1;
+ return a;
+}
+function pvpTickBotsForNight(){
+ for(const b of pvp.bots){
+  if(pvp.eliminated.has(b.id))continue;
+  pvp.sentArmies.set(b.id,pvpGenerateBotArmy(day));
+ }
+}
+function pvpOpenLobby(){
+ mp.mode='pvp';
+ const m=$('pvp-lobby-modal');if(!m)return;
+ m.hidden=false;m.style.display='flex';
+ const mpM=$('mp-modal');if(mpM)mpM.hidden=true;
+ locked=false;
+ if(typeof document.exitPointerLock==='function')try{document.exitPointerLock()}catch(e){}
+ if(typeof syncCursor==='function')syncCursor();
+ pvpRenderLobby();
+}
+function pvpCloseLobby(){
+ const m=$('pvp-lobby-modal');if(!m)return;
+ m.hidden=true;m.style.display='none';
+ if(typeof syncCursor==='function')syncCursor();
+}
+function pvpValidateStart(){
+ const all=pvpAllPlayers();
+ if(all.length<2)return'Adicione pelo menos 1 IA ou convide 1 amigo (mínimo 2 jogadores).';
+ const teams=new Set(all.map(p=>normPvpTeam(p.team)));
+ if(teams.size<2)return'Escolha pelo menos 2 equipes diferentes (1, 2, 3 ou 4) para iniciar o PvP.';
+ return'';
+}
+function pvpRenderLobby(){
+ const grid=$('pvp-lb-grid'),sub=$('pvp-lb-sub'),ringEl=$('pvp-lb-ring'),copyBtn=$('pvp-lb-copy'),addBtn=$('pvp-lb-add-bot'),startBtn=$('pvp-lb-start');
+ if(!grid)return;
+ const all=pvpAllPlayers();
+ const canEdit=pvpCanEditLobby();
+ if(sub)sub.textContent=`Sala: ${mp.active?(mp.code||'ONLINE'):'LOCAL (Solo/IA)'} · ${all.length}/${MP_MAX} jogadores · Organize nas Equipes 1, 2, 3 e 4`;
+ if(copyBtn)copyBtn.hidden=!(mp.active&&mp.code);
+ if(addBtn){addBtn.disabled=!canEdit||all.length>=MP_MAX;addBtn.style.opacity=addBtn.disabled?'.45':'1'}
+ if(startBtn){startBtn.disabled=!canEdit;startBtn.style.opacity=canEdit?'1':'.55'}
+ pvpSyncRing();
+ const ringTxt=pvp.ring.map(id=>`${pvpNameOf(id)} (Eq.${pvpTeamOf(id)})`+(pvp.bots.some(b=>b.id===id)?' 🤖':'')).join(' → ');
+ if(ringEl)ringEl.textContent=all.length>=2?`Roleta (sentido horário): ${ringTxt} → ↺`:'Roleta (sentido horário): adicione ao menos 2 jogadores.';
+ const groups=['1','2','3','4'];
+ grid.style.gridTemplateColumns='repeat(auto-fit,minmax(175px,1fr))';
+ grid.innerHTML=groups.map(tk=>{
+  const members=all.filter(p=>normPvpTeam(p.team)===tk);
+  const col=PVP_TEAM_COL[tk]||'#94a3b8';
+  const title=`Equipe ${tk}`;
+  const cards=members.length?members.map(p=>{
+   const badge=p.isBot?'🤖 IA':(p.isMe?'Você':(p.host?'Host':'Online'));
+   const dis=(!canEdit&&!p.isMe)?'disabled':'';
+   const rmBtn=(p.isBot&&canEdit)?`<button type="button" data-rm-bot="${p.id}" style="background:#ef444428;border:1px solid #ef444466;color:#fca5a5;border-radius:6px;padding:2px 6px;font-size:.7rem;cursor:pointer">✕</button>`:'';
+   return `<div style="background:#0f172a99;border:1px solid ${col}66;border-radius:8px;padding:7px 8px;display:flex;flex-direction:column;gap:5px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+     <span style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:.82rem"><i style="width:9px;height:9px;border-radius:50%;background:${p.color};display:inline-block"></i>${p.name}</span>
+     <span style="display:flex;align-items:center;gap:4px"><small style="font-size:.68rem;opacity:.78">${badge}</small>${rmBtn}</span>
+    </div>
+    <select data-sel-team="${p.id}" ${dis} style="background:#1e293b;color:#f8fafc;border:1px solid #ffffff28;border-radius:6px;padding:3px 6px;font-size:.74rem">
+     <option value="1" ${p.team==='1'?'selected':''}>Equipe 1</option>
+     <option value="2" ${p.team==='2'?'selected':''}>Equipe 2</option>
+     <option value="3" ${p.team==='3'?'selected':''}>Equipe 3</option>
+     <option value="4" ${p.team==='4'?'selected':''}>Equipe 4</option>
+    </select>
+   </div>`;
+  }).join(''):'<div style="font-size:.74rem;opacity:.55;padding:6px 2px">Vazio</div>';
+  return `<div style="background:#1e293b88;border:1px solid ${col}55;border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:7px">
+   <div style="display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:.84rem;color:${col}"><span>${title}</span><span>${members.length}</span></div>
+   ${cards}
+  </div>`;
+ }).join('');
+ grid.querySelectorAll('[data-rm-bot]').forEach(btn=>{btn.onclick=()=>pvpRemoveBot(btn.getAttribute('data-rm-bot'))});
+ grid.querySelectorAll('[data-sel-team]').forEach(sel=>{sel.onchange=()=>pvpSetSlotTeam(sel.getAttribute('data-sel-team'),sel.value)});
+}
+function pvpArmyCount(obj){let n=0;if(obj)for(const k in obj)n+=(obj[k]|0);return n}
+function pvpTeamOf(id){
+ if(id===mp.myId||id==='local')return normPvpTeam(mp.team);
+ const b=pvp.bots.find(x=>x.id===id);if(b)return normPvpTeam(b.team);
+ const p=mp.peers.get(id);return normPvpTeam(p&&p.team);
+}
+function pvpNameOf(id){
+ if(id===mp.myId||id==='local')return mp.name||'Você';
+ const b=pvp.bots.find(x=>x.id===id);if(b)return b.name;
+ const p=mp.peers.get(id);return(p&&p.name)||'Jogador';
+}
+function pvpSyncRing(){
+ const ids=[mp.myId||'local',...[...mp.peers.keys()].filter(k=>!pvp.bots.some(b=>b.id===k)),...pvp.bots.map(b=>b.id)].filter(Boolean);
+ ids.sort();
+ pvp.ring=ids;
+}
+function pvpGetClockwisePair(myId=mp.myId,round=day){
+ pvpSyncRing();
+ const alive=pvp.ring.filter(id=>!pvp.eliminated.has(id));
+ if(alive.length<2)return{target:null,attacker:null};
+ const myTeam=pvpTeamOf(myId);
+ const enemiesList=alive.filter(id=>id!==myId&&(myTeam==='ffa'||pvpTeamOf(id)!==myTeam));
+ if(!enemiesList.length)return{target:null,attacker:null};
+ const idx=((round-1)%enemiesList.length+enemiesList.length)%enemiesList.length;
+ const target=enemiesList[idx];
+ let attacker=null;
+ for(const id of alive){
+  if(id===myId)continue;
+  const t=pvpTeamOf(id);
+  const his=alive.filter(x=>x!==id&&(t==='ffa'||pvpTeamOf(x)!==t));
+  if(his.length&&his[((round-1)%his.length+his.length)%his.length]===myId){attacker=id;break}
+ }
+ return{target,attacker};
+}
+function pvpUpdateHud(){
+ const hud=$('pvp-hud');if(!hud)return;
+ const show=mp.active&&mp.mode==='pvp';
+ hud.hidden=!show;
+ if(!show)return;
+ const pair=pvpGetClockwisePair();
+ const tName=pair.target?pvpNameOf(pair.target):'—';
+ const aName=pair.attacker?pvpNameOf(pair.attacker):'—';
+ const n=pvpArmyCount(pvp.army);
+ const el=$('pvp-hud-txt');
+ const specTag=pvp.spectator?'👁️ ESPECTADOR · ':'';
+ if(el)el.textContent=`${specTag}⚔️ PvP · Noite ${day} · ${PVP_TEAM_LABEL[mp.team]||'FFA'} · Alvo: ${tName} · Defende de: ${aName} · Exército: ${n}`;
+}
+function pvpRenderArmyModal(){
+ const list=$('pvp-army-list'),sub=$('pvp-army-sub'),gEl=$('pvp-army-gold'),sum=$('pvp-army-summary');
+ if(!list)return;
+ const pair=pvpGetClockwisePair();
+ if(sub)sub.textContent=pair.target?`Alvo da roleta (Noite ${day}): ${pvpNameOf(pair.target)} (${PVP_TEAM_LABEL[pvpTeamOf(pair.target)]||'FFA'})`:'Aguardando adversários...';
+ if(gEl)gEl.textContent=Math.round(gold)+' ouro';
+ if(sum)sum.textContent=`Total pronto no portal: ${pvpArmyCount(pvp.army)} tropas`;
+ list.innerHTML=PVP_TROOPS.map(tr=>{
+  const c=pvp.army[tr.type]|0;
+  return `<div class="bld-row"><div class="b-info"><div class="b-name">${tr.name} <span class="q-badge">${c}×</span></div><div class="b-sub">${tr.desc} · ${tr.cost} ouro</div></div><div style="display:flex;gap:6px"><button type="button" class="mbtn" data-pvp-add="${tr.type}" style="padding:5px 10px;font-size:.8rem">+1 (${tr.cost}o)</button></div></div>`;
+ }).join('');
+ list.querySelectorAll('[data-pvp-add]').forEach(btn=>{
+  btn.onclick=()=>{
+   const tp=btn.getAttribute('data-pvp-add');
+   const tr=PVP_TROOPS.find(x=>x.type===tp);if(!tr)return;
+   if(gold<tr.cost){showMsg('Ouro insuficiente para recrutar '+tr.name+'!');return}
+   gold-=tr.cost;pvp.army[tp]=(pvp.army[tp]|0)+1;
+   pvpRenderArmyModal();pvpUpdateHud();updateDayHud();
+  };
+ });
+}
+function pvpOpenArmyModal(){
+ if(!mp.active||mp.mode!=='pvp'){showMsg('O Exército de Invasão está disponível apenas no modo PvP.');return}
+ const m=$('pvp-army-modal');if(!m)return;
+ m.hidden=false;m.style.display='flex';locked=false;
+ if(typeof document.exitPointerLock==='function')try{document.exitPointerLock()}catch(e){}
+ if(typeof syncCursor==='function')syncCursor();
+ pvpRenderArmyModal();
+}
+function pvpCloseArmyModal(){
+ const m=$('pvp-army-modal');if(!m)return;
+ m.hidden=true;m.style.display='none';
+ if(typeof syncCursor==='function')syncCursor();
+}
+function pvpSendArmy(){
+ const msg={t:'pvpArmy',id:mp.myId,army:{...pvp.army},day};
+ pvp.sentArmies.set(mp.myId,{...pvp.army});
+ if(mp.isHost)mpBroadcast(msg);
+ else if(mp.hostConn&&mp.hostConn.open)try{mp.hostConn.send(msg)}catch(e){}
+ showMsg(`Exército confirmado (${pvpArmyCount(pvp.army)} tropas) pronto no Portal!`);
+ pvpCloseArmyModal();pvpUpdateHud();
+}
+function pvpOpenChoiceModal(){
+ if(!mp.active||mp.mode!=='pvp')return;
+ const m=$('pvp-choice-modal');if(!m)return;
+ const pair=pvpGetClockwisePair();
+ const atkSub=$('pvp-ch-atk-sub'),defSub=$('pvp-ch-def-sub');
+ if(atkSub)atkSub.textContent=pair.target?`Invadir ${pvpNameOf(pair.target)} com ${pvpArmyCount(pvp.army)} tropas`:'Sem alvo';
+ if(defSub)defSub.textContent=pair.attacker?`Proteger contra ${pvpNameOf(pair.attacker)}`:'Proteger seu castelo';
+ m.hidden=false;m.style.display='flex';locked=false;
+ if(typeof document.exitPointerLock==='function')try{document.exitPointerLock()}catch(e){}
+ if(typeof syncCursor==='function')syncCursor();
+}
+function pvpCheckAttackEnd(){
+ if(!mp.active||mp.mode!=='pvp'||!pvp.attackActive||!pvp.visitingId||!pvp.attackSpawned)return;
+ const alive=enemies.filter(e=>e&&e.state!=='dead').length;
+ if(alive<=0){
+  pvpReturnHomeIsland('Seu exército acabou! Você retornou ao seu castelo.');
+ }
+}
+function pvpChoose(choice){
+ const pair=pvpGetClockwisePair();
+ if(choice==='attack'&&pvpArmyCount(pvp.army)<=0){
+  showMsg('Recrute pelo menos 1 tropa no Exército (G) antes de atacar pelo portal!');
+  return;
+ }
+ pvp.myChoice=choice;
+ pvp.choices.set(mp.myId,choice);
+ const m=$('pvp-choice-modal');if(m){m.hidden=true;m.style.display='none'}
+ if(typeof syncCursor==='function')syncCursor();
+ const cMsg={t:'pvpChoice',id:mp.myId,choice,day};
+ if(mp.isHost)mpBroadcast(cMsg);
+ else if(mp.hostConn&&mp.hostConn.open)try{mp.hostConn.send(cMsg)}catch(e){}
+ if(choice==='attack'){
+  if(typeof pvpUpgradeBotsForDay==='function')pvpUpgradeBotsForDay();
+  pvp.attackArmy={...pvp.army};
+  pvp.attackActive=true;
+  pvp.attackSpawned=false;
+  pvpSendArmy();
+  pvp.army={};
+  pvpUpdateHud();
+  showMsg(`⚔️ Você entrou no portal para atacar ${pair.target?pvpNameOf(pair.target):'o adversário'}!`);
+  if(pair.target&&typeof pvpEnterEnemyIsland==='function')pvpEnterEnemyIsland(pair.target);
+ }else{
+  pvp.attackActive=false;
+  pvp.attackSpawned=false;
+  pvp.attackArmy={};
+  pvpSendArmy();
+  pvp.army={};
+  pvpUpdateHud();
+  const retBtn=$('pvp-return-home');if(retBtn)retBtn.hidden=true;
+  showMsg(`🛡️ Você ficou para defender seu castelo! Seu exército foi atacar ${pair.target?pvpNameOf(pair.target):'o adversário'}.`);
+ }
+ beginNightSpawn(null,false);
+}
+function pvpSpawnIncomingArmy(hZ){
+ if(typeof pvpUpgradeBotsForDay==='function')pvpUpgradeBotsForDay();
+ if(typeof pvpTickBotsForNight==='function')pvpTickBotsForNight();
+ const rx=()=>((Math.random()-.5)*18),rz=()=>hZ-2.5-Math.random()*7.5;
+ let total=0;
+ if(pvp.myChoice==='attack'&&pvp.visitingId){
+  const atk=pvp.attackArmy||{};
+  for(const type in atk){
+   const qty=atk[type]|0;
+   for(let i=0;i<qty;i++){
+    mpSpawnEnemyByType(type,rx(),rz(),++mpNextEnemyId);
+    total++;
+   }
+  }
+  pvp.attackSpawned=true;
+  if(total>0)showMsg(`⚔️ Invasão em ${pvpNameOf(pvp.visitingId)}: ${total} tropas em campo! Só volta ao acabar o exército, morrer ou destruir o cristal.`);
+  else{
+   showMsg('Você entrou sem tropas no exército — retornando ao seu castelo.');
+   pvpReturnHomeIsland('Seu exército acabou! Você retornou ao seu castelo.');
+  }
+  return;
+ }
+ const pair=pvpGetClockwisePair();
+ const inc=pair.attacker?pvp.sentArmies.get(pair.attacker):null;
+ if(inc){
+  for(const type in inc){
+   const qty=inc[type]|0;
+   for(let i=0;i<qty;i++){
+    mpSpawnEnemyByType(type,rx(),rz(),++mpNextEnemyId);
+    total++;
+   }
+  }
+ }
+ if(total>0)showMsg(`PvP Noite ${day}: ${total} tropas enviadas por ${pvpNameOf(pair.attacker)}!`);
+ else showMsg(`PvP Noite ${day}: ${pair.attacker?pvpNameOf(pair.attacker):'Adversário'} não enviou tropas nesta noite!`);
+}
+function mpPickNearestHero(ex,ez){
+ const myAlive=pl.state!=='dead'&&!(typeof pvp!=='undefined'&&pvp.spectator);
+ let best={isRemote:false,id:mp.myId,x:pl.x,y:pl.y,z:pl.z,alive:myAlive,d:Math.hypot(pl.x-ex,pl.z-ez)};
+ if(typeof mp==='undefined'||!mp.active||!mp.isHost)return best;
+ if(mp.mode==='pvp')return best;
+ for(const[id,r]of mpRemoteMeshes){
+  if(!r||r.state==='dead')continue;
+  const dd=Math.hypot(r.tx-ex,r.tz-ez);
+  if(!best.alive||dd<best.d){best={isRemote:true,id,r,x:r.tx,y:r.ty,z:r.tz,alive:true,d:dd}}
+ }
+ return best;
+}
+function mpDamageRemoteHero(id,dmg,fx,fz,owner){
+ const conn=mp.conns.get(id);
+ if(conn&&conn.open){
+  try{conn.send({t:'hitPl',dmg:Math.round(dmg),fx:+fx.toFixed(2),fz:+fz.toFixed(2),eType:owner&&owner.type||''})}catch(e){}
+ }
+}
+function mpBroadcastLobby(){
+ if(!mp.isHost)return;
+ const players=[{id:mp.myId,name:mp.name,color:mp.color,team:mp.team,host:true}];
+ for(const[id,p]of mp.peers){if(!p.isBot)players.push({id,name:p.name||'Amigo',color:p.color||MP_COLORS[1],team:p.team||'ffa',host:false})}
+ mpBroadcast({t:'pvpLobby',mode:mp.mode,players,bots:pvp.bots});
+}
 function mpUpdateUI(){
  const active=mp.active;
  const setup=$('mp-lobby-setup'),act=$('mp-lobby-active'),hud=$('mp-hud');
+ const isPvp=mp.mode==='pvp';
+ if($('mp-mode-pve'))$('mp-mode-pve').classList.toggle('pri',!isPvp);
+ if($('mp-mode-pvp'))$('mp-mode-pvp').classList.toggle('pri',isPvp);
+ if($('mp-team-row'))$('mp-team-row').hidden=!isPvp;
+ if($('mp-modal-title'))$('mp-modal-title').textContent=isPvp?'PvP · 2 a 4 jogadores (Roleta)':'Co-op até 4 jogadores';
+ if($('mp-modal-sub'))$('mp-modal-sub').textContent=isPvp?'Cada jogador gerencia sua ilha, monta um exército e escolhe Atacar ou Defender toda noite.':'WebRTC (PeerJS) · Co-op com horda e castelo compartilhados.';
  if(setup)setup.hidden=active;
  if(act)act.hidden=!active;
  if($('mp-room-code'))$('mp-room-code').textContent=mp.code||'----';
  const count=1+mp.peers.size;
- if(hud){hud.hidden=!active;$('mp-hud-code').textContent=mp.code||'----';$('mp-hud-count').textContent=String(count)}
+ if(hud){hud.hidden=!active||isPvp;$('mp-hud-code').textContent=mp.code||'----';$('mp-hud-count').textContent=String(count)}
+ pvpUpdateHud();
  const list=$('mp-player-list');if(!list)return;
- let html=`<div class="mp-p"><span><i class="mp-dot" style="background:${mp.color}"></i>${mp.name} ${mp.isHost?'(Host)':''}</span><span>Você</span></div>`;
- for(const[id,p]of mp.peers)html+=`<div class="mp-p"><span><i class="mp-dot" style="background:${p.color||'#38bdf8'}"></i>${p.name||'Amigo'}</span><span>${p.host?'Host':'Online'}</span></div>`;
+ let html=`<div class="mp-p"><span><i class="mp-dot" style="background:${mp.color}"></i>${mp.name} ${mp.isHost?'(Host)':''}</span><span>${isPvp?(PVP_TEAM_LABEL[mp.team]||'FFA'):'Você'}</span></div>`;
+ for(const[id,p]of mp.peers)html+=`<div class="mp-p"><span><i class="mp-dot" style="background:${p.color||'#38bdf8'}"></i>${p.name||'Amigo'}</span><span>${isPvp?(PVP_TEAM_LABEL[p.team]||'FFA'):(p.host?'Host':'Online')}</span></div>`;
  list.innerHTML=html;
 }
 function mpApplySnapshot(id,st){
  if(!id||id===mp.myId||!st)return;
  let p=mp.peers.get(id);
- if(!p){p={id,name:st.name||'Amigo',color:st.color||MP_COLORS[1],host:!!st.host};mp.peers.set(id,p);mpUpdateUI()}
+ if(!p){p={id,name:st.name||'Amigo',color:st.color||MP_COLORS[1],team:st.team||'ffa',host:!!st.host};mp.peers.set(id,p);mpUpdateUI()}
+ else if(st.team&&p.team!==st.team){p.team=st.team;mpUpdateUI()}
  let r=mpRemoteMeshes.get(id);
  if(!r){r=makeRemoteHero(p.name,p.color);mpRemoteMeshes.set(id,r)}
  r.tx=+st.x||0;r.ty=+st.y||0;r.tz=+st.z||0;r.tface=+st.face||0;r.state=st.state||'move';
  r.tspd=+st.spd||0;r.tstair=+st.stair||0;r.tact=st.act||'';
+ if(typeof mp!=='undefined'&&mp.mode==='pvp'&&r.g)r.g.visible=false;
+ else if(r.g)r.g.visible=true;
 }
-function mpMyState(){return{id:mp.myId,name:mp.name,color:mp.color,host:mp.isHost,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),face:+pl.face.toFixed(2),state:pl.state||'move',spd:+(pl.run||0).toFixed(2),stair:+(pl.stair||0).toFixed(2),act:(typeof heroRig!=='undefined'&&heroRig&&heroRig.active)||'',hp:Math.round(pl.hp),max:Math.round(pl.max)}}
+function mpMyState(){return{id:mp.myId,name:mp.name,color:mp.color,team:mp.team,host:mp.isHost,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),face:+pl.face.toFixed(2),state:pl.state||'move',spd:+(pl.run||0).toFixed(2),stair:+(pl.stair||0).toFixed(2),act:(typeof heroRig!=='undefined'&&heroRig&&heroRig.active)||'',hp:Math.round(pl.hp),max:Math.round(pl.max)}}
 function mpBroadcast(msg,skipId=''){
  for(const[id,c]of mp.conns)if(id!==skipId&&c.open)try{c.send(msg)}catch(e){}
 }
 function mpLeaveRoom(){
+ if(pvp.visitingId&&typeof pvpReturnHomeIsland==='function')pvpReturnHomeIsland();
  if(mp.peer){try{mp.peer.destroy()}catch(e){}}
  mp.peer=null;mp.hostConn=null;mp.conns.clear();mp.isHost=false;mp.active=false;mp.code='';mp.myId='';mp.lastDefJson='';
+ pvp.sentArmies.clear();pvp.choices.clear();pvp.eliminated.clear();pvp.islands.clear();
+ pvp.spectator=false;pvp.attackActive=false;pvp.attackSpawned=false;pvp.attackArmy={};pvp.visitingId='';pvp.homeBackup=null;pvp.myChoice='';
+ if(typeof clearPvpArchipelago==='function')clearPvpArchipelago();
+ const retBtn=$('pvp-return-home');if(retBtn)retBtn.hidden=true;
  for(const id of [...mpRemoteMeshes.keys()])mpRemoveRemote(id);
  mpUpdateUI();mpSetStatus('');
 }
@@ -8851,14 +9667,22 @@ async function mpHostRoom(){
   if(mp.conns.size>=MP_MAX-1){conn.on('open',()=>{conn.send({t:'full'});setTimeout(()=>conn.close(),200)});return}
   conn.on('open',()=>{
    mp.conns.set(conn.peer,conn);
-   conn.send({t:'welcome',hostId:mp.myId});
+   conn.send({t:'welcome',hostId:mp.myId,mode:mp.mode});
    conn.send(mpWorldSnapshot());
+   mpBroadcastLobby();
    mpUpdateUI();
   });
   conn.on('data',d=>{
    if(!d||!d.t)return;
    if(d.t==='st'){mpApplySnapshot(conn.peer,d.s);mpBroadcast({t:'st',id:conn.peer,s:d.s},conn.peer)}
+   else if(d.t==='pvpArmy'){pvp.sentArmies.set(d.id||conn.peer,d.army||{});mpBroadcast(d,conn.peer);pvpUpdateHud()}
+   else if(d.t==='pvpChoice'){pvp.choices.set(d.id||conn.peer,d.choice);mpBroadcast(d,conn.peer)}
    else if(d.t==='reqNight'){
+    if(mp.mode==='pvp'){
+     mpBroadcast({t:'pvpOpenChoice',day});
+     pvpOpenChoiceModal();
+     return;
+    }
     if(phase==='day'&&!nightDelayT){
      const picked=pickThree(COMBAT_CARDS)[0];
      activeCombatCard=picked;pendingNightCard=picked;nightDelayT=2.2;
@@ -8867,6 +9691,7 @@ async function mpHostRoom(){
      mpBroadcast(mpWorldSnapshot());
     }
    }else if(d.t==='defSync'&&d.def&&typeof d.def==='object'){
+    if(mp.mode==='pvp')return;
     let changed=false;
     for(const k in d.def){
      if(typeof d.def[k]==='number'&&(typeof def[k]!=='number'||d.def[k]>def[k])){def[k]=d.def[k];changed=true}
@@ -8915,6 +9740,12 @@ async function mpJoinRoom(rawCode){
   conn.on('data',d=>{
    if(!d||!d.t)return;
    if(d.t==='full'){mpSetStatus('Sala cheia (máximo 4 jogadores).',true);mpLeaveRoom()}
+   else if(d.t==='welcome'&&d.mode){mp.mode=d.mode;mpUpdateUI()}
+   else if(d.t==='pvpLobby'){mp.mode=d.mode||mp.mode;if(Array.isArray(d.players)){for(const pl2 of d.players){if(pl2.id&&pl2.id!==mp.myId)mp.peers.set(pl2.id,pl2)}}if(Array.isArray(d.bots))pvp.bots=d.bots;mpUpdateUI();if($('pvp-lobby-modal')&&!$('pvp-lobby-modal').hidden)pvpRenderLobby()}
+   else if(d.t==='pvpArmy'){pvp.sentArmies.set(d.id,d.army||{});pvpUpdateHud()}
+   else if(d.t==='pvpChoice'){pvp.choices.set(d.id,d.choice)}
+   else if(d.t==='pvpOpenChoice'){if(typeof d.day==='number')day=d.day;pvpOpenChoiceModal()}
+   else if(d.t==='hitPl'){if(typeof hurtPlayer==='function')hurtPlayer(d.dmg||10,d.fx||0,d.fz||0,null)}
    else if(d.t==='st')mpApplySnapshot(d.id,d.s);
    else if(d.t==='leave'){mpRemoveRemote(d.id);mpUpdateUI()}
    else if(d.t==='world')mpApplyWorld(d);
@@ -8928,22 +9759,27 @@ async function mpJoinRoom(rawCode){
 }
 function updateMultiplayer(dt){
  for(const[,r]of mpRemoteMeshes){
+  if(mp.active&&mp.mode==='pvp'){r.g.visible=false;continue}
+  r.g.visible=true;
   const k=Math.min(1,14*dt);
+  const ky=Math.min(1,20*dt);
   const dx=r.tx-r.g.position.x,dz=r.tz-r.g.position.z;
   const spd=typeof r.tspd==='number'?r.tspd:Math.hypot(dx,dz)/Math.max(.001,dt);
-  r.g.position.x+=dx*k;r.g.position.y+=(r.ty-r.g.position.y)*k;r.g.position.z+=dz*k;
+  r.g.position.x+=dx*k;r.g.position.y+=(r.ty-r.g.position.y)*ky;r.g.position.z+=dz*k;
   r.g.rotation.y+=ang(r.g.rotation.y,r.tface)*k;
   if(r.glb){
-   r.glb.mixer.update(dt);
    const a=r.glb.acts;
-   const stair=Math.abs(r.tstair||0)>.18;
-   const exact=r.tact&&a[r.tact]?a[r.tact]:null;
+   const stair=Math.abs(r.tstair||0)>.14||r.tact==='run_upstairs';
+   const isAction=r.tact==='front_kick_02'||r.tact==='defeat_03';
+   const exact=isAction&&a[r.tact]?a[r.tact]:null;
    const want=r.state==='dead'?(a._dead||a.defeat_03||a._idle):
     (exact?exact:
     (stair&&a._stair?a._stair:
-    (spd>3.0?(a._run||a._walk||a._idle):
+    (spd>2.6?(a._run||a._walk||a._idle):
     (spd>.35?(a._walk||a._run||a._idle):a._idle))));
-   if(want&&r.curAct!==want){if(r.curAct)r.curAct.fadeOut(.14);want.reset().fadeIn(.14).play();r.curAct=want}
+   const spdMul=stair?Math.max(.85,Math.min(1.4,spd/2.6)):(want===a._run?Math.max(.7,Math.min(1.9,spd/4.2)):(want===a._walk?Math.max(.75,Math.min(1.8,spd/1.2)):1));
+   r.glb.mixer.update(dt*spdMul);
+   if(want&&r.curAct!==want){if(r.curAct)r.curAct.fadeOut(.12);want.reset().fadeIn(.12).play();r.curAct=want}
   }else if(r.state==='dead'){r.b.rotation.x+=(-1.45-r.b.rotation.x)*k;r.b.position.y+=(.32-r.b.position.y)*k}
   else if(r.state==='roll'){r.b.rotation.x+=dt*11;r.b.position.y+=(.58-r.b.position.y)*k}
   else{
@@ -8955,6 +9791,12 @@ function updateMultiplayer(dt){
   }
  }
  if(!mp.active)return;
+ if(mp.mode==='pvp'){
+  if(typeof pvpCheckAttackEnd==='function')pvpCheckAttackEnd();
+  mp.sendAcc+=dt;
+  if(mp.sendAcc>=.35){mp.sendAcc=0;const s=mpMyState();if(mp.isHost)mpBroadcast({t:'st',id:mp.myId,s});else if(mp.hostConn&&mp.hostConn.open)try{mp.hostConn.send({t:'st',id:mp.myId,s})}catch(e){}}
+  return;
+ }
  if(!mp.isHost){
   for(const E of enemies){
    if(typeof E.mpTx==='number'&&E.state!=='dead'){
@@ -8993,18 +9835,50 @@ function updateMultiplayer(dt){
 }
 (function initMpUI(){
  const nameIn=$('mp-name');if(nameIn){nameIn.value=mp.name;nameIn.oninput=()=>{mp.name=nameIn.value.trim().slice(0,16)||'Andarilho';localStorage.setItem('mp_name',mp.name)}}
+ const teamSel=$('mp-team-sel');if(teamSel){teamSel.value=mp.team;teamSel.onchange=()=>{mp.team=teamSel.value;localStorage.setItem('mp_team',mp.team);mpUpdateUI();if(mp.isHost)mpBroadcastLobby()}}
  const sw=$('mp-swatches');
  if(sw){
   MP_COLORS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='mp-sw'+(c===mp.color?' act':'');b.style.background=c;b.onclick=()=>{mp.color=c;localStorage.setItem('mp_color',c);sw.querySelectorAll('.mp-sw').forEach(x=>x.classList.toggle('act',x===b))};sw.appendChild(b)});
  }
- const openMp=()=>{$('mp-modal').hidden=false;mpUpdateUI()};
+ const openMp=(mode)=>{if(mode)mp.mode=mode;$('mp-modal').hidden=false;mpUpdateUI()};
  const closeMp=()=>{$('mp-modal').hidden=true};
- if($('mm-mp'))$('mm-mp').onclick=openMp;
+ if($('mm-mp'))$('mm-mp').onclick=()=>openMp('pve');
+ if($('mm-pvp'))$('mm-pvp').onclick=pvpOpenLobby;
+ if($('mp-mode-pve'))$('mp-mode-pve').onclick=()=>{mp.mode='pve';mpUpdateUI();if(mp.isHost)mpBroadcastLobby()};
+ if($('mp-mode-pvp'))$('mp-mode-pvp').onclick=()=>{mp.mode='pvp';mpUpdateUI();if(mp.isHost)mpBroadcastLobby()};
  if($('mp-close-btn'))$('mp-close-btn').onclick=closeMp;
  if($('mp-host-btn'))$('mp-host-btn').onclick=mpHostRoom;
  if($('mp-join-btn'))$('mp-join-btn').onclick=()=>mpJoinRoom($('mp-code-in').value);
  if($('mp-leave-btn'))$('mp-leave-btn').onclick=mpLeaveRoom;
- if($('mp-play-btn'))$('mp-play-btn').onclick=()=>{closeMp();if(menuOpen){if($('mm-new'))$('mm-new').click()}};
+ if($('mp-play-btn'))$('mp-play-btn').onclick=()=>{closeMp();if(mp.mode==='pvp'){pvpOpenLobby();return}if(menuOpen){if($('mm-new'))$('mm-new').click()}pvpUpdateHud()};
+ if($('pvp-lb-add-bot'))$('pvp-lb-add-bot').onclick=pvpAddBot;
+ if($('pvp-lb-copy'))$('pvp-lb-copy').onclick=()=>{if(mp.code&&navigator.clipboard)navigator.clipboard.writeText(mp.code);showMsg('Código copiado: '+mp.code)};
+ if($('pvp-lb-back'))$('pvp-lb-back').onclick=pvpCloseLobby;
+ if($('pvp-lb-online'))$('pvp-lb-online').onclick=()=>{pvpCloseLobby();openMp('pvp')};
+ if($('pvp-lb-start'))$('pvp-lb-start').onclick=()=>{
+  const err=pvpValidateStart();
+  const el=$('pvp-lb-err');if(el)el.textContent=err;
+  if(err)return;
+  mp.mode='pvp';
+  if(!mp.active){mp.active=true;mp.isHost=true;mp.myId='local';mp.code='LOCAL'}
+  pvpCloseLobby();
+  if(menuOpen){if($('mm-new'))$('mm-new').click()}
+  if(typeof buildPvpArchipelago==='function')buildPvpArchipelago();
+  pvpUpdateHud();
+ };
+ if($('pvp-army-open'))$('pvp-army-open').onclick=pvpOpenArmyModal;
+ if($('pvp-return-home'))$('pvp-return-home').onclick=pvpReturnHomeIsland;
+ if($('pvp-army-close'))$('pvp-army-close').onclick=pvpCloseArmyModal;
+ if($('pvp-army-clear'))$('pvp-army-clear').onclick=()=>{pvp.army={};pvpRenderArmyModal();pvpUpdateHud()};
+ if($('pvp-army-send'))$('pvp-army-send').onclick=pvpSendArmy;
+ if($('pvp-ch-atk'))$('pvp-ch-atk').onclick=()=>pvpChoose('attack');
+ if($('pvp-ch-def'))$('pvp-ch-def').onclick=()=>pvpChoose('defend');
+ if($('btn-god'))$('btn-god').onclick=()=>{if(typeof toggleGodMode==='function')toggleGodMode()};
+ if($('btn-god-gold'))$('btn-god-gold').onclick=()=>{gold+=1000;if(typeof updateDayHud==='function')updateDayHud();if(typeof setInfo==='function')setInfo();if(typeof showMsg==='function')showMsg('+1000 ouro (teste)!');if(typeof pvpUpdateHud==='function')pvpUpdateHud()};
+ addEventListener('keydown',e=>{
+  if(e.code==='F9'&&!e.repeat){e.preventDefault();if(typeof toggleGodMode==='function')toggleGodMode();return}
+  if(e.code==='KeyG'&&mp.active&&mp.mode==='pvp'&&started&&!menuOpen){const m=$('pvp-army-modal');if(m&&!m.hidden)pvpCloseArmyModal();else pvpOpenArmyModal()}
+ });
 })();
 // ---------- Laço do jogo ----------
 applyStats();pl.hp=pl.max;pl.stam=pl.smax;hud2();updateSkBar();
@@ -9020,6 +9894,7 @@ function loop(now){
   }
  }
  if(menuOpen){yaw+=dt*.08;requestAnimationFrame(loop);return}
+ if(typeof godMode!=='undefined'&&godMode){pl.hp=pl.max;pl.stam=pl.smax}
  if(started&&!panel){update(dt);animate(dt);updateJolt(dt);updateMultiplayer(dt)}
  updateVfx(dt);
  if(typeof updateAtmosphereFx==='function')updateAtmosphereFx(dt,now*.001);
