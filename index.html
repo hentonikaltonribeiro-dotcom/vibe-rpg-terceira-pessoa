@@ -317,7 +317,7 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
 <div id="skbar"></div>
 <div id="interact-prompt" hidden style="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:25;padding:7px 16px;border-radius:999px;background:rgba(10,15,28,.86);border:1.5px solid #f59e0b;color:#f8fafc;font:700 14px system-ui,sans-serif;letter-spacing:.3px;box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap"></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E interagir · 1 Bola de Fogo · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.25.0 · [gemini] suporte completo a joystick com navegacao 2D nos menus, sub-menus em Controles, atalhos dinamicos (#skbar e Exercito), chute completo em todos os herois e IA balanceada · 2026-12-31</div>
+<div id="ver">v0.25.1 · [gemini] menu unico no Select, segurar L3 para correr, defensor fica onde estava, fix camera nos menus e 13 monstros no exercito PvP · 2026-12-31</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p><button class="mbtn pri" id="btn-respawn" hidden style="margin-top:.8rem">Renascer</button></div></div>
 <div id="credits" hidden><div>
@@ -395,7 +395,7 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
 <div id="item-tip" hidden></div>
 <style>
 #forge-modal,#barracks-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#080c14b8;z-index:26}
-#forge-modal[hidden],#barracks-modal[hidden]{display:none!important}
+#forge-modal[hidden],#barracks-modal[hidden],#hub-menu[hidden]{display:none!important}
 .bld-box{width:min(760px,94vw);max-height:min(620px,88vh);display:flex;flex-direction:column;background:linear-gradient(180deg,#181f2e,#101520);border:1px solid #ffffff28;border-radius:14px;padding:16px 18px;color:#e8edf7;box-shadow:0 18px 48px #000a}
 .bld-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;border-bottom:1px solid #ffffff1a;padding-bottom:8px}
 .bld-scroll{overflow-y:auto;flex:1;padding-right:4px;display:flex;flex-direction:column;gap:8px}
@@ -503,7 +503,7 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
    <small style="display:block;text-align:left;color:#fde68a;font-weight:700;margin:10px 0 2px">Mapa de Botões (Xbox / PlayStation)</small>
    <div class="gp-map-grid">
     <div class="gp-map-row"><span>Mover (Caminhar/Correr)</span><span class="gp-map-key">L-Stick</span></div>
-    <div class="gp-map-row"><span>Corrida rápida (Sprint)</span><span class="gp-map-key">L3</span></div>
+    <div class="gp-map-row"><span>Corrida rápida (Sprint)</span><span class="gp-map-key">L3 (segurar)</span></div>
     <div class="gp-map-row"><span>Câmera</span><span class="gp-map-key">R-Stick</span></div>
     <div class="gp-map-row"><span>Pulso do Cristal</span><span class="gp-map-key">R3</span></div>
     <div class="gp-map-row"><span>Atacar / Carregar</span><span class="gp-map-key">RT / R2</span></div>
@@ -518,12 +518,8 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
     <div class="gp-map-row"><span>Onda de Fogo</span><span class="gp-map-key">LB + Y</span></div>
     <div class="gp-map-row"><span>Investida Cortante</span><span class="gp-map-key">LB + A</span></div>
     <div class="gp-map-row"><span>Luz Restauradora</span><span class="gp-map-key">LB + B</span></div>
-    <div class="gp-map-row"><span>Defesas do Castelo</span><span class="gp-map-key">D-Pad ↑</span></div>
-    <div class="gp-map-row"><span>Inventário</span><span class="gp-map-key">D-Pad ↓</span></div>
-    <div class="gp-map-row"><span>Habilidades</span><span class="gp-map-key">D-Pad ←</span></div>
-    <div class="gp-map-row"><span>Atributos</span><span class="gp-map-key">D-Pad →</span></div>
-    <div class="gp-map-row"><span>Exército (PvP)</span><span class="gp-map-key">Select</span></div>
-    <div class="gp-map-row"><span>Pausar / Menu</span><span class="gp-map-key">Start</span></div>
+    <div class="gp-map-row"><span>Menu Único (Todos)</span><span class="gp-map-key">Select</span></div>
+    <div class="gp-map-row"><span>Pausar / Fechar</span><span class="gp-map-key">Start</span></div>
     <div class="gp-map-row"><span>Trocar ilha (Espectador)</span><span class="gp-map-key">Select / LB / RB</span></div>
    </div>
   </div>
@@ -535,6 +531,20 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
  </div>
  <button class="mbtn pri" id="btn-cfg-back" style="margin-top:12px">Voltar</button>
 </div></div>
+<div id="hub-menu" hidden style="position:fixed;inset:0;z-index:34;display:flex;align-items:center;justify-content:center;background:rgba(5,9,18,.76);backdrop-filter:blur(5px)" onclick="if(event.target===this&&typeof closeHubMenu==='function')closeHubMenu()">
+ <div style="width:min(460px,92vw);padding:20px 22px;border-radius:16px;background:#0f172a;border:1.5px solid rgba(251,191,36,.42);box-shadow:0 22px 60px rgba(0,0,0,.72);color:#f8fafc;font-family:system-ui,sans-serif;text-align:center">
+  <h2 style="margin:0 0 4px;font-size:1.25rem;color:#fde68a">Menu do Jogo</h2>
+  <small style="display:block;opacity:.75;margin-bottom:14px">Escolha um menu ou pressione Select / B para fechar</small>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+   <button type="button" class="mbtn" style="padding:11px 10px" onclick="closeHubMenu();if(typeof toggleDef==='function')toggleDef()">🏰 Defesas do Castelo</button>
+   <button type="button" class="mbtn" style="padding:11px 10px" onclick="closeHubMenu();if(typeof toggleInv==='function')toggleInv()">🎒 Inventário</button>
+   <button type="button" class="mbtn" style="padding:11px 10px" onclick="closeHubMenu();if(typeof toggleTree==='function')toggleTree()">🌳 Habilidades</button>
+   <button type="button" class="mbtn" style="padding:11px 10px" onclick="closeHubMenu();if(typeof togglePanel==='function')togglePanel()">📊 Atributos</button>
+   <button type="button" class="mbtn" style="padding:11px 10px;border-color:#f9731688;grid-column:span 2" onclick="closeHubMenu();if(typeof pvpOpenArmyModal==='function')pvpOpenArmyModal()">⚔️ Exército (PvP)</button>
+  </div>
+  <button type="button" class="mbtn pri" style="margin-top:12px;width:100%" onclick="closeHubMenu()">Voltar ao Jogo</button>
+ </div>
+</div>
 <div id="fps-hud" hidden>-- FPS</div>
 <div id="ov">
  <canvas id="menu-fire"></canvas>
@@ -8032,6 +8042,13 @@ $('cfg').onclick=e=>{if(e.target===$('cfg'))closeCfg()};
 window.addEventListener('pointerdown',()=>{if(menuOpen&&!_musStarted&&!cfg.muted&&(cfg.musVol??.45)>0)startMenuMusic()},{once:false});
 loadCfg();
 
+function closeHubMenu(){const m=$('hub-menu');if(m)m.hidden=true;syncCursor()}
+function toggleHubMenu(){
+ const m=$('hub-menu');if(!m)return;
+ if(!m.hidden){closeHubMenu();return}
+ if(!started||menuOpen||paused)return;
+ m.hidden=false;locked=false;try{document.exitPointerLock()}catch(err){}
+}
 addEventListener('keydown',e=>{
  if(listeningBind){
   e.preventDefault();
@@ -8052,6 +8069,8 @@ addEventListener('keydown',e=>{
  }
  if(e.ctrlKey||e.metaKey){if(/^(KeyW|KeyQ|KeyR|KeyN|KeyT|KeyS|KeyD|KeyA)$/.test(e.code))e.preventDefault()}
  if(e.code==='Escape'){
+  if($('hub-menu')&&!$('hub-menu').hidden){closeHubMenu();return}
+  if($('mp-modal')&&!$('mp-modal').hidden){$('mp-modal').hidden=true;return}
   if($('pvp-army-modal')&&!$('pvp-army-modal').hidden){if(typeof pvpCloseArmyModal==='function')pvpCloseArmyModal();return}
   if($('pvp-lobby-modal')&&!$('pvp-lobby-modal').hidden){if(typeof pvpCloseLobby==='function')pvpCloseLobby();return}
   if(typeof forgeOpen!=='undefined'&&forgeOpen){closeForgeModal();return}
@@ -8371,7 +8390,19 @@ function update(dt){
   dt*=.08; // micro-pausa de 2–4 quadros (hitstop) para dar peso ao impacto
  }
  time+=dt;pl.comboT-=dt;pl.buf-=dt;
- if(!locked&&started&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&mouseX>=0){
+ const _anyModalOpen=!!(
+  ($('hub-menu')&&!$('hub-menu').hidden)||
+  ($('mp-modal')&&!$('mp-modal').hidden)||
+  ($('pvp-army-modal')&&!$('pvp-army-modal').hidden)||
+  ($('pvp-lobby-modal')&&!$('pvp-lobby-modal').hidden)||
+  ($('pvp-choice-modal')&&!$('pvp-choice-modal').hidden)||
+  ($('wiki-modal')&&!$('wiki-modal').hidden)||
+  ($('card-modal')&&!$('card-modal').hidden)||
+  (typeof forgeOpen!=='undefined'&&forgeOpen)||
+  (typeof barracksOpen!=='undefined'&&barracksOpen)||
+  (typeof inCfg!=='undefined'&&inCfg)
+ );
+ if(!locked&&started&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&!_anyModalOpen&&mouseX>=0){
   const edge=18,turnSpd=2.4*cfg.sens;
   if(mouseX<=edge)yaw+=turnSpd*dt;
   else if(mouseX>=innerWidth-edge)yaw-=turnSpd*dt;
@@ -9799,15 +9830,19 @@ function mpRemoveRemote(id){
  mp.peers.delete(id);
 }
 const PVP_TROOPS=[
- {type:'goblin',name:'Goblin',cost:25,desc:'Rápido, corpo a corpo'},
- {type:'goblin_shield',name:'Goblin Escudo',cost:45,desc:'Tanque, bloqueia pela frente'},
- {type:'archer',name:'Arqueiro',cost:50,desc:'Ataca à distância'},
+ {type:'spider',name:'Aranha',cost:10,desc:'Enxame barato e muito veloz'},
+ {type:'goblin',name:'Goblin',cost:15,desc:'Rápido, corpo a corpo'},
+ {type:'wolf_pup',name:'Carniçal',cost:22,desc:'Agressivo, forte em matilha'},
+ {type:'archer',name:'Arqueiro',cost:35,desc:'Ataca à distância'},
+ {type:'goblin_shield',name:'Goblin Escudo',cost:40,desc:'Tanque, bloqueia pela frente'},
+ {type:'goblin_dual',name:'Goblin Duplo',cost:55,desc:'Veloz, golpe duplo'},
  {type:'goblin_greatsword',name:'Goblin Espadão',cost:65,desc:'Dano pesado no portão'},
- {type:'goblin_dual',name:'Goblin Duplo',cost:65,desc:'Veloz, golpe duplo'},
  {type:'mage_fire',name:'Mago de Fogo',cost:85,desc:'Bolas de fogo à distância'},
  {type:'mage_ice',name:'Mago de Gelo',cost:85,desc:'Lentidão em área'},
- {type:'dragon',name:'Dragão',cost:180,desc:'Voador, cospe fogo'},
- {type:'wolf',name:'Lobo Chefe',cost:220,desc:'Boss brutal contra o castelo'}
+ {type:'dragon',name:'Dragão',cost:240,desc:'Voador, cospe fogo'},
+ {type:'wolf',name:'Lobo Chefe',cost:320,desc:'Boss ágil e brutal'},
+ {type:'spider_boss',name:'Aranha Gigante',cost:400,desc:'Chefe tanque com veneno'},
+ {type:'troll_boss',name:'Troll Gigante',cost:520,desc:'Colosso destruidor de castelos'}
 ];
 const PVP_TEAM_LABEL={'1':'Eq. 1','2':'Eq. 2','3':'Eq. 3','4':'Eq. 4'};
 const PVP_TEAM_COL={'1':'#ef4444','2':'#38bdf8','3':'#22c55e','4':'#f59e0b'};
@@ -10300,8 +10335,10 @@ function pvpMarkMyNightDone(){
  if(!mp.active||mp.mode!=='pvp')return;
  const myId=mp.myId||'local';
  if(pvp.doneNight.has(myId))return;
- if(pvp.visitingId&&typeof pvpReturnHomeIsland==='function')pvpReturnHomeIsland();
- if(typeof placeHeroAtThrone==='function')placeHeroAtThrone(true);
+ const wasVisiting=!!pvp.visitingId;
+ if(wasVisiting&&typeof pvpReturnHomeIsland==='function')pvpReturnHomeIsland();
+ // Quem estava defendendo e não morreu permanece onde estava (não volta ao trono)
+ if((wasVisiting||pl.state==='dead')&&typeof placeHeroAtThrone==='function')placeHeroAtThrone(true);
  pvp.doneNight.add(myId);
  pvp.waitingPeers=true;
  pvp.spectator=true;
@@ -10323,15 +10360,19 @@ function pvpMarkMyNightDone(){
  if(typeof pvpUpdateHud==='function')pvpUpdateHud();
 }
 const PVP_SIM_STATS={
- goblin:{hp:60,spd:4.8,dmg:10,range:2.4,cd:1.1,col:0x22c55e,sz:1.0,ranged:false,fly:false},
- goblin_greatsword:{hp:110,spd:4.0,dmg:18,range:2.9,cd:1.4,col:0x15803d,sz:1.25,ranged:false,fly:false},
- spider:{hp:45,spd:6.0,dmg:8,range:2.0,cd:0.85,col:0x1f2937,sz:0.85,ranged:false,fly:false},
- wolf_pup:{hp:75,spd:5.8,dmg:12,range:2.4,cd:0.95,col:0x64748b,sz:1.0,ranged:false,fly:false},
- archer:{hp:52,spd:4.1,dmg:11,range:15.0,cd:1.65,col:0x84cc16,sz:0.95,ranged:true,fly:false},
- mage_fire:{hp:60,spd:3.8,dmg:16,range:16.0,cd:1.9,col:0xf97316,sz:1.05,ranged:true,fly:false},
- mage_ice:{hp:62,spd:3.8,dmg:14,range:16.0,cd:1.9,col:0x38bdf8,sz:1.05,ranged:true,fly:false},
- dragon:{hp:220,spd:5.0,dmg:24,range:18.0,cd:2.1,col:0xdc2626,sz:1.65,ranged:true,fly:true},
- wolf:{hp:340,spd:4.6,dmg:32,range:3.6,cd:1.5,col:0x334155,sz:2.0,ranged:false,fly:false}
+ spider:{hp:32,spd:5.9,dmg:5,range:2.0,cd:0.85,col:0x1f2937,sz:0.85,ranged:false,fly:false},
+ goblin:{hp:45,spd:4.8,dmg:7,range:2.4,cd:1.1,col:0x22c55e,sz:1.0,ranged:false,fly:false},
+ wolf_pup:{hp:60,spd:5.6,dmg:9,range:2.4,cd:0.95,col:0x64748b,sz:1.0,ranged:false,fly:false},
+ archer:{hp:48,spd:4.1,dmg:9,range:15.0,cd:1.6,col:0x84cc16,sz:0.95,ranged:true,fly:false},
+ goblin_shield:{hp:115,spd:3.8,dmg:10,range:2.5,cd:1.25,col:0x16a34a,sz:1.1,ranged:false,fly:false},
+ goblin_dual:{hp:78,spd:5.2,dmg:13,range:2.5,cd:0.85,col:0x4ade80,sz:1.05,ranged:false,fly:false},
+ goblin_greatsword:{hp:130,spd:3.9,dmg:18,range:2.9,cd:1.4,col:0x15803d,sz:1.25,ranged:false,fly:false},
+ mage_fire:{hp:72,spd:3.8,dmg:18,range:16.0,cd:1.9,col:0xf97316,sz:1.05,ranged:true,fly:false},
+ mage_ice:{hp:75,spd:3.8,dmg:15,range:16.0,cd:1.9,col:0x38bdf8,sz:1.05,ranged:true,fly:false},
+ dragon:{hp:300,spd:5.0,dmg:28,range:18.0,cd:2.0,col:0xdc2626,sz:1.65,ranged:true,fly:true},
+ wolf:{hp:460,spd:4.8,dmg:36,range:3.6,cd:1.45,col:0x334155,sz:2.0,ranged:false,fly:false},
+ spider_boss:{hp:580,spd:4.4,dmg:42,range:3.8,cd:1.4,col:0x4c1d95,sz:2.15,ranged:false,fly:false},
+ troll_boss:{hp:760,spd:3.6,dmg:54,range:4.2,cd:1.75,col:0x78350f,sz:2.4,ranged:false,fly:false}
 };
 function pvpMakeSimUnitMesh(col,sz,isDef,isFly,isBoss,unitType,guardTier){
  // 1) Defensores: reutiliza o modelo 3D real dos guardas do castelo (attachGuardAsset)
