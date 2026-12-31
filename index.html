@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font:15px/1.
 canvas{display:block;width:100%;height:100%;cursor:none}
 .hud{position:fixed;left:0;right:0;padding:12px;pointer-events:none}
 #top{top:env(safe-area-inset-top,0px);display:flex;gap:12px;align-items:center}
-#bot{bottom:env(safe-area-inset-bottom,0px);font-size:.8rem}
+#bot{display:none!important}
 .box{background:var(--panel);border-radius:10px;padding:8px 12px}
 .bar{width:180px;height:12px;background:#0006;border-radius:6px;overflow:hidden}
 #st{display:block;height:100%;width:100%;background:#7ddc6a}
@@ -49,7 +49,7 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 .sk-node.owned button{background:#16a34a99;opacity:1}
 .sk-link{width:2px;height:10px;background:#ffffff30;margin:0 auto 0 26px}
 .sk-link.on{background:#4ade80}
-#skbar{position:fixed;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:7px;pointer-events:none}
+#skbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:7px;pointer-events:none}
 .sk-slot{width:48px;height:48px;border-radius:10px;background:var(--panel);border:1px solid #ffffff28;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-size:18px;overflow:hidden}
 .sk-slot.locked{opacity:.32;filter:grayscale(1)}
 .sk-slot small{font-size:9px;line-height:1;opacity:.85;font-weight:700;margin-top:1px}
@@ -228,15 +228,23 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
 .mm-music-btn{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fef3c7;border-radius:8px;padding:5px 10px;font:600 .74rem system-ui,sans-serif;cursor:pointer}
 .mm-music-btn:hover{background:rgba(255,255,255,.16)}
 /* Configurações com abas */
-#cfg>div{width:min(520px,94vw)!important;max-height:86vh;overflow-y:auto}
-.cfg-tabs{display:flex;gap:6px;margin:10px 0 14px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:8px;flex-wrap:wrap}
-.cfg-tab{flex:1;min-width:90px;padding:7px 10px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,.07);color:#cbd5e1;font:700 .8rem system-ui,sans-serif;cursor:pointer}
+#cfg>div{width:min(540px,94vw)!important;max-height:88vh;overflow-y:auto}
+.cfg-tabs{display:flex;gap:6px;margin:10px 0 14px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:8px}
+.cfg-tab{flex:1;padding:8px 10px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,.07);color:#cbd5e1;font:700 .82rem system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .cfg-tab.act{background:#3b82f633;border-color:#6bb6ff99;color:#fff}
+.cfg-subtabs{display:flex;gap:6px;padding:4px;margin:0 0 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.cfg-subtab{flex:1;padding:6px 10px;border-radius:7px;border:1px solid transparent;background:transparent;color:#94a3b8;font:700 .78rem system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.cfg-subtab.act{background:#3b82f644;border-color:#6bb6ff88;color:#fff}
+.cfg-subpane[hidden]{display:none!important}
+.gp-focus{outline:2.5px solid #fbbf24!important;outline-offset:2px!important;box-shadow:0 0 12px rgba(251,191,36,.55)!important}
 .cfg-pane[hidden]{display:none!important}
-.kb-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;text-align:left}
-.kb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:.8rem}
-.kb-btn{min-width:68px;padding:5px 8px;border-radius:6px;border:1px solid rgba(107,182,255,.45);background:#0b1420;color:#9ed0ff;font:700 .75rem system-ui,sans-serif;cursor:pointer;text-align:center}
+.kb-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;text-align:left}
+.kb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:.8rem}
+.kb-btn{min-width:64px;padding:5px 8px;border-radius:6px;border:1px solid rgba(107,182,255,.45);background:#0b1420;color:#9ed0ff;font:700 .75rem system-ui,sans-serif;cursor:pointer;text-align:center;flex-shrink:0}
 .kb-btn.wait{border-color:#fbbf24;background:#78350f;color:#fef08a}
+.gp-map-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;text-align:left;margin-top:8px}
+.gp-map-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);font-size:.76rem;color:#cbd5e1}
+.gp-map-key{padding:2px 7px;border-radius:5px;border:1px solid rgba(251,191,36,.45);background:#1c1917;color:#fde68a;font:700 .71rem system-ui,sans-serif;white-space:nowrap;flex-shrink:0}
 #fps-hud{position:fixed;left:12px;bottom:34px;z-index:20;padding:3px 8px;border-radius:6px;background:#0009;border:1px solid #ffffff22;font:700 .72rem monospace;color:#9ed0ff;pointer-events:none}
 #fps-hud[hidden]{display:none}
 #mp-modal{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(5,9,18,.82);backdrop-filter:blur(6px)}
@@ -309,7 +317,7 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
 <div id="skbar"></div>
 <div id="interact-prompt" hidden style="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:25;padding:7px 16px;border-radius:999px;background:rgba(10,15,28,.86);border:1.5px solid #f59e0b;color:#f8fafc;font:700 14px system-ui,sans-serif;letter-spacing:.3px;box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap"></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E interagir · 1 Bola de Fogo · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.24.0 · [gemini] multi-ilha simultanea, espectador 3D em tempo real, castelo Nv.1, balestras/armadilhas contra herois e nomes das escolas · 2026-12-30</div>
+<div id="ver">v0.25.0 · [gemini] suporte completo a joystick com navegacao 2D nos menus, sub-menus em Controles, atalhos dinamicos (#skbar e Exercito), chute completo em todos os herois e IA balanceada · 2026-12-31</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p><button class="mbtn pri" id="btn-respawn" hidden style="margin-top:.8rem">Renascer</button></div></div>
 <div id="credits" hidden><div>
@@ -475,12 +483,50 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
   <label class="cfg-row"><span>Silenciar todo o áudio</span><input type="checkbox" id="cfg-mute"></label>
  </div>
  <div class="cfg-pane" data-pane="ctl" hidden>
-  <label class="cfg-row"><span>Prender mouse na tela</span><input type="checkbox" id="cfg-lock" checked></label>
-  <label class="cfg-row"><span>Sensibilidade do mouse <small id="sens-v">1.0×</small></span><input type="range" id="cfg-sens" min="0.4" max="2.5" step="0.1" value="1"></label>
-  <label class="cfg-row"><span>Inverter eixo Y</span><input type="checkbox" id="cfg-inv"></label>
-  <small style="display:block;text-align:left;opacity:.75;margin:10px 0 6px">Clique em uma tecla abaixo para remapear:</small>
-  <div class="kb-grid" id="kb-grid"></div>
-  <button type="button" class="mbtn" id="btn-kb-reset" style="margin-top:10px;font-size:.82rem;padding:7px">Restaurar teclas padrão</button>
+  <div class="cfg-subtabs">
+   <button type="button" class="cfg-subtab act" data-subtab="kb">⌨️ Teclado &amp; Mouse</button>
+   <button type="button" class="cfg-subtab" data-subtab="gp">🎮 Joystick</button>
+  </div>
+  <div class="cfg-subpane" data-subpane="kb">
+   <label class="cfg-row"><span>Prender mouse na tela</span><input type="checkbox" id="cfg-lock" checked></label>
+   <label class="cfg-row"><span>Sensibilidade do mouse <small id="sens-v">1.0×</small></span><input type="range" id="cfg-sens" min="0.4" max="2.5" step="0.1" value="1"></label>
+   <label class="cfg-row"><span>Inverter eixo Y (mouse)</span><input type="checkbox" id="cfg-inv"></label>
+   <small style="display:block;text-align:left;opacity:.75;margin:10px 0 6px">Clique em uma tecla abaixo para remapear:</small>
+   <div class="kb-grid" id="kb-grid"></div>
+   <button type="button" class="mbtn" id="btn-kb-reset" style="margin-top:10px;font-size:.82rem;padding:7px">Restaurar teclas padrão</button>
+  </div>
+  <div class="cfg-subpane" data-subpane="gp" hidden>
+   <label class="cfg-row"><span>Status do joystick</span><small id="gp-status" style="color:#93c5fd;font-weight:700">Nenhum joystick conectado</small></label>
+   <label class="cfg-row"><span>Sensibilidade do analógico <small id="gpsens-v">1.0×</small></span><input type="range" id="cfg-gpsens" min="0.3" max="2.5" step="0.1" value="1"></label>
+   <label class="cfg-row"><span>Inverter eixo Y (joystick)</span><input type="checkbox" id="cfg-gpinvy"></label>
+   <label class="cfg-row"><span>Vibração do joystick</span><input type="checkbox" id="cfg-gpvib" checked></label>
+   <small style="display:block;text-align:left;color:#fde68a;font-weight:700;margin:10px 0 2px">Mapa de Botões (Xbox / PlayStation)</small>
+   <div class="gp-map-grid">
+    <div class="gp-map-row"><span>Mover (Caminhar/Correr)</span><span class="gp-map-key">L-Stick</span></div>
+    <div class="gp-map-row"><span>Corrida rápida (Sprint)</span><span class="gp-map-key">L3</span></div>
+    <div class="gp-map-row"><span>Câmera</span><span class="gp-map-key">R-Stick</span></div>
+    <div class="gp-map-row"><span>Pulso do Cristal</span><span class="gp-map-key">R3</span></div>
+    <div class="gp-map-row"><span>Atacar / Carregar</span><span class="gp-map-key">RT / R2</span></div>
+    <div class="gp-map-row"><span>Defender / Aparar</span><span class="gp-map-key">LT / L2</span></div>
+    <div class="gp-map-row"><span>Chute</span><span class="gp-map-key">X / □</span></div>
+    <div class="gp-map-row"><span>Pular / Confirmar</span><span class="gp-map-key">A / X</span></div>
+    <div class="gp-map-row"><span>Rolar / Voltar</span><span class="gp-map-key">B / ○</span></div>
+    <div class="gp-map-row"><span>Interagir (Sino/Forja)</span><span class="gp-map-key">Y / △</span></div>
+    <div class="gp-map-row"><span>Corte Giratório</span><span class="gp-map-key">RB / R1</span></div>
+    <div class="gp-map-row"><span>Bola de Fogo</span><span class="gp-map-key">LB (toque)</span></div>
+    <div class="gp-map-row"><span>Lança de Gelo</span><span class="gp-map-key">LB + X</span></div>
+    <div class="gp-map-row"><span>Onda de Fogo</span><span class="gp-map-key">LB + Y</span></div>
+    <div class="gp-map-row"><span>Investida Cortante</span><span class="gp-map-key">LB + A</span></div>
+    <div class="gp-map-row"><span>Luz Restauradora</span><span class="gp-map-key">LB + B</span></div>
+    <div class="gp-map-row"><span>Defesas do Castelo</span><span class="gp-map-key">D-Pad ↑</span></div>
+    <div class="gp-map-row"><span>Inventário</span><span class="gp-map-key">D-Pad ↓</span></div>
+    <div class="gp-map-row"><span>Habilidades</span><span class="gp-map-key">D-Pad ←</span></div>
+    <div class="gp-map-row"><span>Atributos</span><span class="gp-map-key">D-Pad →</span></div>
+    <div class="gp-map-row"><span>Exército (PvP)</span><span class="gp-map-key">Select</span></div>
+    <div class="gp-map-row"><span>Pausar / Menu</span><span class="gp-map-key">Start</span></div>
+    <div class="gp-map-row"><span>Trocar ilha (Espectador)</span><span class="gp-map-key">Select / LB / RB</span></div>
+   </div>
+  </div>
  </div>
  <div class="cfg-pane" data-pane="gen" hidden>
   <label class="cfg-row"><span>Mostrar FPS</span><input type="checkbox" id="cfg-fps"></label>
@@ -652,6 +698,7 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
 <script src="./libs/meshopt_decoder.js"></script>
 <script src="./js/island-context.js"></script>
 <script src="./js/wiki.js"></script>
+<script src="./js/gamepad.js"></script>
 <script type="module">
 window._loadJoltPhysics=async()=>{
  try{
@@ -2894,7 +2941,8 @@ function updateInteractPrompt(){
  const nearBell=!!_nbInfo2||(typeof Islands==='undefined'&&typeof ALTAR_X==='number'&&Math.hypot(pl.x-ALTAR_X,pl.z-ALTAR_Z)<=6.2);
  const nearThrone=typeof isNearThrone==='function'&&isNearThrone();
  const nearBld=typeof nearBuilding==='function'?nearBuilding():null;
- const promptTxt=pl.sitting?'[E] Levantar do Trono':nearThrone?'[E] Sentar no Trono':nearBld==='forge'?'[E] Abrir Forja':nearBld==='barracks'?'[E] Abrir Quartel':nearBld==='mine'?'[E] Abrir Mercado / Defesas':(phase==='day'&&!altarDestroyed&&nearBell?'[E] Tocar Sino (ou ataque!)':'');
+ const _ek=window._inputMode==='gp'?'[Y]':'[E]';
+ const promptTxt=pl.sitting?`${_ek} Levantar do Trono`:nearThrone?`${_ek} Sentar no Trono`:nearBld==='forge'?`${_ek} Abrir Forja`:nearBld==='barracks'?`${_ek} Abrir Quartel`:nearBld==='mine'?`${_ek} Abrir Mercado / Defesas`:(phase==='day'&&!altarDestroyed&&nearBell?`${_ek} Tocar Sino (ou ataque!)`:'');
  if(promptTxt){ip.textContent=promptTxt;ip.hidden=false}else ip.hidden=true;
 }
 function resetRun(reason){
@@ -4557,7 +4605,7 @@ function hurtPlayer(d,fx,fz,owner){
  }
  const defPct=Math.min(65,Math.max(0,typeof eqStat==='function'?eqStat('def'):0));
  if(defPct>0)d=Math.max(1,Math.round(d*(1-defPct/100)));
- pl.hp=Math.max(0,pl.hp-d);pl.inv=.8;playHitSound(false);
+ pl.hp=Math.max(0,pl.hp-d);pl.inv=.8;playHitSound(false);if(typeof GamepadInput!=='undefined'&&GamepadInput.rumble)GamepadInput.rumble(180,0.5,0.8);
  const dx=pl.x-fx,dz=pl.z-fz,l=Math.hypot(dx,dz)||1;pl.vx=dx/l*7;pl.vz=dz/l*7;
  pop(pl.x,2.2,pl.z,d,'#ff6b6b');$('fl').style.opacity=1;setTimeout(()=>$('fl').style.opacity=0,120);shake=.3;
  if(pl.hp<=0)beginRespawn('Você caiu!');else{pl.state='hurt';pl.t=0}
@@ -6437,11 +6485,14 @@ function buySkill(id){
  pop(pl.x,2.8,pl.z,lv===0?`Aprendeu: ${s.name}!`:`${s.name} Nv.${lv+1}!`,'#4ade80');
  renderTree();updateSkBar();hud2();saveG();
 }
+const GP_SKILL_KEYS={spin:'RB',dash:'LB+A',fireball:'LB',frost:'LB+X',nova:'LB+Y',heal:'LB+B'};
 function updateSkBar(){
  const el=$('skbar');if(!el)return;
+ const isGp=(window._inputMode==='gp');
  el.innerHTML=ACTIVE_SKILLS.map(s=>{
   const lv=skillLv(s.id),owned=lv>0,cd=pl.cds[s.id]||0;
-  return `<div class="sk-slot ${owned?'':'locked'}" title="${s.name}${owned?` Nv.${lv}`:''}"><span>${owned?s.ic:'🔒'}</span><small>${s.key}${owned?`·${lv}`:''}</small><div class="cd" ${cd>0&&owned?'':'hidden'}>${Math.ceil(cd)}</div></div>`;
+  const kLbl=isGp?(GP_SKILL_KEYS[s.id]||s.key):s.key;
+  return `<div class="sk-slot ${owned?'':'locked'}" title="${s.name}${owned?` Nv.${lv}`:''}"><span>${owned?s.ic:'🔒'}</span><small>${kLbl}${owned?`·${lv}`:''}</small><div class="cd" ${cd>0&&owned?'':'hidden'}>${Math.ceil(cd)}</div></div>`;
  }).join('');
 }
 function updateStatusFx(){
@@ -7495,7 +7546,7 @@ function applyGraphicsPreset(name){
 }
 function renderKeybinds(){
  const grid=$('kb-grid');if(!grid)return;
- grid.innerHTML=BIND_LABELS.map(([k,lbl])=>`<div class="kb-item"><span>${lbl}</span><button type="button" class="kb-btn${listeningBind===k?' listening':''}" data-bind="${k}">${listeningBind===k?'Pressione...':keyName(cfg.binds[k])}</button></div>`).join('');
+ grid.innerHTML=BIND_LABELS.map(([k,lbl])=>`<div class="kb-row"><span>${lbl}</span><button type="button" class="kb-btn${listeningBind===k?' wait':''}" data-bind="${k}">${listeningBind===k?'Pressione...':keyName(cfg.binds[k])}</button></div>`).join('');
 }
 function syncMusicBtn(){
  const b=$('mm-music-toggle');if(!b)return;
@@ -7504,6 +7555,13 @@ function syncMusicBtn(){
 }
 function applyCfg(){
  $('cfg-sens').value=cfg.sens;$('sens-v').textContent=Number(cfg.sens).toFixed(1)+'×';
+ const _gpS=typeof cfg.gpSens==='number'?cfg.gpSens:1;
+ if($('cfg-gpsens')){$('cfg-gpsens').value=_gpS;$('gpsens-v').textContent=Number(_gpS).toFixed(1)+'×'}
+ if($('cfg-gpinvy'))$('cfg-gpinvy').checked=!!cfg.gpInvY;
+ if($('cfg-gpvib'))$('cfg-gpvib').checked=cfg.gpVib!==false;
+ if($('gp-status')&&typeof GamepadInput!=='undefined'&&GamepadInput&&typeof GamepadInput.isConnected==='function'){
+  $('gp-status').textContent=GamepadInput.isConnected()?`Conectado: ${GamepadInput.getName()||'Joystick'}`:'Nenhum joystick conectado';
+ }
  $('cfg-inv').checked=!!cfg.invY;
  $('cfg-dot').checked=cfg.dot!==false;$('dot').style.display=cfg.dot===false?'none':'block';
  const shq=cfg.shq||(cfg.sh===false?'off':'med');
@@ -7923,7 +7981,7 @@ if(window.andarilhoApp?.getVersion)window.andarilhoApp.getVersion().then(v=>{
   const mv=$('mm-ver');if(mv)mv.textContent='v'+v;
  }
 });
-// Abas de Configurações
+// Abas e sub-abas de Configurações
 document.querySelectorAll('.cfg-tab').forEach(tab=>{
  tab.onclick=()=>{
   const id=tab.dataset.tab;
@@ -7932,8 +7990,19 @@ document.querySelectorAll('.cfg-tab').forEach(tab=>{
   listeningBind=null;renderKeybinds();
  };
 });
+document.querySelectorAll('.cfg-subtab').forEach(st=>{
+ st.onclick=()=>{
+  const id=st.dataset.subtab;
+  document.querySelectorAll('.cfg-subtab').forEach(t=>t.classList.toggle('act',t===st));
+  document.querySelectorAll('.cfg-subpane').forEach(p=>p.hidden=p.dataset.subpane!==id);
+  listeningBind=null;renderKeybinds();
+ };
+});
 // Controles de Configurações
 $('cfg-sens').oninput=e=>{cfg.sens=+e.target.value;$('sens-v').textContent=cfg.sens.toFixed(1)+'×';saveCfg()};
+if($('cfg-gpsens'))$('cfg-gpsens').oninput=e=>{cfg.gpSens=+e.target.value;$('gpsens-v').textContent=cfg.gpSens.toFixed(1)+'×';saveCfg()};
+if($('cfg-gpinvy'))$('cfg-gpinvy').onchange=e=>{cfg.gpInvY=e.target.checked;saveCfg()};
+if($('cfg-gpvib'))$('cfg-gpvib').onchange=e=>{cfg.gpVib=e.target.checked;saveCfg()};
 $('cfg-inv').onchange=e=>{cfg.invY=e.target.checked;saveCfg()};
 $('cfg-dot').onchange=e=>{cfg.dot=e.target.checked;applyCfg();saveCfg()};
 $('cfg-shq').onchange=e=>{cfg.shq=e.target.value;cfg.sh=cfg.shq!=='off';cfg.preset='custom';applyCfg();saveCfg()};
@@ -8039,8 +8108,13 @@ addEventListener('keydown',e=>{
  if(e.code==='AltLeft')e.preventDefault();
  if((e.code==='CapsLock'||e.key==='CapsLock')&&!e.repeat){
   e.preventDefault();
-  pl.slowWalk=!pl.slowWalk;
-  showMsg(pl.slowWalk?'Modo caminhada ativado (CapsLock / Alt)':'Modo corrida padrão ativado');
+  const _nowC=performance.now();
+  if(!pl._capsAt||_nowC-pl._capsAt>80){
+   pl._capsAt=_nowC;
+   pl.slowWalk=!pl.slowWalk;
+   if(keys.AltLeft)keys.AltLeft=false;
+   showMsg(pl.slowWalk?'Modo caminhada ativado (CapsLock / Alt)':'Modo corrida padrão ativado');
+  }
  }
  if(e.code==='Space')pl.buf=.12;
  if(e.code===b.roll)roll();
@@ -8079,7 +8153,7 @@ window.addEventListener('focus',()=>{
  const bldOpen=(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen)||isAnyPvpModalOpen();
  if(started&&!menuOpen&&!paused&&!panel&&!invOpen&&!defOpen&&!treeOpen&&!cardModalOpen&&!bldOpen&&cfg.lock!==false){noLock=false;requestGamePointerLock(true)}
 });
-window.addEventListener('blur',()=>{locked=false;mouseX=-1;mouseY=-1;syncCursor()});
+window.addEventListener('blur',()=>{locked=false;mouseX=-1;mouseY=-1;for(const k in keys)keys[k]=false;syncCursor()});
 
 // ---------- Trono Real (sentar e levantar em qualquer uma das 4 ilhas) ----------
 function _throneIsl(){return(typeof Islands!=='undefined'&&Islands)?Islands.findClosest(pl.x,pl.z):null}
@@ -8234,7 +8308,9 @@ function roll(){
  spawnDustRing(pl.x,pl.y,pl.z,0xd6cbb8,2.1,.34);
 }
 function moveDir(){
- const ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iz=(keys.KeyW?1:0)-(keys.KeyS?1:0);
+ const gm=window._gpMove;
+ const ix=gm&&gm.mag>0?gm.x:((keys.KeyD?1:0)-(keys.KeyA?1:0));
+ const iz=gm&&gm.mag>0?gm.z:((keys.KeyW?1:0)-(keys.KeyS?1:0));
  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
  let x=fx*iz+rx*ix,z=fz*iz+rz*ix;const l=Math.hypot(x,z);return l?[x/l,z/l]:[0,0];
 }
@@ -8320,9 +8396,13 @@ function update(dt){
   }
  }else if(!wantG&&pl.state==='guard')pl.state='move';
  const onStairsUp=(pl.stair||0)>.15||((pl.stairHold||0)>0&&(pl.stairDir||0)>0);
+ const gm=window._gpMove,gpMag=(gm&&gm.mag>0)?gm.mag:0;
  let sprint=keys.ShiftLeft&&moving&&pl.stam>1&&pl.state==='move'&&!onStairsUp;
- const slowWalk=(!!pl.slowWalk||!!keys.AltLeft)&&!sprint&&pl.state==='move';
- let target=(sprint?8:slowWalk?1.18:4.4)*(slowWalk?1:(1+.05*pl.at.cor+eqStat('cor')/100))*chillMul,acc=pl.ground?45:14;
+ const gpSlowWalk=gpMag>0&&gpMag<=0.55;
+ const slowWalk=(!!pl.slowWalk||!!keys.AltLeft||gpSlowWalk)&&!sprint&&pl.state==='move';
+ const gpBaseSpd=gpMag<=0.55?1.18:(1.18+((gpMag-0.55)/0.45)*(4.4-1.18));
+ const baseSpd=sprint?8:(gpMag>0?gpBaseSpd:(slowWalk?1.18:4.4));
+ let target=baseSpd*(slowWalk?1:(1+.05*pl.at.cor+eqStat('cor')/100))*chillMul,acc=pl.ground?45:14;
  if(onStairsUp)target=Math.min(target,4.4*chillMul);
  if(pl.sitting){
   if(moving||pl.buf>0){standFromThrone()}
@@ -8468,8 +8548,8 @@ function update(dt){
  if(pl.state==='roll'){pl.t+=dt;if(pl.t>.55){pl.state='move'}}
  if(pl.state==='kick'){
   pl.t+=dt;pl.vx*=.85;pl.vz*=.85;
-  if(!pl.kickDid&&pl.t>.16){pl.kickDid=true;kickHitTest()}
-  if(pl.t>.48)pl.state='move';
+  if(!pl.kickDid&&pl.t>.18){pl.kickDid=true;kickHitTest()}
+  if(pl.t>.95)pl.state='move';
  }
  if(pl.state==='hurt'){pl.t+=dt;if(pl.t>.35)pl.state='move'}
  pl.inv=Math.max(0,pl.inv-dt);pl.cd=Math.max(0,pl.cd-dt);updateShots(dt);updateArrows(dt);updateSpells(dt);updateWaves(dt);
@@ -10627,10 +10707,10 @@ function pvpSpawnAiHero(botId,role,x,z){
  pvpEnsureBotProg(bot);
  const sk=bot.skills;
  const fObj=getFactionObj(pvpFactionOf(botId));
- // Mesmos atributos base do nível/skills para todas as dificuldades
- const maxHp=Math.round(210+bot.lv*26+(sk.def|0)*30);
- const dmg=Math.round(13+bot.lv*1.8+(sk.fis|0)*3.2);
- const spd=5.2;
+ // Mesmos atributos base do jogador humano (100 HP, 100 STA, 4.4 m/s) em todas as dificuldades
+ const maxHp=Math.round(100+(bot.lv-1)*15+(sk.def|0)*15);
+ const dmg=Math.round(12+(bot.lv-1)*1.5+(sk.fis|0)*2.2);
+ const spd=4.4;
  const labelTxt=`${role==='defender'?'🛡️':'⚔️'} ${bot.name} (${fObj.ic})`;
  const remote=(typeof makeRemoteHero==='function')?makeRemoteHero(labelTxt,fObj.col):null;
  const g=remote?remote.g:new T.Group();
@@ -10644,7 +10724,7 @@ function pvpSpawnAiHero(botId,role,x,z){
  bar.style.width='64px';bar.style.borderColor=fObj.col;
  const _fill=bar.querySelector('i');if(_fill)_fill.style.background=fObj.col;
  $('hud')&&$('hud').appendChild(bar);
- pvp.aiHero={id:botId,name:bot.name,role,fac:fObj,remote,mesh:g,sword:remote?remote.shield:null,bodyMat:null,bar,x,y:terrainHeightAt(x,z),z,face:role==='defender'?0:Math.PI,hp:maxHp,maxHp,dmg,spd,cd:0.8,swingT:0,flash:0,inv:0,rollT:0,healCd:6,fireCd:4.5,frostCd:7,spinCd:5.5,rollCd:4,shots:[],dead:false,animKey:''};
+ pvp.aiHero={id:botId,name:bot.name,role,fac:fObj,remote,mesh:g,sword:remote?remote.shield:null,bodyMat:null,bar,x,y:terrainHeightAt(x,z),z,face:role==='defender'?0:Math.PI,hp:maxHp,maxHp,smax:100,stam:100,stamIdle:0,dmg,spd,cd:0.8,swingT:0,flash:0,inv:0,rollT:0,healCd:6,fireCd:4.5,frostCd:7,spinCd:5.5,rollCd:4,shots:[],dead:false,animKey:''};
  if(typeof showMsg==='function')showMsg(`${role==='defender'?'🛡️':'⚔️'} Herói de ${bot.name} (${fObj.ic} ${fObj.name} · Nv.${bot.lv}) entrou na batalha!`);
 }
 function pvpDamageAiHero(dmg,crit){
@@ -10687,6 +10767,12 @@ function pvpUpdateAiHero(dt){
  h.frostCd=Math.max(0,h.frostCd-dt);
  h.spinCd=Math.max(0,h.spinCd-dt);
  h.rollCd=Math.max(0,h.rollCd-dt);
+ // Estamina idêntica à do jogador (100 base, regenera 28/s após 0.7s sem gastar)
+ if(typeof h.smax!=='number')h.smax=100;
+ if(typeof h.stam!=='number')h.stam=h.smax;
+ if(typeof h.stamIdle!=='number')h.stamIdle=0;
+ h.stamIdle+=dt;
+ if(h.stamIdle>0.7)h.stam=Math.min(h.smax,h.stam+28*dt);
  // Atualiza Bolas de Fogo lançadas pelo Herói da IA
  if(h.shots){
   for(let i=h.shots.length-1;i>=0;i--){
@@ -10769,8 +10855,9 @@ function pvpUpdateAiHero(dt){
   if(h.role==='defender'){for(const E of enemies)if(E&&E.state!=='dead'&&E.isAllyAtk&&Math.hypot(E.x-h.x,E.z-h.z)<6.5){E.chillT=Math.max(E.chillT||0,2.5);hurtEnemy(E,_fDmg,false,'#38bdf8');if(E.state==='dead')pvpGrantBotXpAndGold(h.id,24,18)}}
   else{for(const G of allyGuards)if(G.hp>0&&Math.hypot(G.x-h.x,G.z-h.z)<6.5){hurtGuard(G,_fDmg);if(G.hp<=0)pvpGrantBotXpAndGold(h.id,26,20)}}
  }
- // Habilidade: Giro / Redemoinho (AoE, somente se o bot aprendeu a skill)
- if((_sk.spin|0)>=1&&tgtType!=='none'&&h.spinCd<=0&&dist<3.8){
+ // Habilidade: Giro / Redemoinho (AoE, somente se o bot aprendeu a skill e tem estamina)
+ if((_sk.spin|0)>=1&&tgtType!=='none'&&h.spinCd<=0&&dist<3.8&&h.stam>=18){
+  h.stam-=18;h.stamIdle=0;
   h.spinCd=Math.max(4.5,7.0-(_sk.spin|0)*0.8);h.swingT=0.45;h.swingDur=0.45;h.atkKind='spin';h.spinT=0.45;
   if(typeof pop==='function')pop(h.x,2.8,h.z,'🌀 Giro!','#fde047');
   if(typeof spawnVfxBurst==='function')spawnVfxBurst(h.x,1.2,h.z,0xfde047,12,6,4,.35,.9);
@@ -10782,38 +10869,43 @@ function pvpUpdateAiHero(dt){
  if(dist>2.8){
   h.x+=(dx/dist)*h.spd*dt;h.z+=(dz/dist)*h.spd*dt;
   h.y=terrainHeightAt(h.x,h.z);
- }else if(h.cd<=0){
-  // Diversidade real de ataques: cortes de espada, golpe pesado, estocada e chute ocasional
+ }else if(h.cd<=0&&h.stam>=12){
+  // Diversidade real de ataques: cortes de espada, golpe pesado, estocada e chute ocasional (com custo de estamina justo)
   const _atkPool=['slash','slash','overhead','thrust','kick'];
   const _kind=_atkPool[Math.floor(Math.random()*_atkPool.length)];
-  h.atkKind=_kind;
-  h.swingDur=_kind==='overhead'?0.44:(_kind==='kick'?0.38:0.34);
-  h.swingT=h.swingDur;
-  h.cd=_kind==='overhead'?1.28:(_kind==='thrust'?0.92:1.05);
-  const _dmgMul=_kind==='overhead'?1.35:(_kind==='thrust'?1.12:(_kind==='kick'?0.85:1.0));
-  const _hitDmg=Math.round(h.dmg*_dmgMul);
-  if(_kind==='overhead'&&typeof pop==='function')pop(h.x,2.6,h.z,'⚔️ Pesado!','#fb923c');
-  else if(_kind==='thrust'&&typeof pop==='function')pop(h.x,2.6,h.z,'🗡️ Estocada!','#7dd3fc');
-  else if(_kind==='kick'&&typeof pop==='function')pop(h.x,2.6,h.z,'🥾 Chute!','#e2e8f0');
-  if(tgtType==='hero'&&pl.state!=='dead'&&!(pvp.spectator))hurtPlayer(_hitDmg,h.x,h.z,null);
-  else if(tgtType==='enemy'&&tgtRef)hurtEnemy(tgtRef,_hitDmg,_kind==='overhead',h.fac.col);
-  else if(tgtType==='guard'&&tgtRef)hurtGuard(tgtRef,_hitDmg);
-  else if(tgtType==='gate')damageCastle('gate',_hitDmg*1.2);
-  else if(tgtType==='crystal')damageCrystal(_hitDmg*1.2);
-  if(typeof spawnVfxBurst==='function')spawnVfxBurst(tx,(h.y||0)+1.15,tz,_kind==='overhead'?0xfb923c:(_kind==='thrust'?0x7dd3fc:0xfde68a),5,4,3,.22,.48);
-  // Esquiva / Rolamento tático ocasional após golpear
-  if(h.rollCd<=0&&h.hp<h.maxHp*0.65){
-   h.rollCd=5.5;h.inv=0.45;
-   const side=Math.random()<0.5?1:-1;
-   h.x+=(-dz/dist)*side*3.2;h.z+=(dx/dist)*side*3.2;
-   h.y=terrainHeightAt(h.x,h.z);
+  const _stamCost=_kind==='overhead'?18:(_kind==='thrust'||_kind==='kick'?14:12);
+  if(h.stam>=_stamCost){
+   h.stam-=_stamCost;h.stamIdle=0;
+   h.atkKind=_kind;
+   h.swingDur=_kind==='overhead'?0.44:(_kind==='kick'?0.95:0.34);
+   h.swingT=h.swingDur;
+   h.cd=_kind==='overhead'?1.28:(_kind==='thrust'?0.92:(_kind==='kick'?1.35:1.05));
+   const _dmgMul=_kind==='overhead'?1.35:(_kind==='thrust'?1.12:(_kind==='kick'?0.85:1.0));
+   const _hitDmg=Math.round(h.dmg*_dmgMul);
+   if(_kind==='overhead'&&typeof pop==='function')pop(h.x,2.6,h.z,'⚔️ Pesado!','#fb923c');
+   else if(_kind==='thrust'&&typeof pop==='function')pop(h.x,2.6,h.z,'🗡️ Estocada!','#7dd3fc');
+   else if(_kind==='kick'&&typeof pop==='function')pop(h.x,2.6,h.z,'🥾 Chute!','#e2e8f0');
+   if(tgtType==='hero'&&pl.state!=='dead'&&!(pvp.spectator))hurtPlayer(_hitDmg,h.x,h.z,null);
+   else if(tgtType==='enemy'&&tgtRef)hurtEnemy(tgtRef,_hitDmg,_kind==='overhead',h.fac.col);
+   else if(tgtType==='guard'&&tgtRef)hurtGuard(tgtRef,_hitDmg);
+   else if(tgtType==='gate')damageCastle('gate',_hitDmg*1.2);
+   else if(tgtType==='crystal')damageCrystal(_hitDmg*1.2);
+   if(typeof spawnVfxBurst==='function')spawnVfxBurst(tx,(h.y||0)+1.15,tz,_kind==='overhead'?0xfb923c:(_kind==='thrust'?0x7dd3fc:0xfde68a),5,4,3,.22,.48);
+   // Esquiva / Rolamento tático ocasional após golpear (custa 25 estamina igual ao jogador)
+   if(h.rollCd<=0&&h.hp<h.maxHp*0.65&&h.stam>=25){
+    h.stam-=25;h.stamIdle=0;
+    h.rollCd=5.5;h.inv=0.45;
+    const side=Math.random()<0.5?1:-1;
+    h.x+=(-dz/dist)*side*3.2;h.z+=(dx/dist)*side*3.2;
+    h.y=terrainHeightAt(h.x,h.z);
+   }
   }
  }
  if(h.remote&&h.remote.glb){
   const glb=h.remote.glb;
-  if(glb.mixer)glb.mixer.update(dt);
   const acts=glb.acts||{};
   const useKick=h.swingT>0&&h.atkKind==='kick';
+  if(glb.mixer)glb.mixer.update(dt*(useKick?1.45:1));
   const want=useKick?(acts._kick||acts._idle):(dist>2.8?(acts._run||acts._walk||acts._idle):acts._idle);
   if(want&&h.remote.curAct!==want){
    if(h.remote.curAct)try{h.remote.curAct.fadeOut(0.14)}catch(e){}
@@ -10905,7 +10997,8 @@ function pvpUpdateIslandHeroes(dt){
      (stair&&a._stair?a._stair:
      (spd>2.6?(a._run||a._walk||a._idle):
      (spd>.35?(a._walk||a._run||a._idle):a._idle)))));
-    const spdMul=stair?Math.max(.85,Math.min(1.4,spd/2.6)):(want===a._run?Math.max(.7,Math.min(1.9,spd/4.2)):(want===a._walk?Math.max(.75,Math.min(1.8,spd/1.2)):1));
+    const isKick=want&&want===a._kick;
+    const spdMul=isKick?1.45:(stair?Math.max(.85,Math.min(1.4,spd/2.6)):(want===a._run?Math.max(.7,Math.min(1.9,spd/4.2)):(want===a._walk?Math.max(.75,Math.min(1.8,spd/1.2)):1)));
     oh.glb.mixer.update(dt*spdMul);
     if(want&&oh.curAct!==want){if(oh.curAct)oh.curAct.fadeOut(.12);want.reset().fadeIn(.12).play();oh.curAct=want}
     if(typeof applyRemoteSeatedPose==='function')applyRemoteSeatedPose(oh,!!rLive.tsit);
@@ -12131,7 +12224,8 @@ function updateMultiplayer(dt){
     (stair&&a._stair?a._stair:
     (spd>2.6?(a._run||a._walk||a._idle):
     (spd>.35?(a._walk||a._run||a._idle):a._idle))));
-   const spdMul=stair?Math.max(.85,Math.min(1.4,spd/2.6)):(want===a._run?Math.max(.7,Math.min(1.9,spd/4.2)):(want===a._walk?Math.max(.75,Math.min(1.8,spd/1.2)):1));
+   const isKick=want&&want===a._kick;
+   const spdMul=isKick?1.45:(stair?Math.max(.85,Math.min(1.4,spd/2.6)):(want===a._run?Math.max(.7,Math.min(1.9,spd/4.2)):(want===a._walk?Math.max(.75,Math.min(1.8,spd/1.2)):1)));
    r.glb.mixer.update(dt*spdMul);
    if(want&&r.curAct!==want){if(r.curAct)r.curAct.fadeOut(.12);want.reset().fadeIn(.12).play();r.curAct=want}
   }else if(r.state==='dead'){r.b.rotation.x+=(-1.45-r.b.rotation.x)*k;r.b.position.y+=(.32-r.b.position.y)*k}
@@ -12278,6 +12372,17 @@ function loop(now){
    const el=$('fps-hud');if(el)el.textContent=Math.round(_fpsFrames/_fpsAcc)+' FPS';
    _fpsFrames=0;_fpsAcc=0;
   }
+ }
+ if(typeof GamepadInput!=='undefined'&&GamepadInput&&typeof GamepadInput.update==='function'){
+  const _gpModal=!!(panel||invOpen||defOpen||treeOpen||cardModalOpen||(typeof forgeOpen!=='undefined'&&forgeOpen)||(typeof barracksOpen!=='undefined'&&barracksOpen)||isAnyPvpModalOpen());
+  GamepadInput.update(dt,{
+   started,menuOpen,paused,hasModal:_gpModal,
+   spectator:!!(typeof pvp!=='undefined'&&pvp.spectator),
+   isDead:pl.state==='dead',
+   keys,
+   onCamera:(dy,dp)=>{yaw+=dy;pitch=Math.min(1.3,Math.max(-.55,pitch+dp))},
+   onJump:()=>{pl.buf=.12}
+  });
  }
  if(menuOpen){yaw+=dt*.08;requestAnimationFrame(loop);return}
  if(typeof godMode!=='undefined'&&godMode){pl.hp=pl.max;pl.stam=pl.smax}
