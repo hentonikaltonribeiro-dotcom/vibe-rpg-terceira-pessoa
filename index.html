@@ -209,8 +209,9 @@ canvas{display:block;width:100%;height:100%;cursor:none}
 #upd-toast{position:fixed;left:16px;bottom:34px;z-index:25;max-width:300px;padding:10px 14px;border:1px solid #38bdf888;border-radius:10px;background:#0e1420ee;color:#eef4ff;font-size:.85rem;box-shadow:0 8px 24px #00000080}
 #upd-toast .mbtn{margin-top:8px;padding:7px 10px;font-size:.85rem}
 /* Menu principal completo + fundo de fogo animado */
-body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,body.on-menu #boss,body.on-menu #status-fx{display:none!important}
-#ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 92%,rgba(234,88,12,.32) 0%,rgba(24,14,10,.88) 42%,rgba(6,10,18,.97) 100%);overflow:hidden;cursor:default}
+body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,body.on-menu #boss,body.on-menu #status-fx,body.on-menu #interact-prompt,body.on-menu #pvp-spectate-bar,body.on-menu #god-badge,body.on-menu #msg,body.on-menu .eb,body.on-menu .dn{display:none!important}
+body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!important}
+#ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 92%,rgba(234,88,12,.32) 0%,rgba(24,14,10,.92) 42%,rgba(6,10,18,1) 100%),#060a12;overflow:hidden;cursor:default}
 #ov[hidden]{display:none!important}
 #menu-fire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.88}
 .mm-shell{position:relative;z-index:2;width:min(420px,92vw);padding:30px 28px 24px;border-radius:18px;background:linear-gradient(180deg,rgba(15,20,32,.78),rgba(10,12,20,.88));border:1px solid rgba(251,146,60,.26);box-shadow:0 24px 64px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,210,140,.18);backdrop-filter:blur(8px);text-align:center}
@@ -295,8 +296,7 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
 <div class="hud" id="top"><div class="box"><div class="bar"><i id="hp"></i></div><small id="hpt">Vida</small></div><div class="box"><div class="bar"><i id="st"></i></div><small>Estamina</small></div><div class="box"><div class="bar"><i id="xpb" style="display:block;height:100%;width:0;background:#6bb6ff"></i></div><small id="lvt">Nível 1</small></div><div class="box" id="info">Acertos: 0</div></div>
 <div id="dayhud">
  <div class="dh-top"><span id="dh-phase">Dia 1</span><span class="dh-gold" id="dh-gold">120 ouro</span></div>
- <div class="dh-row"><span>Muralhas</span><span id="dh-wt">250/250</span></div>
- <div class="dh-bar"><i id="dh-wb" style="width:100%;background:#cbd5e1"></i></div>
+ <div class="dh-row" style="color:#fde68a;font-weight:700"><span>🏰 Castelo</span><span id="dh-clv">Nv.1</span></div>
  <div class="dh-row"><span>Portão</span><span id="dh-gt">200/200</span></div>
  <div class="dh-bar"><i id="dh-gb" style="width:100%;background:#f59e0b"></i></div>
  <div class="dh-row"><span>Cristal mágico</span><span id="dh-ct">300/300</span></div>
@@ -309,7 +309,7 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
 <div id="skbar"></div>
 <div id="interact-prompt" hidden style="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:25;padding:7px 16px;border-radius:999px;background:rgba(10,15,28,.86);border:1.5px solid #f59e0b;color:#f8fafc;font:700 14px system-ui,sans-serif;letter-spacing:.3px;box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap"></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E interagir · 1 Bola de Fogo · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.23.0 · [gemini] escolas de bruxo, comparacao de inventario, spawn no trono, heroi IA completo, balista/atirador 3D e tecidos de faccao · 2026-12-30</div>
+<div id="ver">v0.24.0 · [gemini] multi-ilha simultanea, espectador 3D em tempo real, castelo Nv.1, balestras/armadilhas contra herois e nomes das escolas · 2026-12-30</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p><button class="mbtn pri" id="btn-respawn" hidden style="margin-top:.8rem">Renascer</button></div></div>
 <div id="credits" hidden><div>
@@ -415,7 +415,7 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
  <div class="bld-scroll" id="br-bag"></div>
 </div></div>
 <div id="def" hidden><div>
- <div class="up-head"><div><h2 style="margin:0;font-size:1.25rem">Defesas do Castelo</h2><small id="def-day" style="opacity:.8">Dia 1 · Preparação</small></div><span class="pts-badge" id="def-gold" style="border-color:#ffd23f88;color:#ffd23f;background:#ffd23f22">120 ouro</span></div>
+ <div class="up-head"><div><h2 id="def-title" style="margin:0;font-size:1.25rem">Defesas do Castelo · Nv.1</h2><small id="def-day" style="opacity:.8">Dia 1 · Preparação</small></div><span class="pts-badge" id="def-gold" style="border-color:#ffd23f88;color:#ffd23f;background:#ffd23f22">120 ouro</span></div>
  <div id="def-rows"></div>
  <button class="mbtn pri" id="btn-night" style="margin-top:10px">Iniciar Noite (N)</button>
  <small style="display:block;margin-top:6px;opacity:.75">B/Esc fecha · Q: Pulso do Cristal · X (à noite): reparo em campo · chefes: 5, 10 e 15</small>
@@ -438,6 +438,7 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
  <div id="upd-box" hidden><span id="upd-msg"></span><div class="upd-bar" id="upd-bar-wrap" hidden><i id="upd-bar"></i></div></div>
  <button class="mbtn" id="btn-sav">Salvar agora</button>
  <button class="mbtn" id="btn-load">Carregar jogo</button>
+ <button class="mbtn" id="btn-wiki" onclick="if(typeof openWikiModal==='function')openWikiModal()">📖 Wiki &amp; Bestiário (F1)</button>
  <button class="mbtn" id="btn-mainmenu">Menu principal</button>
  <button class="mbtn dng" id="btn-exit">Sair do jogo</button>
  <small class="save-note">Três slots disponíveis. O slot ativo salva automaticamente.</small>
@@ -500,6 +501,7 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
   <button class="mm-btn" id="mm-mp">Multiplayer (Co-op 4P)</button>
   <button class="mm-btn" id="mm-pvp" style="border-color:#f9731688;background:linear-gradient(180deg,rgba(234,88,12,.22),rgba(124,45,18,.18))">Multiplayer PvP (2-4P)</button>
   <button class="mm-btn" id="mm-load">Carregar Jogo</button>
+  <button class="mm-btn" id="mm-wiki" onclick="if(typeof openWikiModal==='function')openWikiModal()">📖 Wiki &amp; Bestiário</button>
   <button class="mm-btn" id="mm-cfg">Configurações</button>
   <button class="mm-btn" id="mm-upd">Buscar atualizações</button>
   <div id="mm-upd-status" hidden style="font-size:.78rem;color:#93c5fd;text-align:center;margin:-4px 0 8px;line-height:1.3"></div>
@@ -648,6 +650,8 @@ body.on-menu .hud,body.on-menu #dayhud,body.on-menu #skbar,body.on-menu #dot,bod
 <script src="./GLTFLoader.js"></script>
 <script src="./libs/FastNoiseLite.js"></script>
 <script src="./libs/meshopt_decoder.js"></script>
+<script src="./js/island-context.js"></script>
+<script src="./js/wiki.js"></script>
 <script type="module">
 window._loadJoltPhysics=async()=>{
  try{
@@ -952,6 +956,14 @@ if(terrainNoise){
  terrainNoise.SetFrequency(0.018);
 }
 function terrainHeightAt(x,z){
+ // Fase 2 (Multi-Ilhas): transforma coordenadas globais para o espaço LOCAL da ilha mais próxima
+ if(typeof Islands!=='undefined'&&Islands){
+  const isl=Islands.findClosest(x,z);
+  if(isl&&!isl.isHome&&isl.worldToLocal){
+   const loc=isl.worldToLocal(x,z);
+   x=loc.x;z=loc.z;
+  }
+ }
  // Platô do castelo com cantos arredondados (mantém y = 0 plano em todo o interior, pátio, escadas e spawns)
  const cMidZ=-42.35, halfX=25.4, halfZ=24.1, cornerR=5.8;
  const qx=Math.max(0,Math.abs(x)-(halfX-cornerR));
@@ -2807,15 +2819,37 @@ function updateAltarAndHell(dt){
  }else if(bellShockMat.opacity>0){
   bellShockMat.opacity=0;
  }
- // Contagem tensa antes da horda sair do Portal do Inferno
+ // Contagem tensa de 5s antes da noite iniciar (todos os jogadores já tocaram o sino)
+ let _bcd=$('bell-countdown');
  if(nightDelayT>0&&phase==='day'&&!paused){
   nightDelayT-=dt;
+  if(!_bcd){
+   _bcd=document.createElement('div');
+   _bcd.id='bell-countdown';
+   _bcd.style.cssText='position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:40;padding:10px 22px;border-radius:12px;background:rgba(15,23,42,.88);border:2px solid #f59e0b;color:#fde68a;font:800 1.25rem system-ui,sans-serif;letter-spacing:.4px;box-shadow:0 8px 24px rgba(0,0,0,.55);pointer-events:none;text-align:center';
+   document.body.appendChild(_bcd);
+  }
+  _bcd.hidden=false;
+  _bcd.textContent=`🔔 Noite ${day} em ${Math.max(1,Math.ceil(nightDelayT))}s...`;
   if(nightDelayT<=0){
-   const card=pendingNightCard;
-   pendingNightCard=null;nightDelayT=0;
-   if(card)beginNightSpawn(card);
+   nightDelayT=0;
+   if(_bcd)_bcd.hidden=true;
+   if(window.bellReadySet)window.bellReadySet.clear();
+   if(window.pendingPvpBell){
+    window.pendingPvpBell=false;
+    if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&mp.isHost){
+     mpBroadcast({t:'pvpOpenChoice',day});
+     if(typeof pvpOpenChoiceModal==='function')pvpOpenChoiceModal();
+    }
+   }else{
+    const card=pendingNightCard;
+    pendingNightCard=null;
+    if(card)beginNightSpawn(card);
+   }
    updateDayHud();
   }
+ }else if(_bcd&&!_bcd.hidden){
+  _bcd.hidden=true;
  }
  // Animação do Portal do Inferno
  const hellCalm=nightDelayT>0?1.9:(phase==='night'?1.55:1);
@@ -2835,13 +2869,15 @@ function updateDayHud(){
  const left=enemies.filter(e=>e.state!=='dead').length;
  el.textContent=phase==='day'?(altarDestroyed?'Vitória · Sino destruído':(nightDelayT>0?`Noite ${day} em ${Math.ceil(nightDelayT)}s...`:`Dia ${day} · Sem limite`)):`Noite ${day} (${left} vivos)`;
  $('dh-gold').textContent=`${gold} ouro`;
- $('dh-wt').textContent=`${Math.ceil(wallHp)}/${wallMax}`;
- $('dh-wb').style.width=`${Math.max(0,wallHp/wallMax*100)}%`;
+ const _myCLv=(typeof pvpIslandLevel==='function')?pvpIslandLevel(def):Object.values(def||{}).reduce((a,v)=>a+(typeof v==='number'?v:0),0);
+ const _clvEl=$('dh-clv');if(_clvEl)_clvEl.textContent=`Nv.${_myCLv}`;
  $('dh-gt').textContent=`${Math.ceil(gateHp)}/${gateMax}`;
  $('dh-gb').style.width=`${Math.max(0,gateHp/gateMax*100)}%`;
  $('dh-ct').textContent=`${Math.ceil(crystalHp)}/${crystalMax}`;
  $('dh-cb').style.width=`${Math.max(0,crystalHp/crystalMax*100)}%`;
- const nearBell=typeof ALTAR_X==='number'&&Math.hypot(pl.x-ALTAR_X,pl.z-ALTAR_Z)<=6.2;
+ const _myIdHud=(typeof mp!=='undefined'&&mp.myId)||'local';
+ const _nbInfo=(typeof Islands!=='undefined'&&Islands&&typeof Islands.isNearBell==='function')?Islands.isNearBell(pl.x,pl.z,6.2,_myIdHud):null;
+ const nearBell=!!_nbInfo||(typeof Islands==='undefined'&&typeof ALTAR_X==='number'&&Math.hypot(pl.x-ALTAR_X,pl.z-ALTAR_Z)<=6.2);
  const nearThrone=typeof isNearThrone==='function'&&isNearThrone();
  const nearBld=typeof nearBuilding==='function'?nearBuilding():null;
  const bldMsg=nearBld==='forge'?'Perto da Forja: aperte E para melhorar itens':(nearBld==='barracks'?'Perto do Quartel: aperte E para equipar soldados':(nearBld==='mine'?'Perto do Mercado: aperte E para abrir defesas (B)':null));
@@ -2853,7 +2889,9 @@ function updateInteractPrompt(){
  if(!ip)return;
  const showE=started&&!paused&&!panel&&!invOpen&&!treeOpen&&!defOpen&&!cardModalOpen&&!(typeof forgeOpen!=='undefined'&&forgeOpen)&&!(typeof barracksOpen!=='undefined'&&barracksOpen)&&pl.state!=='dead';
  if(!showE){ip.hidden=true;return}
- const nearBell=typeof ALTAR_X==='number'&&Math.hypot(pl.x-ALTAR_X,pl.z-ALTAR_Z)<=6.2;
+ const _myIdPr=(typeof mp!=='undefined'&&mp.myId)||'local';
+ const _nbInfo2=(typeof Islands!=='undefined'&&Islands&&typeof Islands.isNearBell==='function')?Islands.isNearBell(pl.x,pl.z,6.2,_myIdPr):null;
+ const nearBell=!!_nbInfo2||(typeof Islands==='undefined'&&typeof ALTAR_X==='number'&&Math.hypot(pl.x-ALTAR_X,pl.z-ALTAR_Z)<=6.2);
  const nearThrone=typeof isNearThrone==='function'&&isNearThrone();
  const nearBld=typeof nearBuilding==='function'?nearBuilding():null;
  const promptTxt=pl.sitting?'[E] Levantar do Trono':nearThrone?'[E] Sentar no Trono':nearBld==='forge'?'[E] Abrir Forja':nearBld==='barracks'?'[E] Abrir Quartel':nearBld==='mine'?'[E] Abrir Mercado / Defesas':(phase==='day'&&!altarDestroyed&&nearBell?'[E] Tocar Sino (ou ataque!)':'');
@@ -2872,6 +2910,7 @@ function resetRun(reason){
  if(typeof closeBarracksModal==='function'&&typeof barracksOpen!=='undefined'&&barracksOpen)closeBarracksModal();
  day=1;dayT=9999;gold=120+(typeof meta!=='undefined'?((meta.perks.startGold||0)*40):0);phase='day';
  bellActionBusy=false;nightDelayT=0;pendingNightCard=null;bellShockT=0;
+ if(typeof applyLiveFactionVisuals==='function')applyLiveFactionVisuals(typeof pvpFactionOf==='function'?pvpFactionOf(typeof mp!=='undefined'?(mp.myId||'local'):'local'):'lobo');
  if(typeof resetAltar==='function')resetAltar();
  def.wall=1;def.gate=1;def.bal=0;def.gun=0;
  def.forge=0;def.mine=0;def.guard=0;def.oil=0;def.spikes=0;
@@ -2909,32 +2948,27 @@ function damageCrystal(amt){
  updateDayHud();
 }
 function damageCastle(kind,amt){
+ if(kind!=='gate'||gateHp<=0)return;
  if(typeof activeCombatCard!=='undefined'&&activeCombatCard&&activeCombatCard.castleDmgMul)amt*=activeCombatCard.castleDmgMul;
- if(kind==='gate'&&gateHp>0){
-  if(def.gateSpec==='rune'){amt*=.75;if(typeof addCrystalCharge==='function')addCrystalCharge(5)}
-  gateHp=Math.max(0,gateHp-amt);
-  pop(0,3.4,CZ+HS+1.2,`-${Math.round(amt)}`,def.gateSpec==='rune'?'#67e8f9':'#fbbf24');
-  if(def.gateSpec==='thorns'){
-   for(const E of enemies)if(E.state!=='dead'&&!isBoss(E)&&Math.abs(E.x)<GATE_HW+1.8&&Math.abs(E.z-(CZ+HS))<2.4){
-    E.hp-=14;E.flash=1;pop(E.x,2.1,E.z,'-14 🌵','#f87171');
-    if(E.hp<=0)onEnemyKilled(E);
-   }
+ if(def.gateSpec==='rune'){amt*=.75;if(typeof addCrystalCharge==='function')addCrystalCharge(5)}
+ gateHp=Math.max(0,gateHp-amt);
+ pop(0,3.4,CZ+HS+1.2,`-${Math.round(amt)}`,def.gateSpec==='rune'?'#67e8f9':'#fbbf24');
+ if(def.gateSpec==='thorns'){
+  for(const E of enemies)if(E.state!=='dead'&&!isBoss(E)&&Math.abs(E.x)<GATE_HW+1.8&&Math.abs(E.z-(CZ+HS))<2.4){
+   E.hp-=14;E.flash=1;pop(E.x,2.1,E.z,'-14 🌵','#f87171');
+   if(E.hp<=0)onEnemyKilled(E);
   }
-  if(gateHp<=0){
-   setGateOpen(true);gateGrp.visible=false;gateGrp.position.y=WH+.7;gatePlat.off=true;
-   spawnDebris(0,2.1,CZ+HS,22,'wood');spawnDebris(0,2.4,CZ+HS,8,'iron');
-   spawnVfxBurst(0,1.8,CZ+HS,0x8b5a2b,22,8,12,.65,1.4);
-   spawnVfxBurst(0,1.2,CZ+HS,0xd6c7b2,16,6,8,.55,1.5);
-   playHitSound(true);showMsg('O portão caiu em destroços! Os inimigos invadiram o pátio!');shake=.42;
+  if(typeof pvp!=='undefined'&&pvp.aiHero&&pvp.aiHero.hp>0&&!pvp.visitingId&&Math.abs(pvp.aiHero.x)<GATE_HW+1.8&&Math.abs(pvp.aiHero.z-(CZ+HS))<2.4&&typeof pvpDamageAiHero==='function'){
+   pvpDamageAiHero(14,false);
+   pop(pvp.aiHero.x,2.2,pvp.aiHero.z,'-14 🌵','#f87171');
   }
- }else{
-  wallHp=Math.max(0,wallHp-amt);
-  if(wallHp>0&&Math.random()<.28)spawnDebris((Math.random()>.5?1:-1)*(8+Math.random()*9),2.6,CZ+HS+1.2,3,'stone');
-  if(wallHp<=0){
-   for(const sx of[-1,1])for(const wx of[9,14,18])spawnDebris(sx*wx,2.8,CZ+HS,6,'stone');
-   spawnVfxBurst(0,2.4,CZ+HS,0xb6ad9d,28,10,12,.85,1.8);
-   playHitSound(true);shake=.55;beginRespawn('As muralhas ruíram!');
-  }
+ }
+ if(gateHp<=0){
+  setGateOpen(true);gateGrp.visible=false;gateGrp.position.y=WH+.7;gatePlat.off=true;
+  spawnDebris(0,2.1,CZ+HS,22,'wood');spawnDebris(0,2.4,CZ+HS,8,'iron');
+  spawnVfxBurst(0,1.8,CZ+HS,0x8b5a2b,22,8,12,.65,1.4);
+  spawnVfxBurst(0,1.2,CZ+HS,0xd6c7b2,16,6,8,.55,1.5);
+  playHitSound(true);showMsg('O portão caiu em destroços! Os inimigos invadiram o pátio!');shake=.42;
  }
  updateDayHud();
 }
@@ -3001,10 +3035,7 @@ function quickFieldRepair(){
   gold-=20;gateHp=Math.min(gateMax,gateHp+65);gateGrp.visible=true;setGateOpen(false);
   spawnVfxBurst(0,1.6,CZ+HS,0xfbbf24,10,5,8,.35,.9);
   pop(0,3.2,CZ+HS,'+65 Portão','#86efac');playGuardRaiseSound();
- }else if(wallHp<wallMax){
-  gold-=20;wallHp=Math.min(wallMax,wallHp+75);
-  pop(pl.x,2.6,pl.z,'+75 Muralha','#86efac');playGuardRaiseSound();
- }else{showMsg('Portão e muralha já estão cheios!')}
+ }else{showMsg('Portão já está com vida cheia!')}
  updateDayHud();
 }
 // Estruturas 3D do pátio (Forja, Mina/Mercado, Quartel, Fosso de Óleo, Espetos)
@@ -3319,7 +3350,6 @@ function updateDragonShots(dt){
    shake=Math.max(shake,.22);
    if(Math.hypot(pl.x-ix,pl.z-iz)<3.4&&pl.y<2.8)hurtPlayer(16);
    if(Math.abs(ix)<GATE_HW+1.8&&Math.abs(iz-(CZ+HS))<3.2&&gateHp>0)damageCastle('gate',18);
-   else if(Math.abs(iz-(CZ+HS))<3.8)damageCastle('wall',14);
   }
  }
 }
@@ -3593,6 +3623,10 @@ function updateTrapsAndGuards(dt){
    E.chillT=Math.max(E.chillT||0,.6);
    if(oilBurnT>0&&Math.random()<dt*2.4){E.hp-=12;E.flash=1;pop(E.x,1.8,E.z,'-12 🔥','#fb923c');if(E.hp<=0)onEnemyKilled(E)}
   }
+  if(typeof pvp!=='undefined'&&pvp.aiHero&&pvp.aiHero.hp>0&&!pvp.visitingId&&Math.abs(pvp.aiHero.x-ox)<4.4&&Math.abs(pvp.aiHero.z-oz)<2.2){
+   pvp.aiHero.chillT=Math.max(pvp.aiHero.chillT||0,.6);
+   if(oilBurnT>0&&Math.random()<dt*2.4&&typeof pvpDamageAiHero==='function'){pvpDamageAiHero(12,false);pop(pvp.aiHero.x,2.1,pvp.aiHero.z,'-12 🔥','#fb923c')}
+  }
   if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'&&pvp.myChoice==='attack'&&pvp.visitingId&&pl.state!=='dead'&&Math.abs(pl.x-ox)<4.4&&Math.abs(pl.z-oz)<2.2){
    pl.chillT=Math.max(pl.chillT||0,.6);
    if(oilBurnT>0&&Math.random()<dt*2.4)hurtPlayer(12,ox,oz,null);
@@ -3611,10 +3645,16 @@ function updateTrapsAndGuards(dt){
     pop(E.x,2.0,E.z,`-${dmg} ⚠`,'#cbd5e1');
     if(E.hp<=0)onEnemyKilled(E);
    }
+   if(typeof pvp!=='undefined'&&pvp.aiHero&&pvp.aiHero.hp>0&&!pvp.visitingId&&Math.abs(pvp.aiHero.x)<4.2&&Math.abs(pvp.aiHero.z-(CZ+HS+6.8))<1.5&&!pvp.aiHero._spikeHit){
+    pvp.aiHero._spikeHit=true;
+    if(typeof pvpDamageAiHero==='function')pvpDamageAiHero(dmg,false);
+    pvp.aiHero.kz=(pvp.aiHero.kz||0)+5.0;
+    pop(pvp.aiHero.x,2.2,pvp.aiHero.z,`-${dmg} ⚠`,'#cbd5e1');
+   }
    if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'&&pvp.myChoice==='attack'&&pvp.visitingId&&pl.state!=='dead'&&Math.abs(pl.x)<4.2&&Math.abs(pl.z-(CZ+HS+6.8))<1.5&&!pl._spikeHit){
     pl._spikeHit=true;hurtPlayer(dmg,0,CZ+HS+6.8,null);pl.vz+=5.0;
    }
-  }else if(cycle>1.2){for(const E of enemies)E._spikeHit=false;pl._spikeHit=false}
+  }else if(cycle>1.2){for(const E of enemies)E._spikeHit=false;if(typeof pvp!=='undefined'&&pvp.aiHero)pvp.aiHero._spikeHit=false;pl._spikeHit=false}
  }
  // Guardas Aliados do Quartel: ficam de guarda do LADO DE FORA do portão, com vida própria
  for(let i=0;i<allyGuards.length;i++){
@@ -3689,6 +3729,11 @@ function guardBonusDmg(idx){
 }
 function nearBuilding(){
  if(pl.state==='dead'||pl.sitting)return null;
+ if(typeof Islands!=='undefined'&&Islands&&typeof Islands.findStationAt==='function'){
+  const _myId=(typeof mp!=='undefined'&&mp.myId)||'local';
+  const st=Islands.findStationAt(pl.x,pl.z,_myId);
+  return st?st.key:null;
+ }
  if(forgeGrp.visible&&Math.hypot(pl.x-forgeGrp.position.x,pl.z-forgeGrp.position.z)<=4.6)return'forge';
  if(barracksGrp.visible&&Math.hypot(pl.x-barracksGrp.position.x,pl.z-barracksGrp.position.z)<=4.8)return'barracks';
  if(mineGrp.visible&&Math.hypot(pl.x-mineGrp.position.x,pl.z-mineGrp.position.z)<=4.6)return'mine';
@@ -3820,7 +3865,7 @@ const COMBAT_CARDS=[
 ];
 const DAY_CARDS=[
  {id:'gold',ic:'💰',name:'Tesouro da Caravana',desc:'Comerciantes deixaram suprimentos no portão.',pos:'+85 ouro imediato',run:()=>{gold+=85}},
- {id:'mason',ic:'🧱',name:'Mestre Pedreiro',desc:'Reparo completo emergencial do castelo.',pos:'100% HP Portão e Muralha',run:()=>{gateHp=gateMax;wallHp=wallMax;gateGrp.visible=true;setGateOpen(true)}},
+ {id:'mason',ic:'🧱',name:'Mestre Pedreiro',desc:'Reparo completo emergencial do portão.',pos:'100% HP Portão',run:()=>{gateHp=gateMax;wallHp=wallMax;gateGrp.visible=true;setGateOpen(true)}},
  {id:'smith',ic:'🔨',name:'Ferreiro Itinerante',desc:'Afia sua espada para o resto da run.',pos:'+10% dano espada (run)',run:()=>{runDmgMul+=.10}},
  {id:'arc',ic:'✨',name:'Pó Arcano',desc:'Conhecimento antigo liberado.',pos:'+1 Ponto de Habilidade (T)',run:()=>{pl.skPts=(pl.skPts||0)+1}},
  {id:'train',ic:'🏋',name:'Treinamento Real',desc:'Aprimora seus atributos físicos.',pos:'+1 Ponto de Atributo',run:()=>{pl.pts=(pl.pts||0)+1}},
@@ -3869,6 +3914,46 @@ function openCardModal(mode,list,onPick){
  },950);
 }
 let bellActionBusy=false,nightDelayT=0,pendingNightCard=null,bellShockT=0;
+window.bellReadySet=new Set();
+window.pendingPvpBell=false;
+function _mpHumanIds(){
+ const ids=[((typeof mp!=='undefined'&&mp.myId)||'local')];
+ if(typeof mp!=='undefined'&&mp.active&&mp.peers){
+  for(const[pid,p]of mp.peers){if(pid&&(!p||!p.isBot)&&!ids.includes(pid))ids.push(pid)}
+ }
+ return ids;
+}
+function triggerBellReady(actorId){
+ if(phase!=='day'||nightDelayT>0)return;
+ const id=String(actorId||((typeof mp!=='undefined'&&mp.myId)||'local'));
+ window.bellReadySet.add(id);
+ const humans=_mpHumanIds().filter(hid=>!(typeof pvp!=='undefined'&&pvp.eliminated&&pvp.eliminated.has(hid)));
+ const readyCount=humans.filter(hid=>window.bellReadySet.has(hid)).length;
+ if(readyCount<humans.length){
+  const msg={t:'bellReady',ready:Array.from(window.bellReadySet),count:readyCount,total:humans.length};
+  if(typeof mp!=='undefined'&&mp.isHost)mpBroadcast(msg);
+  showMsg(`🔔 Sino tocado! Aguardando todos tocarem o sino (${readyCount}/${humans.length})...`);
+  return;
+ }
+ // Todos os jogadores tocaram o sino -> inicia contador de 5 segundos!
+ window.bellReadySet.clear();
+ if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'){
+  window.pendingPvpBell=true;
+  nightDelayT=5.0;
+  if(typeof playHorrorHornSound==='function')playHorrorHornSound();
+  if(mp.isHost)mpBroadcast({t:'bellCountdown',sec:5,day,pvp:true});
+  showMsg('🔔 Todos tocaram o sino! A noite começa em 5 segundos...');
+  updateDayHud();
+  return;
+ }
+ window.pendingPvpBell=false;
+ const picked=pendingNightCard||pickThree(COMBAT_CARDS)[0];
+ activeCombatCard=picked;pendingNightCard=picked;nightDelayT=5.0;
+ if(typeof playHorrorHornSound==='function')playHorrorHornSound();
+ if(typeof mp!=='undefined'&&mp.isHost&&mp.active)mpBroadcast({t:'bellCountdown',sec:5,day,pvp:false});
+ showMsg('🔔 Todos tocaram o sino! A horda desperta em 5 segundos...');
+ updateDayHud();
+}
 function triggerBellByAttack(){
  if(phase!=='day'||(typeof altarDestroyed!=='undefined'&&altarDestroyed)||cardModalOpen||bellActionBusy||nightDelayT>0)return false;
  if(typeof ringBell==='function')ringBell();
@@ -3886,12 +3971,12 @@ function startNight(byAttack=false){
  if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'){
   if(defOpen){defOpen=false;$('def').hidden=true}
   if(typeof ringBell==='function')ringBell();bellShockT=1.0;
-  if(mp.isHost){mpBroadcast({t:'pvpOpenChoice',day});if(typeof pvpOpenChoiceModal==='function')pvpOpenChoiceModal()}
-  else if(mp.hostConn&&mp.hostConn.open){try{mp.hostConn.send({t:'reqNight'})}catch(e){}showMsg('Sino tocado! Iniciando escolha da Noite PvP...')}
+  if(mp.isHost)triggerBellReady(mp.myId||'local');
+  else if(mp.hostConn&&mp.hostConn.open){try{mp.hostConn.send({t:'reqNight'})}catch(e){}showMsg('🔔 Sino tocado! Aguardando todos os jogadores tocarem o sino...')}
   return;
  }
  if(typeof mp!=='undefined'&&mp.active&&!mp.isHost){
-  if(mp.hostConn&&mp.hostConn.open){try{mp.hostConn.send({t:'reqNight'})}catch(e){}showMsg('Sino tocado! Pedindo ao Host para despertar a horda...');if(typeof ringBell==='function')ringBell();bellShockT=1.0;}
+  if(mp.hostConn&&mp.hostConn.open){try{mp.hostConn.send({t:'reqNight'})}catch(e){}showMsg('🔔 Sino tocado! Aguardando todos os jogadores tocarem o sino...');if(typeof ringBell==='function')ringBell();bellShockT=1.0;}
   return;
  }
  if(defOpen){defOpen=false;$('def').hidden=true}
@@ -3919,10 +4004,14 @@ function startNight(byAttack=false){
   openCardModal('combat',pickThree(COMBAT_CARDS),card=>{
    activeCombatCard=card;
    pendingNightCard=card;
-   nightDelayT=3.2;
-   if(typeof playHorrorHornSound==='function')playHorrorHornSound();
-   showMsg('O sino ecoa... A horda desperta no Portal do Inferno!');
-   updateDayHud();
+   if(typeof mp!=='undefined'&&mp.active&&mp.peers&&mp.peers.size>0){
+    triggerBellReady(mp.myId||'local');
+   }else{
+    nightDelayT=5.0;
+    if(typeof playHorrorHornSound==='function')playHorrorHornSound();
+    showMsg('🔔 O sino ecoa... A noite começa em 5 segundos!');
+    updateDayHud();
+   }
   });
  },720);
 }
@@ -4132,14 +4221,27 @@ function _attachBallistaGunnerGlb(bObj){
     if(gb.lFore){gb.lFore.rotation.x=-0.38-kick*0.22-sway}
    }
   }
-  let best=null,bd=range;
-  for(const E of enemies)if(E.state!=='dead'){
-   const d=Math.hypot(E.x-b.x,E.z-b.z);
-   if(d<bd){bd=d;best=E}
+  const _gx=0,_gz=CZ+HS;
+  let best=null,bestGateD=Infinity,bd=range;
+  const _tryTgt=(cand,x,z)=>{
+   const dBal=Math.hypot(x-b.x,z-b.z);
+   if(dBal>=range)return;
+   const dGate=Math.hypot(x-_gx,z-_gz);
+   if(dGate<bestGateD){bestGateD=dGate;bd=dBal;best=cand}
+  };
+  for(const E of enemies)if(E.state!=='dead')_tryTgt(E,E.x,E.z);
+  if(typeof pvp!=='undefined'&&pvp.aiHero&&pvp.aiHero.hp>0&&!pvp.visitingId){
+   _tryTgt({x:pvp.aiHero.x,z:pvp.aiHero.z,type:'hero',isHero:true,isAiHero:true},pvp.aiHero.x,pvp.aiHero.z);
+  }
+  if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'&&!pvp.visitingId&&mp.peers){
+   for(const [pid,pr] of mp.peers.entries()){
+    if(!pr||!pr.mesh||!pr.mesh.visible||typeof pr.x!=='number')continue;
+    if(typeof pvpSameTeam==='function'&&pvpSameTeam(mp.myId||'local',pid))continue;
+    _tryTgt({x:pr.x,z:pr.z,type:'hero',isHero:true,peerId:pid},pr.x,pr.z);
+   }
   }
   if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'&&pvp.myChoice==='attack'&&pvp.visitingId&&pl.state!=='dead'){
-   const dp=Math.hypot(pl.x-b.x,pl.z-b.z);
-   if(dp<bd){bd=dp;best={x:pl.x,z:pl.z,type:'hero',isHero:true}}
+   _tryTgt({x:pl.x,z:pl.z,type:'hero',isHero:true},pl.x,pl.z);
   }
   if(!best)continue;
   const to=Math.atan2(best.x-b.x,best.z-b.z);
@@ -4176,41 +4278,131 @@ function _attachBallistaGunnerGlb(bObj){
    if(typeof spawnVfxBurst==='function')spawnVfxBurst(b.x,b.y+0.35,b.z,def.gun>=3?0xfde047:0x67e8f9,4,3,3,.18,.35);
   }
  }
+ updateRemoteIslandBallistas(dt);
 }
-function updateBolts(dt){
- for(let i=bolts.length-1;i>=0;i--){
-  const bt=bolts[i],p=bt.m.position;bt.t+=dt;
+function updateRemoteIslandBallistas(dt){
+ if(typeof Islands==='undefined'||!Islands||typeof Islands.all!=='function')return;
+ if(typeof mp==='undefined'||!mp.active||mp.mode!=='pvp')return;
+ const all=Islands.all();
+ for(const isl of all){
+  if(!isl||isl.isHome)continue;
+  const idf=(isl.castle&&isl.castle.def)||{};
+  if((idf.bal|0)<1)continue;
+  const hasGun=(idf.gun|0)>=1;
+  const range=hasGun?(24+(idf.gun|0)*6):20;
+  const cdMax=hasGun?Math.max(1.2,2.8-.45*(idf.gun|0)):3.2;
+  const dmg=(8+(idf.bal|0)*8)*(hasGun?(1+.12*(idf.gun|0)):1);
+  const gunCdMax=(idf.gun|0)>=3?0.65:(idf.gun|0)===2?0.95:1.35;
+  const gunDmg=hasGun?(4+(idf.gun|0)*4+(idf.bal|0)*2):0;
+  const boltSpd=26,gunSpd=32,grav=18;
+  const bStates=isl.ballistaState||[{cd:0,gunCd:0},{cd:0,gunCd:0}];
+  const sides=[-1,1];
+  for(let si=0;si<2;si++){
+   const st=bStates[si]||(bStates[si]={cd:0,gunCd:0});
+   st.cd=(st.cd||0)-dt;
+   st.gunCd=(st.gunCd||0)-dt;
+   const wp=isl.localToWorld(sides[si]*(GATE_HW+1.3),CZ+HS);
+   const by=WH+3.9;
+   let best=null,bd=range;
+   // Inimigos próximos a esta ilha
+   for(const E of enemies)if(E.state!=='dead'){
+    const d=Math.hypot(E.x-wp.x,E.z-wp.z);
+    if(d<bd){bd=d;best=E}
+   }
+   // Jogador invasor (quando não for o dono nem aliado do mesmo time)
+   if(pl.state!=='dead'&&isl.ownerId!==(mp.myId||'local')){
+    const sameTeam=(typeof pvpSameTeam==='function')&&pvpSameTeam(mp.myId||'local',isl.ownerId);
+    if(!sameTeam){
+     const dp=Math.hypot(pl.x-wp.x,pl.z-wp.z);
+     if(dp<bd){bd=dp;best={x:pl.x,z:pl.z,type:'hero',isHero:true}}
+    }
+   }
+   if(!best)continue;
+   const to=Math.atan2(best.x-wp.x,best.z-wp.z);
+   const targetY=isBoss(best)?1.8:best.type==='spider'?.45:1.0;
+   if(st.cd<=0){
+    st.cd=cdMax;
+    const col=idf.balSpec==='fire'?0xff5a1f:idf.balSpec==='ice'?0x38bdf8:idf.balSpec==='pierce'?0xfacc15:(idf.bal|0)>=3?0xff8a2a:0xffe6a0;
+    const m=new T.Mesh(new T.BoxGeometry(.13,.13,1.25),new T.MeshBasicMaterial({color:col}));
+    m.position.set(wp.x,by,wp.z);m.rotation.order='YXZ';m.rotation.y=to;scene.add(m);
+    const tof=Math.max(.22,bd/boltSpd);
+    const vy=(targetY-by+.5*grav*tof*tof)/tof;
+    bolts.push({m,vx:Math.sin(to)*boltSpd,vy,vz:Math.cos(to)*boltSpd,g:grav,dmg,spec:idf.balSpec||'',pierce:idf.balSpec==='pierce'?3:1,hitIds:[],crit:(idf.gun|0)>=3&&Math.random()<.22,t:0,isRemote:true,ownerId:isl.ownerId,islandId:isl.id});
+   }
+   if(hasGun&&st.gunCd<=0){
+    st.gunCd=gunCdMax;
+    const gCol=(idf.gun|0)>=3?0xfde047:0x67e8f9;
+    const gm=new T.Mesh(new T.BoxGeometry(.09,.09,.95),new T.MeshBasicMaterial({color:gCol}));
+    gm.position.set(wp.x,by+0.42,wp.z);gm.rotation.order='YXZ';gm.rotation.y=to;scene.add(gm);
+    const tof=Math.max(.18,bd/gunSpd);
+    const vy=(targetY-(by+0.42)+.5*grav*tof*tof)/tof;
+    bolts.push({m:gm,vx:Math.sin(to)*gunSpd,vy,vz:Math.cos(to)*gunSpd,g:grav,dmg:gunDmg,spec:idf.balSpec||'',pierce:1,hitIds:[],crit:(idf.gun|0)>=3&&Math.random()<.30,t:0,isRemote:true,ownerId:isl.ownerId,islandId:isl.id});
+   }
+  }
+ }
+}
+function updateBolts(dt,ctx){
+ const _isHome=!ctx||ctx.isHome;
+ const _bolts=(!_isHome&&ctx.entities&&ctx.entities.bolts)||bolts;
+ const _enemies=(!_isHome&&ctx.entities&&ctx.entities.enemies)||enemies;
+ const _focused=_isHome||!ctx.combat||ctx.combat.focused!==false;
+ for(let i=_bolts.length-1;i>=0;i--){
+  const bt=_bolts[i],p=bt.m.position;bt.t+=dt;
   bt.vy-=(bt.g||18)*dt;
   p.x+=bt.vx*dt;p.y+=bt.vy*dt;p.z+=bt.vz*dt;
   const horiz=Math.hypot(bt.vx,bt.vz)||1;
   bt.m.rotation.x=-Math.atan2(bt.vy,horiz);
   let used=bt.t>2.4||p.y<=.15;
-  for(const E of enemies)if(!used&&E.state!=='dead'&&!bt.hitIds.includes(E)&&Math.hypot(E.x-p.x,E.z-p.z)<(isBoss(E)?2.3:1.15)&&p.y<=(isBoss(E)?3.8:2.3)){
+  for(const E of _enemies)if(!used&&E.state!=='dead'&&!bt.hitIds.includes(E)&&Math.hypot(E.x-p.x,E.z-p.z)<(isBoss(E)?2.3:1.15)&&p.y<=(isBoss(E)?3.8:2.3)){
    bt.hitIds.push(E);
-   hurtEnemy(E,bt.dmg*(bt.crit?1.5:1),bt.crit,bt.spec==='fire'?'#fb923c':bt.spec==='ice'?'#38bdf8':bt.crit?'#ffd23f':'#fde68a',bt.spec==='pierce');
-   if(bt.spec==='fire'){E.burnT=Math.max(E.burnT||0,3.5);E.burnTick=0;spawnVfxBurst(p.x,p.y,p.z,0xff6b2b,8,4,8,.35,.9)}
+   const _bDmg=bt.dmg*(bt.crit?1.5:1);
+   if(_isHome)hurtEnemy(E,_bDmg,bt.crit,bt.spec==='fire'?'#fb923c':bt.spec==='ice'?'#38bdf8':bt.crit?'#ffd23f':'#fde68a',bt.spec==='pierce');
+   else{E.hp-=_bDmg;E.flash=1;if(E.hp<=0){E.hp=0;E.state='dead';E.t=0}}
+   if(bt.spec==='fire'){E.burnT=Math.max(E.burnT||0,3.5);E.burnTick=0;if(_focused)spawnVfxBurst(p.x,p.y,p.z,0xff6b2b,8,4,8,.35,.9)}
    else if(bt.spec==='ice'){E.chillT=Math.max(E.chillT||0,3.5)}
    bt.pierce--;
    if(bt.pierce<=0)used=true;
   }
-  if(!used&&typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'&&pvp.myChoice==='attack'&&pvp.visitingId&&pl.state!=='dead'&&!bt.hitHero&&Math.hypot(pl.x-p.x,pl.z-p.z)<1.25&&p.y<=2.4){
+  const _canHitAiHero=typeof pvp!=='undefined'&&pvp.aiHero&&pvp.aiHero.hp>0&&!pvp.visitingId&&!bt.isRemote&&typeof pvpDamageAiHero==='function';
+  if(!used&&_canHitAiHero&&!bt.hitIds.includes(pvp.aiHero)&&Math.hypot(pvp.aiHero.x-p.x,pvp.aiHero.z-p.z)<1.4&&p.y<=2.8){
+   bt.hitIds.push(pvp.aiHero);
+   const _aiDmg=bt.dmg*(bt.crit?1.5:1);
+   pvpDamageAiHero(_aiDmg,bt.crit);
+   if(bt.spec==='fire'){pvp.aiHero.burnT=Math.max(pvp.aiHero.burnT||0,3.5);if(_focused)spawnVfxBurst(p.x,p.y,p.z,0xff6b2b,8,4,8,.35,.9)}
+   else if(bt.spec==='ice'){pvp.aiHero.chillT=Math.max(pvp.aiHero.chillT||0,3.5)}
+   bt.pierce--;if(bt.pierce<=0)used=true;
+  }
+  if(!used&&!bt.isRemote&&!pvp.visitingId&&typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&mp.peers&&typeof mpDamageRemoteHero==='function'){
+   for(const [pid,pr] of mp.peers.entries()){
+    if(used||!pr||!pr.mesh||!pr.mesh.visible||typeof pr.x!=='number')continue;
+    if(typeof pvpSameTeam==='function'&&pvpSameTeam(mp.myId||'local',pid))continue;
+    const _pk='peer_'+pid;
+    if(!bt.hitIds.includes(_pk)&&Math.hypot(pr.x-p.x,pr.z-p.z)<1.35&&p.y<=2.6){
+     bt.hitIds.push(_pk);
+     mpDamageRemoteHero(pid,bt.dmg*(bt.crit?1.5:1),p.x,p.z,null);
+     bt.pierce--;if(bt.pierce<=0)used=true;
+    }
+   }
+  }
+  const canHitHero=bt.isRemote?(bt.ownerId!==(typeof mp!=='undefined'&&mp.myId||'local')&&!((typeof pvpSameTeam==='function')&&pvpSameTeam(mp.myId||'local',bt.ownerId))):(_isHome&&typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'&&pvp.myChoice==='attack'&&pvp.visitingId);
+  if(!used&&canHitHero&&pl.state!=='dead'&&!bt.hitHero&&Math.hypot(pl.x-p.x,pl.z-p.z)<1.25&&p.y<=2.4){
    bt.hitHero=true;hurtPlayer(bt.dmg*(bt.crit?1.5:1),p.x,p.z,null);
    bt.pierce--;if(bt.pierce<=0)used=true;
   }
-  if(used){scene.remove(bt.m);if(bt.m.geometry)bt.m.geometry.dispose();if(bt.m.material)bt.m.material.dispose();bolts.splice(i,1)}
+  if(used){if(bt.m.parent)bt.m.parent.remove(bt.m);else scene.remove(bt.m);if(bt.m.geometry)bt.m.geometry.dispose();if(bt.m.material)bt.m.material.dispose();_bolts.splice(i,1)}
  }
 }
 function renderDef(){
+ const _myCLv=(typeof pvpIslandLevel==='function')?pvpIslandLevel(def):Object.values(def||{}).reduce((a,v)=>a+(typeof v==='number'?v:0),0);
+ const _dtEl=$('def-title');if(_dtEl)_dtEl.textContent=`Defesas do Castelo · Nv.${_myCLv}`;
  $('def-day').textContent=phase==='day'?`Dia ${day} · Sem limite · Use o Altar (N)`:`Noite ${day} · Invasão em andamento`;
  $('def-gold').textContent=`${gold} ouro · ${meta.ess} ✦`;
- const cW=80*def.wall,cG=70*def.gate,cB=def.bal===0?90:100+def.bal*70,cGn=def.gun===0?80:90+def.gun*65;
+ const cG=70*def.gate,cB=def.bal===0?90:100+def.bal*70,cGn=def.gun===0?80:90+def.gun*65;
  const cF=def.forge===0?85:95+def.forge*75,cM=def.mine===0?90:100+def.mine*70,cGd=def.guard===0?110:160;
  const cOil=75,cSpk=def.spikes===0?85:130;
- const repW=wallHp<wallMax?25:0,repG=gateHp<gateMax?20:0;
+ const repG=gateHp<gateMax?20:0;
  $('def-rows').innerHTML=`
   <div class="def-sec">Defesas Base</div>
-  <div class="def-card"><div class="def-top"><div><b>Muralhas · Nv.${def.wall}/4</b><small>HP ${Math.ceil(wallHp)}/${wallMax} · pedra, ferro e ouro</small></div>
-   <div class="def-btns">${repW?`<button class="rep" data-act="repW" ${gold<repW?'disabled':''}>Reparar (${repW})</button>`:''}<button data-act="wall" ${def.wall>=4||gold<cW?'disabled':''}>${def.wall>=4?'MÁX':`+${cW} ouro`}</button></div></div></div>
   <div class="def-card"><div class="def-top"><div><b>Portão · Nv.${def.gate}/4</b><small>HP ${Math.ceil(gateHp)}/${gateMax} · especialização ativa</small></div>
    <div class="def-btns">${repG?`<button class="rep" data-act="repG" ${gold<repG?'disabled':''}>Reparar (${repG})</button>`:''}<button data-act="gate" ${def.gate>=4||gold<cG?'disabled':''}>${def.gate>=4?'MÁX':`+${cG} ouro`}</button></div></div>
    <div class="def-spec">
@@ -4255,10 +4447,19 @@ function renderDef(){
  const _nearBell=typeof ALTAR_X==='number'&&Math.hypot(pl.x-ALTAR_X,pl.z-ALTAR_Z)<=6.2;
  $('btn-night').textContent=altarDestroyed?'Sino destruído (Vitória!)':phase==='night'?'Invasão em andamento...':(_nearBell?'Tocar Sino (N)':'Vá ao Sino do Portal (N)');
 }
+function _canUpgradeCastle(){
+ if(phase!=='day')return'Melhorias do castelo só podem ser feitas durante o dia!';
+ if(typeof Islands!=='undefined'&&Islands&&typeof Islands.findClosest==='function'){
+  const isl=Islands.findClosest(pl.x,pl.z);
+  const myId=(typeof mp!=='undefined'&&mp.myId)||'local';
+  if(isl&&!isl.isHome&&String(isl.ownerId)!==String(myId))return'Você só pode melhorar o seu próprio castelo!';
+ }
+ return'';
+}
 function buyDef(act){
- if(act==='repW'&&gold>=25&&wallHp<wallMax){gold-=25;wallHp=Math.min(wallMax,wallHp+90)}
- else if(act==='repG'&&gold>=20&&gateHp<gateMax){gold-=20;gateHp=Math.min(gateMax,gateHp+80);gateGrp.visible=true;setGateOpen(phase==='day')}
- else if(act==='wall'&&def.wall<4){const c=80*def.wall;if(gold>=c){gold-=c;def.wall++;wallMax+=120;wallHp=Math.min(wallMax,wallHp+120);applyCastleVisuals();showMsg(`Muralhas melhoradas para Nv.${def.wall}!`)}}
+ const _lockMsg=_canUpgradeCastle();
+ if(_lockMsg){showMsg(_lockMsg);defOpen=false;$('def').hidden=true;return}
+ if(act==='repG'&&gold>=20&&gateHp<gateMax){gold-=20;gateHp=Math.min(gateMax,gateHp+80);gateGrp.visible=true;setGateOpen(phase==='day')}
  else if(act==='gate'&&def.gate<4){const c=70*def.gate;if(gold>=c){gold-=c;def.gate++;gateMax+=100;gateHp=Math.min(gateMax,gateHp+100);gateGrp.visible=true;setGateOpen(phase==='day');applyCastleVisuals();showMsg(`Portão melhorado para Nv.${def.gate}!`)}}
  else if(act==='bal'&&def.bal<3){const c=def.bal===0?90:100+def.bal*70;if(gold>=c){gold-=c;def.bal++;applyCastleVisuals();showMsg(`Torres de Balestra Nv.${def.bal}!`)}}
  else if(act==='gun'&&def.bal>=1&&def.gun<3){const c=def.gun===0?80:90+def.gun*65;if(gold>=c){gold-=c;def.gun++;applyCastleVisuals();showMsg(`Atirador Automático Nv.${def.gun}!`)}}
@@ -4280,6 +4481,10 @@ function buyDef(act){
 }
 function toggleDef(){
  if(typeof pvp!=='undefined'&&pvp.spectator){showMsg('Modo Espectador: você não pode construir nem ajudar a defender até amanhecer.');return}
+ if(!defOpen){
+  const _lockMsg=_canUpgradeCastle();
+  if(_lockMsg){showMsg(_lockMsg);return}
+ }
  if(panel){panel=false;$('up').hidden=true}
  if(invOpen){invOpen=false;$('inv').hidden=true}
  if(treeOpen){treeOpen=false;$('tree').hidden=true}
@@ -5321,58 +5526,65 @@ function recastSteer(ex,ez,tx,tz,r=.5){
  // Último recurso: puxa de volta para o centro seguro do platô/portão
  return Math.atan2(0-ex,gateZ-ez);
 }
-function updateEnemy(E,dt){
+function updateEnemy(E,dt,ctx){
+ const _ctx=ctx||(typeof Islands!=='undefined'&&E.islandId?Islands.get(E.islandId):null);
+ const _isHome=!_ctx||_ctx.isHome;
+ const _guards=(!_isHome&&_ctx.entities&&_ctx.entities.allyGuards)||allyGuards;
+ const _gateHp=_isHome?gateHp:(_ctx.castle?_ctx.castle.gateHp:0);
+ const _gateOpen=_isHome?gateOpen:!!(_ctx.castle&&_ctx.castle.gateOpen);
+ const _crystalHp=_isHome?crystalHp:(_ctx.castle?_ctx.castle.crystalHp:0);
+ const _focused=_isHome||!_ctx.combat||_ctx.combat.focused!==false;
  if(E.chillT>0)E.chillT=Math.max(0,E.chillT-dt);
  if(E.burnT>0){
   E.burnT=Math.max(0,E.burnT-dt);E.burnTick=(E.burnTick||0)+dt;
-  if(E.burnTick>=1&&E.state!=='dead'){E.burnTick=0;hurtEnemy(E,4,false,'#fb923c')}
+  if(E.burnTick>=1&&E.state!=='dead'){E.burnTick=0;if(_isHome)hurtEnemy(E,4,false,'#fb923c');else{E.hp-=4;E.flash=1;if(E.hp<=0){E.hp=0;E.state='dead';E.t=0}}}
  }
  const slow=E.chillT>0?.45:1;
  const sdt=dt*slow;
- if(E.y===undefined)E.y=floorAt(E.x,E.z,0);
+ if(E.y===undefined)E.y=_isHome?floorAt(E.x,E.z,0):0;
  if(E.vy===undefined)E.vy=0;
  E.t+=sdt;E.x+=E.vx*dt;E.z+=E.vz*dt;E.vx*=.88;E.vz*=.88;
  if(E.state==='dead'){
-  const df=Math.max(-23.6,floorAt(E.x,E.z,E.y));
+  const df=_isHome?Math.max(-23.6,floorAt(E.x,E.z,E.y)):0;
   E.vy-=28*dt;E.y+=E.vy*dt;
   if(E.y<=df){E.y=df;E.vy=0}
   return;
  }
  if(E.flying||E.type==='dragon'){E.flash=Math.max(0,(E.flash||0)-dt*4);return}
  const isAllyAtk=!!E.isAllyAtk;
- const tgtH=isAllyAtk?{isRemote:false,x:CRYSTAL_X,y:0,z:CRYSTAL_Z,alive:false,d:Math.hypot(CRYSTAL_X-E.x,CRYSTAL_Z-E.z)}:((typeof mpPickNearestHero==='function')?mpPickNearestHero(E.x,E.z):{isRemote:false,x:pl.x,y:pl.y,z:pl.z,alive:pl.state!=='dead',d:Math.hypot(pl.x-E.x,pl.z-E.z)});
+ const tgtH=(isAllyAtk||!_isHome)?{isRemote:false,x:CRYSTAL_X,y:0,z:CRYSTAL_Z,alive:false,d:Math.hypot(CRYSTAL_X-E.x,CRYSTAL_Z-E.z)}:((typeof mpPickNearestHero==='function')?mpPickNearestHero(E.x,E.z):{isRemote:false,x:pl.x,y:pl.y,z:pl.z,alive:pl.state!=='dead',d:Math.hypot(pl.x-E.x,pl.z-E.z)});
  let dx=tgtH.x-E.x,dz=tgtH.z-E.z,d=tgtH.d,to=Math.atan2(dx,dz);
- const vivo=isAllyAtk?false:tgtH.alive;
- const hitHero=isAllyAtk?(()=>{}):(dmg=>{if(tgtH.isRemote&&typeof mpDamageRemoteHero==='function')mpDamageRemoteHero(tgtH.id,dmg,E.x,E.z,E);else hurtPlayer(dmg,E.x,E.z,E)});
+ const vivo=(isAllyAtk||!_isHome)?false:tgtH.alive;
+ const hitHero=(isAllyAtk||!_isHome)?(()=>{}):(dmg=>{if(tgtH.isRemote&&typeof mpDamageRemoteHero==='function')mpDamageRemoteHero(tgtH.id,dmg,E.x,E.z,E);else hurtPlayer(dmg,E.x,E.z,E)});
  E.flash=Math.max(0,E.flash-dt*4);E.ph+=sdt*(E.type==='spider'?18:E.type==='wolf_pup'?13:8);
  const isRanged=E.type==='archer'||E.type==='mage_fire'||E.type==='mage_ice';
  const boss=isBoss(E);
  const aggroDist=isRanged?24:(boss?14:10);
  let tgtG=null,gd=boss?12:10;
- for(const G of allyGuards)if(G.hp>0){const dd=Math.hypot(G.x-E.x,G.z-E.z);if(dd<gd){gd=dd;tgtG=G}}
+ for(const G of _guards)if(G.hp>0){const dd=Math.hypot(G.x-E.x,G.z-E.z);if(dd<gd){gd=dd;tgtG=G}}
  const useGuard=!!tgtG&&(!vivo||gd<=d+1.5);
  if(useGuard){dx=tgtG.x-E.x;dz=tgtG.z-E.z;d=gd;to=Math.atan2(dx,dz)}
- const gateIntact=gateHp>0&&!gateOpen;
+ const gateIntact=_gateHp>0&&!_gateOpen;
  const heroTarget=useGuard||(vivo&&d<=aggroDist);
  const siege=phase==='night'&&!heroTarget&&gateIntact;
- const crystalSiege=phase==='night'&&!heroTarget&&!siege&&crystalHp>0;
+ const crystalSiege=phase==='night'&&!heroTarget&&!siege&&_crystalHp>0;
  const tx=siege?0:crystalSiege?CRYSTAL_X:useGuard?tgtG.x:tgtH.x,tz=siege?CZ+HS+1.6:crystalSiege?CRYSTAL_Z:useGuard?tgtG.z:tgtH.z;
  const sdx=tx-E.x,sdz=tz-E.z,sd=Math.hypot(sdx,sdz);
  const td=siege||crystalSiege?sd:d;
  const objTarget=siege||crystalSiege;
  const rad=boss?1.5:E.type==='spider'?.35:.45;
  const targetTo=(heroTarget||objTarget)?recastSteer(E.x,E.z,tx,tz,rad):to;
- const turn=r=>{E.face+=ang(E.face,targetTo)*Math.min(1,r*sdt)},go=s=>{const nx=E.x+Math.sin(E.face)*s*sdt,nz=E.z+Math.cos(E.face)*s*sdt;if(terrainHeightAt(E.x,E.z)>=-1.2&&terrainHeightAt(nx,nz)<-1.2)return;E.x=nx;E.z=nz};
+ const turn=r=>{E.face+=ang(E.face,targetTo)*Math.min(1,r*sdt)},go=s=>{const nx=E.x+Math.sin(E.face)*s*sdt,nz=E.z+Math.cos(E.face)*s*sdt;if(_isHome&&terrainHeightAt(E.x,E.z)>=-1.2&&terrainHeightAt(nx,nz)<-1.2)return;E.x=nx;E.z=nz};
  const siegeDmg=E.type==='troll_boss'?46:E.type==='spider_boss'?38:E.type==='wolf'?32:E.type==='goblin_greatsword'?18:E.type==='spider'?6:12;
  if(useGuard&&boss&&!isRanged&&d<3.6){
   turn(6);E.state='slam';
   if(E.t>1.05){E.t=0;hurtGuard(tgtG,siegeDmg)}
  }else if(siege&&sd<(boss?3.6:2.6)&&!isRanged){
   turn(6);E.state='slam';
-  if(E.t>1.1){E.t=0;damageCastle('gate',siegeDmg)}
+  if(E.t>1.1){E.t=0;if(_isHome)damageCastle('gate',siegeDmg);else if(_ctx.castle)_ctx.castle.gateHp=Math.max(0,_ctx.castle.gateHp-siegeDmg)}
  }else if(crystalSiege&&sd<(boss?3.6:2.6)&&!isRanged){
   turn(6);E.state='crystal';
-  if(E.t>1.1){E.t=0;damageCrystal(siegeDmg)}
+  if(E.t>1.1){E.t=0;if(_isHome)damageCrystal(siegeDmg);else if(_ctx.castle)_ctx.castle.crystalHp=Math.max(0,_ctx.castle.crystalHp-siegeDmg)}
  }else if(E.type==='archer')archerAI(E,sdt,td,targetTo,heroTarget||objTarget,turn,go);
  else if(E.type==='mage_fire'||E.type==='mage_ice')mageAI(E,sdt,td,targetTo,heroTarget||objTarget,turn,go);
  else if(E.type==='wolf')wolfAI(E,sdt,td,targetTo,heroTarget||objTarget,turn,go);
@@ -5665,21 +5877,35 @@ function shootSpell(E){
  m.position.set(E.x+Math.sin(E.face)*.9,1.3,E.z+Math.cos(E.face)*.9);scene.add(m);
  espells.push({m,vx:Math.sin(E.face)*13.5,vz:Math.cos(E.face)*13.5,t:0,kind:isFire?'fire':'ice',owner:E});playMageCastSound(!isFire);
 }
-function updateSpells(dt){
- for(let i=espells.length-1;i>=0;i--){
-  const sp=espells[i],p=sp.m.position;sp.t+=dt;p.x+=sp.vx*dt;p.z+=sp.vz*dt;sp.m.rotation.y+=dt*8;let used=sp.t>2.6;
-  if(!used&&pl.state!=='dead'&&Math.hypot(pl.x-p.x,pl.z-p.z)<.85&&Math.abs(p.y-(pl.y+.9))<1.05){
+function updateSpells(dt,ctx){
+ const _isHome=!ctx||ctx.isHome;
+ const _espells=(!_isHome&&ctx.entities&&ctx.entities.espells)||espells;
+ const _obst=(!_isHome&&ctx.physics&&ctx.physics.obst)||obst;
+ const _gateHp=_isHome?gateHp:(ctx.castle?ctx.castle.gateHp:0);
+ const _gateOpen=_isHome?gateOpen:!!(ctx.castle&&ctx.castle.gateOpen);
+ const _crystalHp=_isHome?crystalHp:(ctx.castle?ctx.castle.crystalHp:0);
+ const _focused=_isHome||!ctx.combat||ctx.combat.focused!==false;
+ for(let i=_espells.length-1;i>=0;i--){
+  const sp=_espells[i],p=sp.m.position;sp.t+=dt;p.x+=sp.vx*dt;p.z+=sp.vz*dt;sp.m.rotation.y+=dt*8;let used=sp.t>2.6;
+  if(_isHome&&!used&&pl.state!=='dead'&&Math.hypot(pl.x-p.x,pl.z-p.z)<.85&&Math.abs(p.y-(pl.y+.9))<1.05){
    const dmg=sp.kind==='fire'?18:14;
    hurtPlayer(dmg,p.x,p.z,sp.owner);
    if(sp.kind==='fire'){pl.burnT=3.2;pl.burnTick=0;pop(pl.x,2.9,pl.z,'QUEIMANDO','#fb923c')}
    else{pl.chillT=3.5;pop(pl.x,2.9,pl.z,'CONGELADO','#7dd3fc')}
    used=true;
   }
-  if(!used&&phase==='night'&&gateHp>0&&!gateOpen&&Math.abs(p.x)<GATE_HW+.6&&Math.abs(p.z-(CZ+HS))<1.1){damageCastle('gate',sp.kind==='fire'?14:10);used=true}
-  if(!used&&phase==='night'&&crystalHp>0&&Math.hypot(p.x-CRYSTAL_X,p.z-CRYSTAL_Z)<1.5){damageCrystal(sp.kind==='fire'?16:12);used=true}
-  if(!used&&hitCastle(p.x,p.y,p.z,.22))used=true;
-  if(!used)for(const o of obst)if(Math.hypot(o.x-p.x,o.z-p.z)<o.r+.15){used=true;break}
-  if(used){spawnMagicImpact(p.x,p.y,p.z,sp.kind==='ice'?'ice':'fireball',.85);scene.remove(sp.m);espells.splice(i,1)}
+  const _gDmg=sp.kind==='fire'?14:10,_cDmg=sp.kind==='fire'?16:12;
+  if(!used&&phase==='night'&&_gateHp>0&&!_gateOpen&&Math.abs(p.x)<GATE_HW+.6&&Math.abs(p.z-(CZ+HS))<1.1){
+   if(_isHome)damageCastle('gate',_gDmg);else if(ctx.castle)ctx.castle.gateHp=Math.max(0,ctx.castle.gateHp-_gDmg);
+   used=true;
+  }
+  if(!used&&phase==='night'&&_crystalHp>0&&Math.hypot(p.x-CRYSTAL_X,p.z-CRYSTAL_Z)<1.5){
+   if(_isHome)damageCrystal(_cDmg);else if(ctx.castle)ctx.castle.crystalHp=Math.max(0,ctx.castle.crystalHp-_cDmg);
+   used=true;
+  }
+  if(!used&&_isHome&&hitCastle(p.x,p.y,p.z,.22))used=true;
+  if(!used)for(const o of _obst)if(Math.hypot(o.x-p.x,o.z-p.z)<o.r+.15){used=true;break}
+  if(used){if(_focused)spawnMagicImpact(p.x,p.y,p.z,sp.kind==='ice'?'ice':'fireball',.85);if(sp.m.parent)sp.m.parent.remove(sp.m);else scene.remove(sp.m);_espells.splice(i,1)}
  }
 }
 // ---------- Arqueiro: 40 de vida, fica longe, foge se chegam perto e atira flechas (12 de dano) ----------
@@ -5747,15 +5973,27 @@ function attachEnemyAsset(E,url,targetHeight){
  },undefined,err=>{enemyAssetState[url]='error';console.warn('Falha ao carregar asset '+url+'; mantendo modelo procedural:',err)});
 }
 // A flecha acerta o jogador em pé ou rolando; um pulo alto passa por cima. Bloqueio e aparo funcionam como nos outros golpes.
-function updateArrows(dt){
- for(let i=arrows.length-1;i>=0;i--){
-  const a=arrows[i],p=a.m.position;a.t+=dt;p.x+=a.vx*dt;p.z+=a.vz*dt;let used=a.t>2.2;
-  if(!used&&pl.state!=='dead'&&Math.hypot(pl.x-p.x,pl.z-p.z)<.7&&Math.abs(p.y-(pl.y+.9))<.9){hurtPlayer(12,p.x,p.z,a.owner);used=true}
-  if(!used&&phase==='night'&&gateHp>0&&!gateOpen&&Math.abs(p.x)<GATE_HW+.6&&Math.abs(p.z-(CZ+HS))<1.1){damageCastle('gate',10);used=true}
-  if(!used&&phase==='night'&&crystalHp>0&&Math.hypot(p.x-CRYSTAL_X,p.z-CRYSTAL_Z)<1.5){damageCrystal(12);used=true}
-  if(!used&&hitCastle(p.x,p.y,p.z,.08))used=true;
-  if(!used)for(const o of obst)if(Math.hypot(o.x-p.x,o.z-p.z)<o.r){used=true;break}
-  if(used){scene.remove(a.m);arrows.splice(i,1)}
+function updateArrows(dt,ctx){
+ const _isHome=!ctx||ctx.isHome;
+ const _arrows=(!_isHome&&ctx.entities&&ctx.entities.arrows)||arrows;
+ const _obst=(!_isHome&&ctx.physics&&ctx.physics.obst)||obst;
+ const _gateHp=_isHome?gateHp:(ctx.castle?ctx.castle.gateHp:0);
+ const _gateOpen=_isHome?gateOpen:!!(ctx.castle&&ctx.castle.gateOpen);
+ const _crystalHp=_isHome?crystalHp:(ctx.castle?ctx.castle.crystalHp:0);
+ for(let i=_arrows.length-1;i>=0;i--){
+  const a=_arrows[i],p=a.m.position;a.t+=dt;p.x+=a.vx*dt;p.z+=a.vz*dt;let used=a.t>2.2;
+  if(_isHome&&!used&&pl.state!=='dead'&&Math.hypot(pl.x-p.x,pl.z-p.z)<.7&&Math.abs(p.y-(pl.y+.9))<.9){hurtPlayer(12,p.x,p.z,a.owner);used=true}
+  if(!used&&phase==='night'&&_gateHp>0&&!_gateOpen&&Math.abs(p.x)<GATE_HW+.6&&Math.abs(p.z-(CZ+HS))<1.1){
+   if(_isHome)damageCastle('gate',10);else if(ctx.castle)ctx.castle.gateHp=Math.max(0,ctx.castle.gateHp-10);
+   used=true;
+  }
+  if(!used&&phase==='night'&&_crystalHp>0&&Math.hypot(p.x-CRYSTAL_X,p.z-CRYSTAL_Z)<1.5){
+   if(_isHome)damageCrystal(12);else if(ctx.castle)ctx.castle.crystalHp=Math.max(0,ctx.castle.crystalHp-12);
+   used=true;
+  }
+  if(!used&&_isHome&&hitCastle(p.x,p.y,p.z,.08))used=true;
+  if(!used)for(const o of _obst)if(Math.hypot(o.x-p.x,o.z-p.z)<o.r){used=true;break}
+  if(used){if(a.m.parent)a.m.parent.remove(a.m);else scene.remove(a.m);_arrows.splice(i,1)}
  }
 }
 function animEnemy(E,dt){
@@ -7537,9 +7775,10 @@ function openMainMenu(){
  menuOpen=true;paused=false;inCfg=false;started=false;
  panel=false;defOpen=false;invOpen=false;treeOpen=false;locked=false;respawnActive=false;respawnT=0;
  for(const k in keys)keys[k]=false;
- for(const id of ['pause','cfg','saves','def','up','inv','tree','end','mp-modal','pvp-lobby-modal','pvp-army-modal','pvp-choice-modal','pvp-hud','mp-hud','pvp-return-home']){
+ for(const id of ['pause','cfg','saves','def','up','inv','tree','end','mp-modal','pvp-lobby-modal','pvp-army-modal','pvp-choice-modal','pvp-hud','mp-hud','pvp-return-home','pvp-spectate-bar','interact-prompt','god-badge','msg','forge-modal','barracks-modal','fac-modal','card-modal']){
   const el=$(id);if(el){el.hidden=true;if(id.startsWith('pvp-')&&el.style)el.style.display=''}
  }
+ try{if(typeof renderer!=='undefined'&&renderer)renderer.clear()}catch(e){}
  $('ov').hidden=false;
  document.body.classList.add('on-menu');
  if(typeof applyFog==='function')applyFog();
@@ -7588,16 +7827,17 @@ $('mm-cont').onclick=()=>{
  if(info.idx>=0)loadSaveSlot(info.idx);
  else{applySave(info.slot);enterGame();hud2();showMsg('Progresso carregado!')}
 };
+function startNewGameDirect(){
+ startMenuMusic();
+ const slots=readSaveSlots();
+ const empty=slots.findIndex(s=>!s);
+ if(empty>=0){startNewGameSlot(empty,`Save ${empty+1}`);showMsg(`Novo jogo iniciado no slot ${empty+1}!`)}
+ else{openSaveMenu('menu');showMsg('Todos os slots estão ocupados. Exclua ou escolha um slot.')}
+}
 $('mm-new').onclick=()=>{
  startMenuMusic();
- const startSolo=()=>{
-  const slots=readSaveSlots();
-  const empty=slots.findIndex(s=>!s);
-  if(empty>=0){startNewGameSlot(empty,`Save ${empty+1}`);showMsg(`Novo jogo iniciado no slot ${empty+1}!`)}
-  else{openSaveMenu('menu');showMsg('Todos os slots estão ocupados. Exclua ou escolha um slot.')}
- };
- if(typeof openFacModal==='function')openFacModal(startSolo);
- else startSolo();
+ if(typeof openFacModal==='function')openFacModal(startNewGameDirect);
+ else startNewGameDirect();
 };
 $('mm-load').onclick=()=>{startMenuMusic();openSaveMenu('menu')};
 $('mm-cfg').onclick=()=>{startMenuMusic();openCfg('menu')};
@@ -7777,7 +8017,9 @@ addEventListener('keydown',e=>{
   if(nb==='forge'){openForgeModal();return}
   if(nb==='barracks'){openBarracksModal();return}
   if(nb==='mine'){toggleDef();return}
-  const nearBell=typeof ALTAR_X==='number'&&Math.hypot(pl.x-ALTAR_X,pl.z-ALTAR_Z)<=6.2;
+  const _myIdKey=(typeof mp!=='undefined'&&mp.myId)||'local';
+  const _nbKey=(typeof Islands!=='undefined'&&Islands&&typeof Islands.isNearBell==='function')?Islands.isNearBell(pl.x,pl.z,6.2,_myIdKey):null;
+  const nearBell=!!_nbKey||(typeof Islands==='undefined'&&typeof ALTAR_X==='number'&&Math.hypot(pl.x-ALTAR_X,pl.z-ALTAR_Z)<=6.2);
   if(phase==='day'&&nearBell){startNight();return}
   return;
  }
@@ -7839,22 +8081,41 @@ window.addEventListener('focus',()=>{
 });
 window.addEventListener('blur',()=>{locked=false;mouseX=-1;mouseY=-1;syncCursor()});
 
-// ---------- Trono Real (sentar e levantar) ----------
-function isNearThrone(){return pl.state!=='dead'&&Math.hypot(pl.x,pl.z+60.3)<=2.9&&Math.abs(pl.y-.6)<=1.2}
+// ---------- Trono Real (sentar e levantar em qualquer uma das 4 ilhas) ----------
+function _throneIsl(){return(typeof Islands!=='undefined'&&Islands)?Islands.findClosest(pl.x,pl.z):null}
+function _isMyIsland(isl){
+ if(!isl||isl.isHome)return true;
+ const _myId=(typeof mp!=='undefined'&&mp.myId)||'local';
+ if(typeof Islands!=='undefined'&&Islands&&typeof Islands.isOwner==='function')return Islands.isOwner(isl,_myId);
+ return String(isl.ownerId)===String(_myId);
+}
+function isNearThrone(){
+ if(pl.state==='dead')return false;
+ const isl=_throneIsl();
+ if(!_isMyIsland(isl))return false;
+ const lp=(isl&&!isl.isHome&&isl.worldToLocal)?isl.worldToLocal(pl.x,pl.z):{x:pl.x,z:pl.z};
+ return Math.hypot(lp.x,lp.z+60.3)<=2.9&&Math.abs(pl.y-.6)<=1.2;
+}
 function placeHeroAtThrone(sit=false){
  pl.x=0;pl.z=sit?-61.16:-60.05;pl.y=.6;pl.visY=.6;pl.face=0;
  pl.vx=pl.vz=pl.vy=0;pl.run=0;pl.ground=true;pl.state='move';pl.sitting=!!sit;
  if(typeof camY==='number')camY=pl.y+1.8;
 }
 function sitOnThrone(){
+ const isl=_throneIsl();
+ if(!_isMyIsland(isl))return;
+ const wp=(isl&&!isl.isHome&&isl.localToWorld)?isl.localToWorld(0,-61.16):{x:0,z:-61.16};
+ const wf=(isl&&!isl.isHome&&isl.localYawToWorld)?isl.localYawToWorld(0):0;
  pl.sitting=true;pl.vx=pl.vz=pl.vy=0;pl.run=0;pl.ground=true;pl.state='move';
- pl.x=0;pl.z=-61.16;pl.y=.6;pl.face=0;
+ pl.x=wp.x;pl.z=wp.z;pl.y=.6;pl.face=wf;
  showMsg('Você se sentou no Trono Real. Aperte E ou ande para levantar.');
  updateDayHud();
 }
 function standFromThrone(){
  if(!pl.sitting)return;
- pl.sitting=false;pl.x=0;pl.z=-60.05;pl.y=.6;pl.vx=pl.vz=pl.vy=0;pl.ground=true;
+ const isl=_throneIsl();
+ const wp=(isl&&!isl.isHome&&isl.localToWorld)?isl.localToWorld(0,-60.05):{x:0,z:-60.05};
+ pl.sitting=false;pl.x=wp.x;pl.z=wp.z;pl.y=.6;pl.vx=pl.vz=pl.vy=0;pl.ground=true;
  updateDayHud();
 }
 // ---------- Ações ----------
@@ -7916,6 +8177,16 @@ function thrustHitTest(){
   const dx=d.x-pl.x,dz=d.z-pl.z,dist=Math.hypot(dx,dz);
   if(dist<3.8&&(dx*fx+dz*fz)/dist>.58){d.hitId=pl.swingId;d.wob=1;d.flash=1;pl.hits++;setInfo()}
  }
+ if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'){
+  if(pvp.aiHero&&!pvp.aiHero.dead&&pvp.aiHero.hitId!==pl.swingId){
+   const dx=pvp.aiHero.x-pl.x,dz=pvp.aiHero.z-pl.z,dist=Math.hypot(dx,dz);
+   const dot=dist>0.01?(dx*fx+dz*fz)/dist:1;
+   if(dist<4.4&&dot>.35){
+    pvp.aiHero.hitId=pl.swingId;const crit=Math.random()<critCh;
+    if(typeof pvpDamageAiHero==='function')pvpDamageAiHero(baseDmg*(1+.14*pl.at.fis+eqStat('fis')/100)*(crit?1.5:1),crit);
+   }
+  }
+ }
 }
 function toggleSwordSheathe(){
  if(!heroRig||!heroRig.sword||!heroRig.swordBack||pl.state==='dead'||pl.state==='roll'||pl.state==='hurt'||pl.state==='attack'||pl.state==='guard')return;
@@ -7967,13 +8238,24 @@ function moveDir(){
  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
  let x=fx*iz+rx*ix,z=fz*iz+rz*ix;const l=Math.hypot(x,z);return l?[x/l,z/l]:[0,0];
 }
-// ---------- Física e colisões ----------
+// ---------- Física e colisões (Fase 2: real em todas as 4 ilhas) ----------
+function _physCtx(x,z){
+ const isl=(typeof Islands!=='undefined'&&Islands)?Islands.findClosest(x,z):null;
+ const isRem=!!(isl&&!isl.isHome&&isl.worldToLocal);
+ const obs=(isl&&isl.physics&&isl.physics.obst)||obst;
+ const pls=(isl&&isl.physics&&isl.physics.plats)||plats;
+ const rls=(isl&&isl.physics&&isl.physics.rails)||rails;
+ const lp=isRem?isl.worldToLocal(x,z):{x,z};
+ return{isl,isRem,obs,pls,rls,lx:lp.x,lz:lp.z};
+}
 function resolveWallColl(ent,r,y){
- for(const o of obst){if(o.off||(o.top!==undefined&&y>=o.top-.35)||(o.bot!==undefined&&y+1.9<=o.bot))continue;const dx=ent.x-o.x,dz=ent.z-o.z,d=Math.hypot(dx,dz),m=o.r+r;if(d<m&&d>0){ent.x=o.x+dx/d*m;ent.z=o.z+dz/d*m}}
- for(const p of plats){                     // bate de lado nas paredes, torres e degraus mais altos que o pé
+ const ctx=_physCtx(ent.x,ent.z);
+ let ex=ctx.lx,ez=ctx.lz;
+ for(const o of ctx.obs){if(o.off||(o.top!==undefined&&y>=o.top-.35)||(o.bot!==undefined&&y+1.9<=o.bot))continue;const dx=ex-o.x,dz=ez-o.z,d=Math.hypot(dx,dz),m=o.r+r;if(d<m&&d>0){ex=o.x+dx/d*m;ez=o.z+dz/d*m}}
+ for(const p of ctx.pls){                     // bate de lado nas paredes, torres e degraus mais altos que o pé
   if(p.off||y>=p.top-.35)continue;
   if(p.bot!==undefined&&y+1.9<=p.bot)continue;      // passa por baixo de lajes (andar de cima)
-  const ox=p.hw+r-Math.abs(ent.x-p.x),oz=p.hd+r-Math.abs(ent.z-p.z);
+  const ox=p.hw+r-Math.abs(ex-p.x),oz=p.hd+r-Math.abs(ez-p.z);
   if(ox>0&&oz>0){
    // Ao pular debaixo de uma laje (mezanino), bate a cabeça no teto em vez de ser empurrado pro lado
    if(ent===pl&&p.bot!==undefined&&ent.prevY!==undefined&&ent.prevY+1.9<=p.bot+.15){
@@ -7981,24 +8263,28 @@ function resolveWallColl(ent,r,y){
     if(ent.vy>0)ent.vy=0;
     continue;
    }
-   if(ox<oz)ent.x+=Math.sign(ent.x-p.x||1)*ox;else ent.z+=Math.sign(ent.z-p.z||1)*oz;
+   if(ox<oz)ex+=Math.sign(ex-p.x||1)*ox;else ez+=Math.sign(ez-p.z||1)*oz;
   }
  }
- for(const p of rails){                     // grades do andar de cima: bloqueiam quem está no andar, não os projéteis
+ for(const p of ctx.rls){                     // grades do andar de cima: bloqueiam quem está no andar, não os projéteis
   if(y<p.base-.35||y>=p.top-.35)continue;
-  const ox=p.hw+r-Math.abs(ent.x-p.x),oz=p.hd+r-Math.abs(ent.z-p.z);
-  if(ox>0&&oz>0){if(ox<oz)ent.x+=Math.sign(ent.x-p.x||1)*ox;else ent.z+=Math.sign(ent.z-p.z||1)*oz}
+  const ox=p.hw+r-Math.abs(ex-p.x),oz=p.hd+r-Math.abs(ez-p.z);
+  if(ox>0&&oz>0){if(ox<oz)ex+=Math.sign(ex-p.x||1)*ox;else ez+=Math.sign(ez-p.z||1)*oz}
  }
+ if(ctx.isRem){const wp=ctx.isl.localToWorld(ex,ez);ent.x=wp.x;ent.z=wp.z}
+ else{ent.x=ex;ent.z=ez}
 }
 function hitCastle(px,py,pz,r){
- for(const p of plats)if(!p.off&&py<=p.top+r&&!(p.bot!==undefined&&py<p.bot-r)&&Math.abs(px-p.x)<p.hw+r&&Math.abs(pz-p.z)<p.hd+r)return true;
- for(const o of obst)if(!o.off&&o.walkable&&py<=o.top+r&&!(o.bot!==undefined&&py<o.bot-r)&&Math.hypot(px-o.x,pz-o.z)<o.r+r)return true;
+ const ctx=_physCtx(px,pz);
+ for(const p of ctx.pls)if(!p.off&&py<=p.top+r&&!(p.bot!==undefined&&py<p.bot-r)&&Math.abs(ctx.lx-p.x)<p.hw+r&&Math.abs(ctx.lz-p.z)<p.hd+r)return true;
+ for(const o of ctx.obs)if(!o.off&&o.walkable&&py<=o.top+r&&!(o.bot!==undefined&&py<o.bot-r)&&Math.hypot(ctx.lx-o.x,ctx.lz-o.z)<o.r+r)return true;
  return false;
 }
 function floorAt(x,z,y){
  let f=terrainHeightAt(x,z);
- for(const p of plats)if(!p.off&&Math.abs(x-p.x)<p.hw&&Math.abs(z-p.z)<p.hd&&y>=p.top-.35)f=Math.max(f,p.top);
- for(const o of obst)if(!o.off&&o.walkable&&Math.hypot(x-o.x,z-o.z)<o.r&&y>=o.top-.35)f=Math.max(f,o.top);
+ const ctx=_physCtx(x,z);
+ for(const p of ctx.pls)if(!p.off&&Math.abs(ctx.lx-p.x)<p.hw&&Math.abs(ctx.lz-p.z)<p.hd&&y>=p.top-.35)f=Math.max(f,p.top);
+ for(const o of ctx.obs)if(!o.off&&o.walkable&&Math.hypot(ctx.lx-o.x,ctx.lz-o.z)<o.r&&y>=o.top-.35)f=Math.max(f,o.top);
  return f;
 }
 function collide(){resolveWallColl(pl,.35,pl.y)}
@@ -8173,6 +8459,10 @@ function update(dt){
    E.hitId=pl.swingId;pl.hits++;hurtEnemy(E,dd*(1+.12*pl.at.fis+eqStat('fis')/100),Math.random()<(.25+eqStat('crit')/100),'#38bdf8');
    if(lv>=3&&!isBoss(E)){E.state='stagger';E.t=0;pop(E.x,2.4,E.z,'ATORDOADO','#fde047')}
   }
+  if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'&&pvp.aiHero&&!pvp.aiHero.dead&&pvp.aiHero.hitId!==pl.swingId&&Math.hypot(pvp.aiHero.x-pl.x,pvp.aiHero.z-pl.z)<2.8){
+   pvp.aiHero.hitId=pl.swingId;const c=Math.random()<(.25+eqStat('crit')/100);
+   if(typeof pvpDamageAiHero==='function')pvpDamageAiHero(dd*(1+.12*pl.at.fis+eqStat('fis')/100)*(c?1.5:1),c);
+  }
   if(pl.t>.32)pl.state='move';
  }
  if(pl.state==='roll'){pl.t+=dt;if(pl.t>.55){pl.state='move'}}
@@ -8215,12 +8505,19 @@ function update(dt){
  if(typeof updateDragons==='function')updateDragons(dt);
  updateSkBar();
  updateStatusFx();
+ if(typeof pvpUpdateIslandHeroes==='function')pvpUpdateIslandHeroes(dt);
  if(phase==='night'&&typeof pvpTickBotTimers==='function')pvpTickBotTimers(dt);
- if(phase==='night'&&enemies.length&&enemies.every(e=>e.state==='dead')){
-  if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvpMarkMyNightDone==='function'){
-   if(!pvp.waitingPeers)pvpMarkMyNightDone();
-  }else finishNight();
- }
+ if(phase==='night'){
+  const _allDead=enemies.length>0&&enemies.every(e=>e.state==='dead');
+  const _emptyLong=(enemies.length===0&&!(typeof nightDelayT==='number'&&nightDelayT>0)&&!(typeof pvp!=='undefined'&&pvp.aiHero&&!pvp.aiHero.dead));
+  if(_emptyLong){window._emptyNightT=(window._emptyNightT||0)+dt}else{window._emptyNightT=0}
+  if(_allDead||window._emptyNightT>4.0){
+   window._emptyNightT=0;
+   if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvpMarkMyNightDone==='function'){
+    if(!pvp.waitingPeers)pvpMarkMyNightDone();
+   }else finishNight();
+  }
+ }else{window._emptyNightT=0}
  {const bossBar=$('boss'),B=enemies.find(e=>isBoss(e)&&e.state!=='dead');
   if(bossBar){
    bossBar.hidden=!B;
@@ -8269,9 +8566,10 @@ function hitTest(){
   const hDmg=DMG[pl.combo]*mul*(1+.12*pl.at.fis+eqStat('fis')/100);
   if(pvp.aiHero&&!pvp.aiHero.dead&&pvp.aiHero.hitId!==pl.swingId){
    const dx=pvp.aiHero.x-pl.x,dz=pvp.aiHero.z-pl.z,d=Math.hypot(dx,dz);
-   if(d<3.3&&(dx*Math.sin(pl.face)+dz*Math.cos(pl.face))/(d||1)>0.15){
+   if(d<4.0&&(d<1.5||(dx*Math.sin(pl.face)+dz*Math.cos(pl.face))/(d||1)>-0.1)){
     pvp.aiHero.hitId=pl.swingId;const c=Math.random()<critCh;
     if(typeof pvpDamageAiHero==='function')pvpDamageAiHero(hDmg*(c?1.5:1),c);
+    if(typeof spawnVfxBurst==='function')spawnVfxBurst(pvp.aiHero.x,pvp.aiHero.y+1.2,pvp.aiHero.z,c?0xffd23f:0xf97316,8,5,4,.28,.65);
    }
   }
   if(typeof mpRemoteMeshes!=='undefined'){
@@ -8279,10 +8577,11 @@ function hitTest(){
     if(!r||r.state==='dead'||r._pvpHitId===pl.swingId)continue;
     if(normPvpTeam(pvpTeamOf(rid))===normPvpTeam(mp.team))continue;
     const dx=r.tx-pl.x,dz=r.tz-pl.z,d=Math.hypot(dx,dz);
-    if(d<3.3&&(dx*Math.sin(pl.face)+dz*Math.cos(pl.face))/(d||1)>0.15){
+    if(d<3.8&&(dx*Math.sin(pl.face)+dz*Math.cos(pl.face))/(d||1)>0.05){
      r._pvpHitId=pl.swingId;const c=Math.random()<critCh;
      if(typeof mpDamageRemoteHero==='function')mpDamageRemoteHero(rid,hDmg*(c?1.5:1),pl.x,pl.z,{type:'hero'});
-     if(typeof pop==='function')pop(r.tx,2.4,r.tz,`-${Math.round(hDmg*(c?1.5:1))}`,'#f97316');
+     if(typeof pop==='function')pop(r.tx,2.4,r.tz,`-${Math.round(hDmg*(c?1.5:1))}`,c?'#ffd23f':'#f97316');
+     if(typeof spawnVfxBurst==='function')spawnVfxBurst(r.tx,(r.ty||0)+1.2,r.tz,c?0xffd23f:0xf97316,8,5,4,.28,.65);
     }
    }
   }
@@ -8823,13 +9122,14 @@ function updateCam(dt){
  if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'&&pvp.spectator&&typeof pvpGetSpectateView==='function'){
   const sv=pvpGetSpectateView();
   if(sv){
-   const spDist=sv.dist||44;
-   const spH=sv.height||24;
-   const angS=yaw+time*0.18;
+   if(keys.ArrowLeft)yaw+=1.8*dt;if(keys.ArrowRight)yaw-=1.8*dt;
+   const spDist=sv.dist||34;
+   const spH=sv.height||19;
+   const angS=(sv.baseRot||0)+Math.sin(time*0.22)*0.45+yaw*0.35;
    const cx=sv.x+Math.sin(angS)*spDist,cz=sv.z+Math.cos(angS)*spDist,cy=sv.y+spH;
-   const k=Math.min(1,5*dt);
+   const k=Math.min(1,6*dt);
    cam.position.x+=(cx-cam.position.x)*k;cam.position.y+=(cy-cam.position.y)*k;cam.position.z+=(cz-cam.position.z)*k;
-   cam.lookAt(sv.x,sv.y+(sv.lookY||4),sv.z);
+   cam.lookAt(sv.x,sv.y+(sv.lookY||3),sv.z);
    sun.position.set(sv.x+20,40,sv.z+15);sun.target.position.set(sv.x,0,sv.z);
    return;
   }
@@ -8841,9 +9141,33 @@ function updateCam(dt){
  if(camY===undefined||Math.abs(targetY-camY)>3.5)camY=targetY;
  else camY+=(targetY-camY)*Math.min(1,(stairAmt>.1?5.0:10)*dt);
  const tx=pl.x,ty=camY+1.5,tz=pl.z;
- const cx=tx+Math.sin(yaw)*Math.cos(pitch)*dist,cz=tz+Math.cos(yaw)*Math.cos(pitch)*dist;
+ let cx=tx+Math.sin(yaw)*Math.cos(pitch)*dist,cz=tz+Math.cos(yaw)*Math.cos(pitch)*dist;
  const minCamY=Math.max(terrainHeightAt(cx,cz)+.45,pl.y<-15?-19.5:.35);
- const cy=Math.max(minCamY,ty+Math.sin(pitch)*dist);
+ let cy=Math.max(minCamY,ty+Math.sin(pitch)*dist);
+ // Evita a câmera atravessar estruturas grandes (muralhas, torres e piso/teto do mezanino), mantendo fluidez perto de detalhes pequenos
+ if(typeof _physCtx==='function'){
+  const r=0.28,steps=14;
+  for(let i=1;i<=steps;i++){
+   const t=i/steps;
+   const sx=tx+(cx-tx)*t,sy=ty+(cy-ty)*t,sz=tz+(cz-tz)*t;
+   const pctx=_physCtx(sx,sz);
+   let blocked=false;
+   for(const p of pctx.pls){
+    if(p.off)continue;
+    const isMajor=(p.bot!==undefined)||(p.hw>=1.25)||(p.hd>=1.25);
+    if(!isMajor)continue;
+    const botY=(p.bot!==undefined)?p.bot:-20;
+    if(sy<=p.top+r&&sy>=botY-r&&Math.abs(pctx.lx-p.x)<p.hw+r&&Math.abs(pctx.lz-p.z)<p.hd+r){
+     blocked=true;break;
+    }
+   }
+   if(blocked){
+    const safe=Math.max(0.18,(i-1)/steps-0.06);
+    cx=tx+(cx-tx)*safe;cy=ty+(cy-ty)*safe;cz=tz+(cz-tz)*safe;
+    break;
+   }
+  }
+ }
  const k=Math.min(1,10*dt);
  const ky=Math.min(1,(stairAmt>.1?5.5:10)*dt);
  cam.position.x+=(cx-cam.position.x)*k;cam.position.y+=(cy-cam.position.y)*ky;cam.position.z+=(cz-cam.position.z)*k;
@@ -9156,14 +9480,32 @@ function ensurePeerJS(){
 function mpSetStatus(t,err=false){const el=$('mp-status');if(el){el.textContent=t||'';el.style.color=err?'#fca5a5':'#93c5fd'}}
 function mpGenCode(){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=ch[Math.floor(Math.random()*ch.length)];return s}
 function makeNameSprite(name,col){
- const cv=document.createElement('canvas');cv.width=256;cv.height=64;
- const ctx=cv.getContext('2d');ctx.clearRect(0,0,256,64);
- ctx.fillStyle='rgba(8,14,26,.72)';ctx.beginPath();ctx.roundRect(14,12,228,40,12);ctx.fill();
- ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke();
- ctx.fillStyle='#f8fafc';ctx.font='700 24px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name||'Herói',128,33);
+ const txt=String(name||'Herói').trim()||'Herói';
+ const tmp=document.createElement('canvas').getContext('2d');
+ const font='700 28px system-ui,sans-serif';
+ tmp.font=font;
+ const tw=Math.ceil(tmp.measureText(txt).width);
+ const cw=Math.max(256,Math.min(640,tw+56)),ch=72;
+ const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+ const ctx=cv.getContext('2d');ctx.clearRect(0,0,cw,ch);
+ const bCol=col||'#38bdf8';
+ ctx.fillStyle='rgba(8,14,26,.86)';
+ ctx.beginPath();ctx.roundRect(10,10,cw-20,ch-20,16);ctx.fill();
+ ctx.strokeStyle=bCol;ctx.lineWidth=4;ctx.stroke();
+ ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=6;
+ ctx.fillStyle='#f8fafc';
+ ctx.fillText(txt,cw/2,ch/2+1,cw-42);
  const tex=new T.CanvasTexture(cv);
- const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
- sp.scale.set(2.4,.6,1);sp.position.y=2.55;return sp;
+ tex.minFilter=T.LinearFilter;
+ tex.needsUpdate=true;
+ const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,fog:false}));
+ sp.frustumCulled=false;
+ sp.renderOrder=20;
+ const aspect=cw/ch;
+ sp.scale.set(0.68*aspect,0.68,1);
+ sp.position.y=2.65;
+ return sp;
 }
 function mpAttachHeroGlb(r,gltf){
  if(!r||!r.g||r.glb)return;
@@ -9195,12 +9537,80 @@ function mpAttachHeroGlb(r,gltf){
   }
   const idleAct=acts.standing_relax||acts._idle||(mixer._actions&&mixer._actions[0]);
   if(idleAct){idleAct.play();r.curAct=idleAct}
+  // Calcula rBones em espaço LOCAL do modelo (antes de anexar à ilha rotacionada!)
+  const rBones={};
+  const _wqi=new T.Quaternion();
+  let _rHandBone=null;
+  model.position.set(0,0,0);model.rotation.set(0,0,0);
+  model.updateMatrixWorld(true);
+  model.traverse(o=>{
+   if(!o.isBone)return;
+   for(const k of ['LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','RightArm','RightForeArm','LeftArm','Spine']){
+    if(new RegExp('(mixamorig[:_]?)?'+k+'$','i').test(o.name)){
+     o.parent.getWorldQuaternion(_wqi).invert();
+     rBones[k]={b:o,rq:o.quaternion.clone(),pWQ:o.parent.getWorldQuaternion(new T.Quaternion()),pWQInv:_wqi.clone()};
+    }
+   }
+   if(!_rHandBone&&new RegExp('(mixamorig[:_]?)?RightHand$','i').test(o.name))_rHandBone=o;
+  });
+  // Anexa uma espada 3D real na mão direita do herói remoto/IA
+  let swordMesh=null;
+  if(_rHandBone){
+   try{
+    swordMesh=new T.Group();
+    const sBlade=new T.Mesh(new T.BoxGeometry(.032,.46,.012),new T.MeshStandardMaterial({color:0xe2e8f0,metalness:.85,roughness:.18,emissive:0x334155,emissiveIntensity:.25}));
+    sBlade.position.set(0,.28,0);
+    const sGuard=new T.Mesh(new T.BoxGeometry(.13,.024,.028),new T.MeshStandardMaterial({color:0xf59e0b,metalness:.75,roughness:.3}));
+    sGuard.position.set(0,.05,0);
+    const sGrip=new T.Mesh(new T.CylinderGeometry(.014,.014,.11,6),new T.MeshStandardMaterial({color:0x451a03,roughness:.85}));
+    sGrip.position.set(0,-.01,0);
+    swordMesh.add(sBlade,sGuard,sGrip);
+    swordMesh.position.set(.02,.04,.02);
+    swordMesh.rotation.set(Math.PI*0.48,0,0);
+    _rHandBone.add(swordMesh);
+   }catch(e){}
+  }
   r.g.remove(r.b);
   r.g.add(model);
-  r.glb={model,mixer,acts};
+  r.glb={model,mixer,acts,bones:rBones,sword:swordMesh};
  }catch(e){console.warn('Co-op: erro ao clonar hero.glb remoto:',e)}
 }
-function makeRemoteHero(name,color){
+function applyRemoteSwordPose(r,kind,prog){
+ if(!r||!r.glb||!r.glb.bones)return;
+ const B=r.glb.bones,_e=new T.Euler(),_d=new T.Quaternion(),_q=new T.Quaternion();
+ const sp=(key,pitch=0,yaw=0,roll=0)=>{const o=B[key];if(!o)return;_d.setFromEuler(_e.set(pitch,yaw,roll,'YXZ'));_q.copy(o.pWQInv).multiply(_d).multiply(o.pWQ).multiply(o.rq);o.b.quaternion.copy(_q)};
+ const p=Math.max(0,Math.min(1,prog));
+ const ease=Math.sin(p*Math.PI);
+ if(kind==='slash'){
+  sp('Spine',0.16,-0.55+p*1.1,0);
+  sp('RightArm',-1.25+0.25*ease,-0.85+p*1.75,-0.35);
+  sp('RightForeArm',-0.35-0.2*ease,0,0);
+ }else if(kind==='overhead'){
+  sp('Spine',-0.22+p*0.58,0,0);
+  sp('RightArm',-2.45+p*2.15,0.12,-0.15);
+  sp('RightForeArm',-0.28+0.15*p,0,0);
+ }else if(kind==='thrust'){
+  sp('Spine',0.28,0.22*ease,0);
+  sp('RightArm',-1.52,-0.12*ease,0.08);
+  sp('RightForeArm',-0.08,0,0);
+ }else if(kind==='spin'){
+  sp('Spine',0.14,0,0);
+  sp('RightArm',-1.45,0,-0.45);
+  sp('RightForeArm',-0.12,0,0);
+  sp('LeftArm',-1.1,0,0.4);
+ }
+}
+function applyRemoteSeatedPose(r,seated){
+ if(!r||!r.glb||!r.glb.model)return;
+ r.glb.model.position.y=seated?-0.24:0;
+ if(seated&&r.glb.bones){
+  const B=r.glb.bones,_e=new T.Euler(),_d=new T.Quaternion(),_q=new T.Quaternion();
+  const sp=(key,pitch=0,yaw=0,roll=0)=>{const o=B[key];if(!o)return;_d.setFromEuler(_e.set(pitch,yaw,roll,'YXZ'));_q.copy(o.pWQInv).multiply(_d).multiply(o.pWQ).multiply(o.rq);o.b.quaternion.copy(_q)};
+  sp('LeftUpLeg',-1.45,0,.06);sp('RightUpLeg',-1.45,0,-.06);
+  sp('LeftLeg',1.45,0,0);sp('RightLeg',1.45,0,0);
+ }
+}
+function makeRemoteHero(name,color,parentGrp){
  const g=new T.Group(),b=new T.Group();b.position.y=.92;g.add(b);
  const armorM=new T.MeshStandardMaterial({color:0x9aa3b2,metalness:.55,roughness:.35});
  const capeM=new T.MeshStandardMaterial({color:new T.Color(color||MP_COLORS[0]),roughness:.72});
@@ -9218,7 +9628,7 @@ function makeRemoteHero(name,color){
  const ring=new T.Mesh(new T.RingGeometry(.46,.66,24),new T.MeshBasicMaterial({color:new T.Color(color||MP_COLORS[0]),side:T.DoubleSide,transparent:true,opacity:.72,depthWrite:false}));
  ring.rotation.x=-Math.PI/2;ring.position.y=.04;g.add(ring);
  const label=makeNameSprite(name,color);
- g.add(label);scene.add(g);
+ g.add(label);(parentGrp||scene).add(g);
  const r={g,b,armL,armR,legL,legR,cape,shield,label,ring,glb:null,curAct:null,tx:0,ty:0,tz:0,tface:0,state:'move',ph:0,name,color};
  mpLoadHeroGlb(gltf=>mpAttachHeroGlb(r,gltf));
  return r;
@@ -9321,7 +9731,18 @@ const PVP_TROOPS=[
 ];
 const PVP_TEAM_LABEL={'1':'Eq. 1','2':'Eq. 2','3':'Eq. 3','4':'Eq. 4'};
 const PVP_TEAM_COL={'1':'#ef4444','2':'#38bdf8','3':'#22c55e','4':'#f59e0b'};
-const PVP_BOT_NAMES=['IA Lobo','IA Corvo','IA Urso','IA Falcão'];
+const PVP_BOT_NAMES=['Geralt de Rivia','Letho de Gulet','Gaetan','Arnaghad','George de Kagen'];
+const PVP_BOT_SCHOOL_NAMES={
+ lobo:'Geralt de Rivia',
+ vibora:'Letho de Gulet',
+ gato:'Gaetan',
+ urso:'Arnaghad',
+ grifo:'George de Kagen'
+};
+function pvpBotNameForFaction(fac,fallback){
+ const nf=normFaction(fac);
+ return PVP_BOT_SCHOOL_NAMES[nf]||fallback||'Bruxo IA';
+}
 const PVP_FACTIONS={
  lobo:{id:'lobo',name:'Escola do Lobo',ic:'🐺',col:'#e11d48',crystal:0xe11d48,beam:0xe11d48,stone:0x475569,accent:0xcbd5e1,short:'+10% HP muralha · +10% dano & +10% vel. tropas',wallMul:1.10,defCostMul:0.95,armyCostMul:0.95,armyHpMul:1.08,armyDmgMul:1.10,armySpdMul:1.10},
  gato:{id:'gato',name:'Escola do Gato',ic:'🐈‍⬛',col:'#38bdf8',crystal:0x38bdf8,beam:0x38bdf8,stone:0x1e3a5f,accent:0x7dd3fc,short:'+20% vel. tropas · +15% dano cerco · -10% exército',wallMul:0.95,defCostMul:1.0,armyCostMul:0.90,armyHpMul:1.0,armyDmgMul:1.15,armySpdMul:1.20},
@@ -9445,7 +9866,7 @@ function pvpSetSlotFaction(id,fac){
   if(typeof applyLiveFactionVisuals==='function')applyLiveFactionVisuals(nf);
  }else{
   const b=pvp.bots.find(x=>x.id===id);
-  if(b)b.faction=nf;
+  if(b){b.faction=nf;if(typeof pvpBotNameForFaction==='function')b.name=pvpBotNameForFaction(nf,b.name)}
   else{const p=mp.peers.get(id);if(p&&mp.isHost)p.faction=nf}
  }
  if(mp.active&&mp.mode==='pvp'&&typeof buildPvpArchipelago==='function')buildPvpArchipelago();
@@ -9571,8 +9992,12 @@ function buildFactionDecoGroup(facId){
  }
  return g;
 }
+const _schoolBannerCache={};
+const _schoolClothMatCache={};
 function makeSchoolBannerTex(facId,kind){
  const f=getFactionObj(facId);
+ const key=f.id+'_'+(kind||'banner');
+ if(_schoolBannerCache[key])return _schoolBannerCache[key];
  const cv=document.createElement('canvas');cv.width=128;cv.height=256;
  const ctx=cv.getContext('2d');
  ctx.fillStyle=f.col;ctx.fillRect(0,0,128,256);
@@ -9593,8 +10018,40 @@ function makeSchoolBannerTex(facId,kind){
   ctx.drawImage(cTex.image,18,kind==='rug'?76:66,92,92);
  }
  const tx=new T.CanvasTexture(cv);
+ if(kind==='rug'){
+  tx.wrapS=tx.wrapT=T.RepeatWrapping;
+  tx.repeat.set(1,5);
+ }
  tx.needsUpdate=true;
+ _schoolBannerCache[key]=tx;
  return tx;
+}
+function getSchoolClothMats(facId){
+ const f=getFactionObj(facId);
+ if(_schoolClothMatCache[f.id])return _schoolClothMatCache[f.id];
+ const bTex=makeSchoolBannerTex(f.id,'banner');
+ const rTex=makeSchoolBannerTex(f.id,'rug');
+ const res={
+  banner:bannerMat.clone(),
+  redCloth:redClothMat.clone(),
+  rug:rugMat.clone()
+ };
+ res.banner.map=bTex;res.banner.color.setHex(0xffffff);res.banner.needsUpdate=true;
+ res.redCloth.map=bTex;res.redCloth.color.setHex(0xffffff);res.redCloth.needsUpdate=true;
+ res.rug.map=rTex;res.rug.color.setHex(0xffffff);res.rug.needsUpdate=true;
+ _schoolClothMatCache[f.id]=res;
+ return res;
+}
+function _isNonStoneMat(m){
+ if(!m)return true;
+ if(typeof bannerMat!=='undefined'&&m===bannerMat)return true;
+ if(typeof redClothMat!=='undefined'&&m===redClothMat)return true;
+ if(typeof rugMat!=='undefined'&&m===rugMat)return true;
+ if(typeof goldTrimMat!=='undefined'&&m===goldTrimMat)return true;
+ if(typeof flameMat!=='undefined'&&m===flameMat)return true;
+ if(typeof CHAR_M!=='undefined'&&CHAR_M&&m===CHAR_M.swordGuard)return true;
+ if(m.userData&&m.userData.isSchoolCloth)return true;
+ return false;
 }
 function applyLiveFactionVisuals(facId){
  const f=getFactionObj(facId);
@@ -9610,10 +10067,7 @@ function applyLiveFactionVisuals(facId){
    redClothMat.needsUpdate=true;
   }
   if(typeof rugMat!=='undefined'&&rugMat){
-   const rTex=makeSchoolBannerTex(f.id,'rug');
-   rTex.wrapS=rTex.wrapT=T.RepeatWrapping;
-   rTex.repeat.set(1,5);
-   rugMat.map=rTex;
+   rugMat.map=makeSchoolBannerTex(f.id,'rug');
    rugMat.color.setHex(0xffffff);
    rugMat.needsUpdate=true;
   }
@@ -9654,7 +10108,7 @@ function applyLiveFactionVisuals(facId){
  try{
   if(typeof wallUpg!=='undefined'&&Array.isArray(wallUpg)){
    for(const grp of wallUpg){
-    grp.traverse(o=>{if(o.isMesh&&o.material&&o.material.color)o.material.color.setHex(f.stone)});
+    grp.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&!_isNonStoneMat(o.material))o.material.color.setHex(f.stone)});
    }
   }
  }catch(e){}
@@ -9694,21 +10148,30 @@ function closeFacModal(){
  m.hidden=true;m.style.display='none';
  if(typeof syncCursor==='function')syncCursor();
 }
-const pvp={ring:[],army:{},sentArmies:new Map(),choices:new Map(),eliminated:new Set(),bots:[],myChoice:'',active:false,islands:new Map(),visitingId:'',homeBackup:null,spectator:false,attackActive:false,attackSpawned:false,attackArmy:{},doneNight:new Set(),waitingPeers:false,botTimers:new Map(),spectateIdx:0};
+const pvp={ring:[],army:{},sentArmies:new Map(),choices:new Map(),eliminated:new Set(),bots:[],myChoice:'',active:false,islands:new Map(),visitingId:'',homeBackup:null,spectator:false,attackActive:false,attackSpawned:false,attackArmy:{},doneNight:new Set(),waitingPeers:false,botTimers:new Map(),botActions:new Map(),botTargets:new Map(),spectateIdx:0};
 function pvpSpectateTargets(){
  const list=pvpAllPlayers().filter(p=>!pvp.eliminated.has(p.id));
- if(!list.length)return[{id:mp.myId||'local',name:mp.name||'Você',isMe:true,x:0,y:0,z:0,dist:28,height:16,lookY:2}];
+ const cz=(typeof CZ==='number')?CZ:-42;
+ const hs=(typeof HS==='number')?HS:22;
+ if(!list.length)return[{id:mp.myId||'local',name:mp.name||'Você',isMe:true,x:0,y:0,z:cz+hs*0.5,dist:30,height:18,lookY:3,baseRot:0}];
  const others=pvpAllPlayers().filter(p=>!p.isMe);
- const arms=[{x:0,z:216},{x:-108,z:108},{x:108,z:108}];
+ const arms=[{x:0,z:216,rot:Math.PI},{x:-108,z:108,rot:Math.PI/2},{x:108,z:108,rot:-Math.PI/2}];
  return list.map(p=>{
-  if(p.isMe)return{...p,x:pl.x,y:pl.y||0,z:pl.z,dist:22,height:14,lookY:2};
+  if(p.isMe)return{...p,x:pl.x,y:pl.y||0,z:pl.z,dist:22,height:14,lookY:2,baseRot:0};
   const peer=mp.peers.get(p.id);
+  if(peer&&peer.mesh&&peer.mesh.visible&&typeof peer.x==='number'&&!(pvp.islandSims&&pvp.islandSims.get(p.id)&&!pvp.islandSims.get(p.id).done)){
+   return{...p,x:peer.x,y:peer.y||0,z:peer.z,dist:20,height:12,lookY:2,baseRot:0};
+  }
+  const ig=(typeof pvpArchipelagoGrp!=='undefined'&&pvpArchipelagoGrp)?pvpArchipelagoGrp.children.find(g=>g.userData&&g.userData.pvpOwnerId===p.id):null;
+  if(ig){
+   ig.updateMatrixWorld(true);
+   const wp=new T.Vector3(0,0,cz+hs*0.7);
+   ig.localToWorld(wp);
+   return{...p,x:wp.x,y:0,z:wp.z,dist:34,height:19,lookY:3,baseRot:ig.rotation.y||0};
+  }
   const oIdx=others.findIndex(o=>o.id===p.id);
   const arm=oIdx>=0&&oIdx<arms.length?arms[oIdx]:arms[0];
-  if(peer&&peer.mesh&&peer.mesh.visible&&typeof peer.x==='number'){
-   return{...p,x:peer.x,y:peer.y||0,z:peer.z,dist:20,height:12,lookY:2};
-  }
-  return{...p,x:arm.x,y:0,z:arm.z,dist:46,height:26,lookY:5};
+  return{...p,x:arm.x,y:0,z:arm.z,dist:38,height:22,lookY:4,baseRot:arm.rot||0};
  });
 }
 function pvpGetSpectateView(){
@@ -9717,11 +10180,20 @@ function pvpGetSpectateView(){
  const idx=((pvp.spectateIdx|0)%tgts.length+tgts.length)%tgts.length;
  return tgts[idx];
 }
+function pvpSyncFocusedIsland(){
+ if(typeof Islands==='undefined'||!Islands||typeof Islands.setFocused!=='function')return;
+ if(typeof pvp!=='undefined'&&pvp.spectator&&typeof pvpGetSpectateView==='function'){
+  const sv=pvpGetSpectateView();
+  if(sv&&!sv.isMe){Islands.setFocused(sv.id);return}
+ }
+ Islands.setFocused('home');
+}
 function pvpCycleSpectate(dir){
  const tgts=pvpSpectateTargets();
  if(!tgts.length)return;
  pvp.spectateIdx=((pvp.spectateIdx|0)+(dir||1)+tgts.length)%tgts.length;
  const cur=tgts[pvp.spectateIdx];
+ pvpSyncFocusedIsland();
  const fac=getFactionObj(pvpFactionOf(cur.id));
  if(typeof showMsg==='function')showMsg(`👁️ Espectando: ${cur.name} (${fac.ic} ${fac.name})`);
  if(typeof pvpUpdateHud==='function')pvpUpdateHud();
@@ -9754,8 +10226,10 @@ function pvpMarkMyNightDone(){
  pvp.waitingPeers=true;
  pvp.spectator=true;
  const _st=pvpSpectateTargets();
- const _oIdx=_st.findIndex(t=>!t.isMe);
+ const _liveIdx=_st.findIndex(t=>!t.isMe&&pvp.islandSims&&pvp.islandSims.get(t.id)&&!pvp.islandSims.get(t.id).done);
+ const _oIdx=_liveIdx>=0?_liveIdx:_st.findIndex(t=>!t.isMe);
  pvp.spectateIdx=_oIdx>=0?_oIdx:0;
+ if(typeof pvpSyncFocusedIsland==='function')pvpSyncFocusedIsland();
  const msg={t:'pvpNightDone',id:myId,day};
  if(mp.isHost)mpBroadcast(msg);
  else if(mp.hostConn&&mp.hostConn.open)try{mp.hostConn.send(msg)}catch(e){}
@@ -9779,7 +10253,47 @@ const PVP_SIM_STATS={
  dragon:{hp:220,spd:5.0,dmg:24,range:18.0,cd:2.1,col:0xdc2626,sz:1.65,ranged:true,fly:true},
  wolf:{hp:340,spd:4.6,dmg:32,range:3.6,cd:1.5,col:0x334155,sz:2.0,ranged:false,fly:false}
 };
-function pvpMakeSimUnitMesh(col,sz,isDef,isFly,isBoss){
+function pvpMakeSimUnitMesh(col,sz,isDef,isFly,isBoss,unitType,guardTier){
+ // 1) Defensores: reutiliza o modelo 3D real dos guardas do castelo (attachGuardAsset)
+ if(isDef&&typeof attachGuardAsset==='function'){
+  try{
+   const g=new T.Group();
+   const proc=new T.Group();
+   proc.add(
+    tbox(.62,1.15,.38,new T.MeshStandardMaterial({color:0x2563eb,roughness:.6}),0,.95,0),
+    tbox(.4,.4,.4,CHAR_M.heroSkin,0,1.72,0),
+    tbox(.08,.95,.08,CHAR_M.swordBlade,.42,1.0,.35)
+   );
+   g.add(proc);
+   const G={g,proc,x:0,z:0,cd:0,ph:Math.random()*6,atkT:0,mdl:null,mixer:null,acts:null,curAct:'',tierWant:0,tierLoaded:0,gbones:null,hp:100,max:100,deadT:0,flash:0};
+   attachGuardAsset(G,Math.min(2,Math.max(1,guardTier||1)));
+   g.userData.guardRef=G;
+   g.userData.mats=[];
+   g.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive)g.userData.mats.push(o.material)});
+   return g;
+  }catch(e){}
+ }
+ // 2) Monstros atacantes: reutiliza o modelo 3D completo via mpSpawnEnemyByType (inclui GLBs/Mixamo)
+ if(!isDef&&unitType&&typeof mpSpawnEnemyByType==='function'){
+  try{
+   const prevLen=enemies.length;
+   const E=mpSpawnEnemyByType(unitType,0,0,'sim_'+Math.random().toString(36).slice(2,7));
+   if(E){
+    if(enemies.length>prevLen){
+     const idx=enemies.indexOf(E);
+     if(idx>=0)enemies.splice(idx,1);
+    }
+    if(E.bar&&E.bar.parentNode)E.bar.parentNode.removeChild(E.bar);
+    if(E.g&&E.g.parent)E.g.parent.remove(E.g);
+    E.g.position.set(0,0,0);
+    E.g.rotation.set(0,0,0);
+    E.g.userData.entity=E;
+    E.g.userData.mats=Array.isArray(E.mats)?E.mats:[];
+    return E.g;
+   }
+  }catch(e){}
+ }
+ // 3) Fallback leve caso algum modelo falhe
  const g=new T.Group();
  const bodyCol=new T.Color(col);
  const mBody=new T.MeshStandardMaterial({color:bodyCol,emissive:isDef?bodyCol:0x000000,emissiveIntensity:isDef?0.25:0.12,roughness:.55});
@@ -9852,7 +10366,7 @@ function pvpStartIslandSims(){
    const qty=Math.min(6,armyObj[type]|0);
    const st=PVP_SIM_STATS[type]||PVP_SIM_STATS.goblin;
    for(let i=0;i<qty;i++){
-    const m=pvpMakeSimUnitMesh(st.col,st.sz,false,st.fly,type==='wolf'||type==='dragon');
+    const m=pvpMakeSimUnitMesh(st.col,st.sz,false,st.fly,type==='wolf'||type==='dragon',type,1);
     const ax=((aIdx%5)-2)*3.8+(Math.random()-.5)*1.4;
     const az=cz+hs+14+Math.floor(aIdx/5)*3.8+Math.random()*2;
     const ay=st.fly?7.5:0;
@@ -9863,15 +10377,26 @@ function pvpStartIslandSims(){
    }
   }
   const defenders=[];
-  const gCount=Math.min(6,2+(idf.barracks|0));
+  const gTier=Math.min(2,Math.max(1,idf.guard||1));
+  const gCount=Math.min(6,2+(idf.guard|0));
   const defHpMul=fDef.wallMul||1;
   for(let k=0;k<gCount;k++){
-   const m=pvpMakeSimUnitMesh(fDef.crystal,1.08,true,false,false);
+   const m=pvpMakeSimUnitMesh(fDef.crystal,1.08,true,false,false,'guard',gTier);
    const gx=(k-(gCount-1)/2)*3.6;
    const gz=cz+hs+3.2+(k%2)*1.6;
    m.position.set(gx,0,gz);
    sg.add(m);
    defenders.push({mesh:m,x:gx,y:0,z:gz,hp:Math.round(95*defHpMul),maxHp:Math.round(95*defHpMul),spd:4.4,dmg:14,range:2.6,cd:Math.random()*0.5,maxCd:1.0,flash:0,ph:Math.random()*6});
+  }
+  // Herói real (hero.glb) do dono da ilha defendendo o portão se não estiver atacando fora
+  const ownerAct=pvp.botActions?pvp.botActions.get(oid):'defend';
+  if(ownerAct!=='attack'&&typeof makeRemoteHero==='function'){
+   try{
+    const hDef=makeRemoteHero(`${fDef.ic} ${owner.name}`,fDef.col||'#f59e0b',sg);
+    hDef.g.position.set(0,0,cz+hs+4.2);
+    if(hDef.label){hDef.label.position.y=3.1;hDef.label.scale.set(3.2,0.8,1)}
+    defenders.push({mesh:hDef.g,heroRef:hDef,isHero:true,x:0,y:0,z:cz+hs+4.2,hp:Math.round(240*defHpMul),maxHp:Math.round(240*defHpMul),spd:5.0,dmg:22,range:3.0,cd:0.3,maxCd:0.9,flash:0,ph:Math.random()*6});
+   }catch(e){}
   }
   pvp.islandSims.set(oid,{ownerId:oid,ownerName:owner.name,isBot:!!owner.isBot,ig,grp:sg,isl,attackers,defenders,bolts:[],balCd:1.2,done:false,result:''});
  }
@@ -9922,12 +10447,19 @@ function pvpUpdateIslandBattleFx(dt){
     }
    }
   }
+  const _simFlash=(u,on)=>{
+   const ms=u.mesh&&u.mesh.userData&&u.mesh.userData.mats;
+   if(ms&&ms.length){for(const mt of ms)if(mt&&mt.emissive)mt.emissive.setHex(on?0xffffff:0x000000)}
+   else if(u.mesh&&u.mesh.userData&&u.mesh.userData.bodyMat)u.mesh.userData.bodyMat.emissive.setHex(on?0xffffff:0x000000);
+  };
   for(let i=sim.attackers.length-1;i>=0;i--){
    const a=sim.attackers[i];
    if(a.hp<=0){sim.grp.remove(a.mesh);sim.attackers.splice(i,1);continue}
    a.cd=Math.max(0,a.cd-dt);a.ph+=dt*9;
-   if(a.flash>0){a.flash-=dt;if(a.mesh.userData.bodyMat)a.mesh.userData.bodyMat.emissive.setHex(0xffffff)}
-   else if(a.mesh.userData.bodyMat)a.mesh.userData.bodyMat.emissive.setHex(0x000000);
+   const ent=a.mesh&&a.mesh.userData&&a.mesh.userData.entity;
+   if(ent&&ent.mixer)try{ent.mixer.update(dt)}catch(e){}
+   if(a.flash>0){a.flash-=dt;_simFlash(a,true)}
+   else _simFlash(a,false);
    let bestD=null,bestDist=999;
    for(const df of sim.defenders){if(df.hp<=0)continue;const dd=Math.hypot(df.x-a.x,df.z-a.z);if(dd<bestDist){bestDist=dd;bestD=df}}
    let tx=0,tz=cz,tKind='crystal';
@@ -9937,7 +10469,7 @@ function pvpUpdateIslandBattleFx(dt){
    a.mesh.rotation.y=Math.atan2(dx,dz);
    if(dist>a.range){
     a.x+=(dx/dist)*a.spd*dt;a.z+=(dz/dist)*a.spd*dt;
-    a.mesh.position.set(a.x,a.fly?7.5+Math.sin(a.ph*0.4)*0.8:Math.abs(Math.sin(a.ph))*0.35,a.z);
+    a.mesh.position.set(a.x,a.fly?7.5+Math.sin(a.ph*0.4)*0.8:(ent&&ent.mixer?0:Math.abs(Math.sin(a.ph))*0.28),a.z);
    }else if(a.cd<=0){
     a.cd=a.maxCd;
     if(a.ranged){
@@ -9952,8 +10484,11 @@ function pvpUpdateIslandBattleFx(dt){
    const d=sim.defenders[i];
    if(d.hp<=0){sim.grp.remove(d.mesh);sim.defenders.splice(i,1);continue}
    d.cd=Math.max(0,d.cd-dt);d.ph+=dt*8;
-   if(d.flash>0){d.flash-=dt;if(d.mesh.userData.bodyMat)d.mesh.userData.bodyMat.emissive.setHex(0xffffff)}
-   else if(d.mesh.userData.bodyMat)d.mesh.userData.bodyMat.emissive.setHex(0x000000);
+   const gRef=d.mesh&&d.mesh.userData&&d.mesh.userData.guardRef;
+   if(gRef&&gRef.mixer)try{gRef.mixer.update(dt)}catch(e){}
+   if(d.heroRef&&d.heroRef.mixer)try{d.heroRef.mixer.update(dt)}catch(e){}
+   if(d.flash>0){d.flash-=dt;_simFlash(d,true)}
+   else _simFlash(d,false);
    let bestA=null,bestDist=999;
    for(const a of sim.attackers){if(a.hp<=0||a.fly)continue;const dd=Math.hypot(a.x-d.x,a.z-d.z);if(dd<bestDist){bestDist=dd;bestA=a}}
    if(!bestA)continue;
@@ -9961,14 +10496,22 @@ function pvpUpdateIslandBattleFx(dt){
    d.mesh.rotation.y=Math.atan2(dx,dz);
    if(dist>d.range){
     d.x+=(dx/dist)*d.spd*dt;d.z+=(dz/dist)*d.spd*dt;
-    d.mesh.position.set(d.x,Math.abs(Math.sin(d.ph))*0.3,d.z);
+    d.mesh.position.set(d.x,(gRef&&gRef.mixer)||(d.heroRef&&d.heroRef.mixer)?0:Math.abs(Math.sin(d.ph))*0.24,d.z);
    }else if(d.cd<=0){
     d.cd=d.maxCd;bestA.hp-=d.dmg;bestA.flash=.22;
    }
   }
+  const islCtx=(typeof Islands!=='undefined'&&Islands&&typeof Islands.byOwner==='function')?Islands.byOwner(oid):null;
+  const _islFocused=!islCtx||!islCtx.combat||islCtx.combat.focused!==false;
+  if(islCtx&&islCtx.castle){
+   islCtx.castle.gateHp=isl.gateHp;
+   islCtx.castle.crystalHp=isl.crystalHp;
+   if(islCtx.combat){islCtx.combat.active=!sim.done;islCtx.combat.nightDone=!!sim.done;islCtx.combat.result=sim.result||''}
+  }
   if(mp.isHost&&sim.isBot){
    if(!sim.attackers.length){
     sim.done=true;sim.result='defended';
+    if(islCtx&&islCtx.combat){islCtx.combat.active=false;islCtx.combat.nightDone=true;islCtx.combat.result='defended'}
     if(!pvp.doneNight.has(oid)){
      pvp.doneNight.add(oid);
      mpBroadcast({t:'pvpNightDone',id:oid,day});
@@ -9977,12 +10520,29 @@ function pvpUpdateIslandBattleFx(dt){
     pvpCheckAllNightDone();
    }else if(isl.crystalHp<=0){
     sim.done=true;sim.result='breached';
+    if(islCtx&&islCtx.combat){islCtx.combat.active=false;islCtx.combat.nightDone=true;islCtx.combat.result='breached'}
     pvp.eliminated.add(oid);pvp.doneNight.add(oid);
     mpBroadcast({t:'pvpNightDone',id:oid,day});
     if(typeof showMsg==='function')showMsg(`💥 O cristal de ${sim.ownerName} foi destruído na Noite ${day}!`);
     pvpCheckAllNightDone();
    }
   }
+ }
+ if(mp.isHost){
+  pvp._snapT=(pvp._snapT||0)+dt;
+  if(pvp._snapT>=0.35){
+   pvp._snapT=0;
+   const snaps=[];
+   for(const [oid,sim] of pvp.islandSims.entries()){
+    if(!sim||!sim.isl)continue;
+    snaps.push({id:oid,gateHp:Math.round(sim.isl.gateHp),crystalHp:Math.round(sim.isl.crystalHp),atk:sim.attackers.length,def:sim.defenders.length,done:!!sim.done,res:sim.result||''});
+   }
+   if(snaps.length)mpBroadcast({t:'pvpIslandSnap',day,snaps});
+  }
+ }
+ if(pvp.spectator&&typeof pvpUpdateHud==='function'){
+  pvp._specHudT=(pvp._specHudT||0)+dt;
+  if(pvp._specHudT>=0.35){pvp._specHudT=0;pvpUpdateHud()}
  }
 }
 function pvpClearAiHero(){
@@ -9993,16 +10553,84 @@ function pvpClearAiHero(){
   pvp.aiHero=null;
  }
 }
+function pvpEnsureBotProg(b){
+ if(!b)return null;
+ // Balanceamento justo: todas as IAs começam com os mesmos recursos que o jogador (sem trapaça de status/ouro)
+ if(typeof b.lv!=='number'||b.lv<1)b.lv=1;
+ if(typeof b.xp!=='number')b.xp=0;
+ if(typeof b.nextXp!=='number'||b.nextXp<20)b.nextXp=Math.round(60+b.lv*40);
+ if(typeof b.pts!=='number')b.pts=0;
+ if(typeof b.gold!=='number')b.gold=140;
+ if(!b.skills)b.skills={heal:0,spin:0,fire:0,frost:0,fis:0,def:0};
+ if(!Array.isArray(b.cards))b.cards=[];
+ return b;
+}
+function pvpBotAutoPickSkill(b){
+ pvpEnsureBotProg(b);
+ const fac=b.faction||'lobo';
+ const order=fac==='gato'?['fis','spin','fis','heal','fire','frost','def']:
+  fac==='urso'?['def','heal','def','spin','fis','frost','fire']:
+  fac==='grifo'?['fire','frost','heal','fire','spin','fis','def']:
+  fac==='vibora'?['fis','fire','spin','fis','heal','frost','def']:
+  ['fis','heal','spin','fire','def','frost'];
+ let guard=20;
+ while(b.pts>0&&guard-->0){
+  let picked=false;
+  const pickOrder=b.diff==='easy'?[...order].sort(()=>Math.random()-0.5):order;
+  for(const k of pickOrder){
+   const cur=b.skills[k]|0;
+   const max=(k==='heal'||k==='spin'||k==='fire'||k==='frost')?3:6;
+   if(cur<max){b.skills[k]=cur+1;b.pts--;picked=true;break}
+  }
+  if(!picked)break;
+ }
+}
+function pvpGrantBotXpAndGold(botId,xpAmt,goldAmt){
+ const b=pvp.bots.find(x=>x.id===botId);
+ if(!b)return;
+ pvpEnsureBotProg(b);
+ // Mesmo ganho de XP e ouro do jogador (1.0x em qualquer dificuldade)
+ if(goldAmt>0)b.gold+=Math.round(goldAmt);
+ if(xpAmt>0){
+  b.xp+=Math.round(xpAmt);
+  while(b.xp>=b.nextXp){
+   b.xp-=b.nextXp;
+   b.lv++;
+   b.pts++;
+   b.nextXp=Math.round(60+b.lv*40);
+   pvpBotAutoPickSkill(b);
+  }
+ }
+}
+function pvpBotPickDayCard(b){
+ pvpEnsureBotProg(b);
+ const isl=pvpGetIsland(b.id);
+ const pool=[
+  {id:'gold',prio:b.gold<120?9:5,run:()=>{b.gold+=65}},
+  {id:'xp',prio:b.lv<5?8:6,run:()=>{pvpGrantBotXpAndGold(b.id,90,0)}},
+  {id:'fis',prio:7,run:()=>{b.skills.fis=(b.skills.fis|0)+1}},
+  {id:'def',prio:6,run:()=>{b.skills.def=(b.skills.def|0)+1}},
+  {id:'gate',prio:(isl&&isl.def&&(isl.def.gate|0)<4)?7:3,run:()=>{if(isl&&isl.def&&(isl.def.gate|0)<4)isl.def.gate=(isl.def.gate|0)+1;else b.gold+=55}},
+  {id:'mine',prio:(isl&&isl.def&&(isl.def.mine|0)<3)?10:3,run:()=>{if(isl&&isl.def&&(isl.def.mine|0)<3)isl.def.mine=(isl.def.mine|0)+1;else b.gold+=55}}
+ ];
+ // Sorteia 3 cartas como o jogador; a dificuldade define apenas a qualidade da escolha
+ const draw=[...pool].sort(()=>Math.random()-0.5).slice(0,3);
+ let pick=draw[0];
+ if(b.diff==='hard')pick=draw.sort((a,c)=>c.prio-a.prio)[0];
+ else if(b.diff==='med')pick=Math.random()<0.65?draw.sort((a,c)=>c.prio-a.prio)[0]:draw[0];
+ if(pick){pick.run();b.cards.push(pick.id)}
+}
 function pvpSpawnAiHero(botId,role,x,z){
  pvpClearAiHero();
  const bot=pvp.bots.find(b=>b.id===botId);
  if(!bot)return;
+ pvpEnsureBotProg(bot);
+ const sk=bot.skills;
  const fObj=getFactionObj(pvpFactionOf(botId));
- const diff=bot.diff||'med';
- const dMul=diff==='hard'?1.45:diff==='easy'?0.72:1.0;
- const maxHp=Math.round((240+day*35)*dMul);
- const dmg=Math.round((15+day*2.2)*dMul);
- const spd=diff==='hard'?6.0:diff==='easy'?4.6:5.3;
+ // Mesmos atributos base do nível/skills para todas as dificuldades
+ const maxHp=Math.round(210+bot.lv*26+(sk.def|0)*30);
+ const dmg=Math.round(13+bot.lv*1.8+(sk.fis|0)*3.2);
+ const spd=5.2;
  const labelTxt=`${role==='defender'?'🛡️':'⚔️'} ${bot.name} (${fObj.ic})`;
  const remote=(typeof makeRemoteHero==='function')?makeRemoteHero(labelTxt,fObj.col):null;
  const g=remote?remote.g:new T.Group();
@@ -10017,13 +10645,27 @@ function pvpSpawnAiHero(botId,role,x,z){
  const _fill=bar.querySelector('i');if(_fill)_fill.style.background=fObj.col;
  $('hud')&&$('hud').appendChild(bar);
  pvp.aiHero={id:botId,name:bot.name,role,fac:fObj,remote,mesh:g,sword:remote?remote.shield:null,bodyMat:null,bar,x,y:terrainHeightAt(x,z),z,face:role==='defender'?0:Math.PI,hp:maxHp,maxHp,dmg,spd,cd:0.8,swingT:0,flash:0,inv:0,rollT:0,healCd:6,fireCd:4.5,frostCd:7,spinCd:5.5,rollCd:4,shots:[],dead:false,animKey:''};
- if(typeof showMsg==='function')showMsg(`${role==='defender'?'🛡️':'⚔️'} Herói de ${bot.name} (${fObj.ic} ${fObj.name}) entrou na batalha!`);
+ if(typeof showMsg==='function')showMsg(`${role==='defender'?'🛡️':'⚔️'} Herói de ${bot.name} (${fObj.ic} ${fObj.name} · Nv.${bot.lv}) entrou na batalha!`);
 }
 function pvpDamageAiHero(dmg,crit){
  const h=pvp.aiHero;if(!h||h.dead)return;
  if(h.inv>0){if(typeof pop==='function')pop(h.x,2.6,h.z,'ESQUIVOU!','#cbd5e1');return}
- h.hp-=dmg;h.flash=0.22;
- if(typeof pop==='function')pop(h.x,2.6,h.z,`-${Math.round(dmg)}${crit?'!':''}`,crit?'#ffd23f':h.fac.col);
+ const safeDmg=(typeof dmg==='number'&&Number.isFinite(dmg))?Math.max(1,dmg):10;
+ h.hp=Math.max(0,h.hp-safeDmg);h.flash=0.22;h.hurtT=0.24;
+ // Recuo físico (knockback) para longe do jogador
+ if(typeof pl!=='undefined'){
+  const kx=h.x-pl.x,kz=h.z-pl.z,kd=Math.hypot(kx,kz)||1;
+  const force=crit?8.5:5.5;
+  h.kx=(kx/kd)*force;h.kz=(kz/kd)*force;
+ }
+ if(h.bar){
+  const _fi=h.bar.querySelector('i');
+  if(_fi)_fi.style.width=Math.max(0,Math.min(100,h.hp/(h.maxHp||1)*100))+'%';
+ }
+ if(typeof playSwordHit==='function')playSwordHit(!!crit);
+ else if(typeof playSwordClang==='function')playSwordClang();
+ if(typeof spawnVfxBurst==='function')spawnVfxBurst(h.x,h.y+1.25,h.z,crit?0xffd23f:0xffffff,crit?12:7,6,4,.24,.55);
+ if(typeof pop==='function')pop(h.x,2.6,h.z,`-${Math.round(safeDmg)}${crit?'!':''}`,crit?'#ffd23f':h.fac.col);
  if(h.hp<=0){
   h.hp=0;h.dead=true;
   if(h.mesh)scene.remove(h.mesh);
@@ -10039,6 +10681,7 @@ function pvpUpdateAiHero(dt){
  if(!h||h.dead||phase!=='night')return;
  h.cd=Math.max(0,h.cd-dt);
  h.inv=Math.max(0,h.inv-dt);
+ h.flash=Math.max(0,h.flash-dt);
  h.healCd=Math.max(0,h.healCd-dt);
  h.fireCd=Math.max(0,h.fireCd-dt);
  h.frostCd=Math.max(0,h.frostCd-dt);
@@ -10066,10 +10709,12 @@ function pvpUpdateAiHero(dt){
    }
   }
  }
- // Habilidade: Cura (como o jogador!) quando HP < 45%
- if(h.hp<h.maxHp*0.45&&h.healCd<=0){
-  h.healCd=11;
-  const amt=Math.round(h.maxHp*0.28);
+ const _botObj=pvp.bots.find(b=>b.id===h.id);
+ const _sk=(_botObj&&_botObj.skills)||{};
+ // Habilidade: Cura (somente quando o bot já aprendeu a skill na árvore!)
+ if((_sk.heal|0)>=1&&h.hp<h.maxHp*0.45&&h.healCd<=0){
+  h.healCd=Math.max(7.5,11.5-(_sk.heal|0)*1.2);
+  const amt=Math.round(h.maxHp*(0.24+(_sk.heal|0)*0.05));
   h.hp=Math.min(h.maxHp,h.hp+amt);
   if(typeof pop==='function')pop(h.x,2.8,h.z,`+${amt} 💚 Cura!`,'#4ade80');
   if(typeof spawnVfxBurst==='function')spawnVfxBurst(h.x,1.4,h.z,0x4ade80,12,4,5,.5,.9);
@@ -10077,63 +10722,85 @@ function pvpUpdateAiHero(dt){
  if(h.swingT>0)h.swingT-=dt;
  if(h.flash>0){h.flash-=dt;if(h.bodyMat)h.bodyMat.emissive.setHex(0xffffff)}
  else if(h.bodyMat)h.bodyMat.emissive.setHex(h.inv>0?0xe2e8f0:h.fac.crystal);
- let tx=pl.x,tz=pl.z,tgtType='hero',tgtRef=null,bestD=Math.hypot(pl.x-h.x,pl.z-h.z);
+ // Ordem de prioridade de alvo: nunca trava no corpo morto do jogador!
+ const heroAlive=(pl.state!=='dead'&&!(typeof pvp!=='undefined'&&pvp.spectator));
+ let tx=0,tz=CZ+HS+3.2,tgtType='none',tgtRef=null,bestD=Infinity;
+ if(heroAlive){
+  bestD=Math.hypot(pl.x-h.x,pl.z-h.z);
+  tx=pl.x;tz=pl.z;tgtType='hero';
+ }
  if(h.role==='defender'){
   for(const E of enemies){
    if(!E||E.state==='dead'||!E.isAllyAtk)continue;
    const dd=Math.hypot(E.x-h.x,E.z-h.z);
    if(dd<bestD){bestD=dd;tx=E.x;tz=E.z;tgtType='enemy';tgtRef=E}
   }
+  if(tgtType==='none'){tx=0;tz=CZ+HS+3.2;bestD=Math.hypot(tx-h.x,tz-h.z)}
  }else{
   for(const G of allyGuards){
    if(G.hp<=0)continue;
    const dd=Math.hypot(G.x-h.x,G.z-h.z);
    if(dd<bestD){bestD=dd;tx=G.x;tz=G.z;tgtType='guard';tgtRef=G}
   }
-  if(bestD>14){
-   if(gateHp>0&&!gateOpen){tx=0;tz=CZ+HS+1.6;tgtType='gate';bestD=Math.hypot(tx-h.x,tz-h.z)}
-   else if(crystalHp>0){tx=CRYSTAL_X;tz=CRYSTAL_Z;tgtType='crystal';bestD=Math.hypot(tx-h.x,tz-h.z)}
+  // Sem herói vivo ou guarda próximo, segue a prioridade: Portão -> Cristal
+  if(tgtType==='none'||bestD>14){
+   if(gateHp>0&&!gateOpen){tx=0;tz=CZ+HS+1.6;tgtType='gate';tgtRef=null;bestD=Math.hypot(tx-h.x,tz-h.z)}
+   else if(crystalHp>0){tx=CRYSTAL_X;tz=CRYSTAL_Z;tgtType='crystal';tgtRef=null;bestD=Math.hypot(tx-h.x,tz-h.z)}
   }
  }
  const dx=tx-h.x,dz=tz-h.z,dist=Math.hypot(dx,dz)||0.01;
  h.face=Math.atan2(dx,dz);
- // Habilidade: Bola de Fogo à distância (5 a 18m)
- if(h.fireCd<=0&&dist>=5&&dist<=18){
-  h.fireCd=5.8;
+ // Habilidade: Bola de Fogo à distância (somente se o bot aprendeu a skill)
+ if((_sk.fire|0)>=1&&tgtType!=='none'&&h.fireCd<=0&&dist>=5&&dist<=18){
+  h.fireCd=Math.max(3.8,6.2-(_sk.fire|0)*0.8);
   const fm=new T.Mesh(new T.SphereGeometry(0.42,8,8),new T.MeshBasicMaterial({color:0xf97316}));
   fm.position.set(h.x,h.y+1.6,h.z);scene.add(fm);
   const fSpd=20;
-  h.shots.push({mesh:fm,x:h.x,y:h.y+1.6,z:h.z,vx:(dx/dist)*fSpd,vy:0,vz:(dz/dist)*fSpd,life:1.4,dmg:Math.round(h.dmg*1.15)});
+  h.shots.push({mesh:fm,x:h.x,y:h.y+1.6,z:h.z,vx:(dx/dist)*fSpd,vy:0,vz:(dz/dist)*fSpd,life:1.4,dmg:Math.round(h.dmg*(1.05+(_sk.fire|0)*0.18))});
   if(typeof pop==='function')pop(h.x,2.7,h.z,'🔥 Bola de Fogo!','#fb923c');
  }
- // Habilidade: Nova de Gelo (AoE + lentidão) quando alvo está perto
- if(h.frostCd<=0&&dist<6.5){
-  h.frostCd=8.5;
+ // Habilidade: Nova de Gelo (AoE + lentidão, somente se o bot aprendeu a skill)
+ if((_sk.frost|0)>=1&&tgtType!=='none'&&h.frostCd<=0&&dist<6.5){
+  h.frostCd=Math.max(5.5,9.0-(_sk.frost|0)*1.1);
   if(typeof pop==='function')pop(h.x,2.8,h.z,'❄️ Gelo!','#38bdf8');
   if(typeof spawnVfxBurst==='function')spawnVfxBurst(h.x,1.0,h.z,0x38bdf8,16,7,3,.45,.95);
-  if(!pvp.spectator&&pl.state!=='dead'&&Math.hypot(pl.x-h.x,pl.z-h.z)<6.5){pl.chillT=Math.max(pl.chillT||0,2.5);hurtPlayer(Math.round(h.dmg*0.85),h.x,h.z,null)}
-  if(h.role==='defender'){for(const E of enemies)if(E&&E.state!=='dead'&&E.isAllyAtk&&Math.hypot(E.x-h.x,E.z-h.z)<6.5){E.chillT=Math.max(E.chillT||0,2.5);hurtEnemy(E,Math.round(h.dmg*0.85),false,'#38bdf8')}}
-  else{for(const G of allyGuards)if(G.hp>0&&Math.hypot(G.x-h.x,G.z-h.z)<6.5)hurtGuard(G,Math.round(h.dmg*0.85))}
+  const _fDmg=Math.round(h.dmg*(0.75+(_sk.frost|0)*0.15));
+  if(heroAlive&&Math.hypot(pl.x-h.x,pl.z-h.z)<6.5){pl.chillT=Math.max(pl.chillT||0,2.5);hurtPlayer(_fDmg,h.x,h.z,null)}
+  if(h.role==='defender'){for(const E of enemies)if(E&&E.state!=='dead'&&E.isAllyAtk&&Math.hypot(E.x-h.x,E.z-h.z)<6.5){E.chillT=Math.max(E.chillT||0,2.5);hurtEnemy(E,_fDmg,false,'#38bdf8');if(E.state==='dead')pvpGrantBotXpAndGold(h.id,24,18)}}
+  else{for(const G of allyGuards)if(G.hp>0&&Math.hypot(G.x-h.x,G.z-h.z)<6.5){hurtGuard(G,_fDmg);if(G.hp<=0)pvpGrantBotXpAndGold(h.id,26,20)}}
  }
- // Habilidade: Giro / Redemoinho (AoE) quando está bem perto
- if(h.spinCd<=0&&dist<3.8){
-  h.spinCd=6.5;h.swingT=0.45;
+ // Habilidade: Giro / Redemoinho (AoE, somente se o bot aprendeu a skill)
+ if((_sk.spin|0)>=1&&tgtType!=='none'&&h.spinCd<=0&&dist<3.8){
+  h.spinCd=Math.max(4.5,7.0-(_sk.spin|0)*0.8);h.swingT=0.45;h.swingDur=0.45;h.atkKind='spin';h.spinT=0.45;
   if(typeof pop==='function')pop(h.x,2.8,h.z,'🌀 Giro!','#fde047');
   if(typeof spawnVfxBurst==='function')spawnVfxBurst(h.x,1.2,h.z,0xfde047,12,6,4,.35,.9);
-  if(!pvp.spectator&&pl.state!=='dead'&&Math.hypot(pl.x-h.x,pl.z-h.z)<4.0)hurtPlayer(Math.round(h.dmg*1.35),h.x,h.z,null);
-  if(h.role==='defender'){for(const E of enemies)if(E&&E.state!=='dead'&&E.isAllyAtk&&Math.hypot(E.x-h.x,E.z-h.z)<4.0)hurtEnemy(E,Math.round(h.dmg*1.35),true,'#fde047')}
-  else{for(const G of allyGuards)if(G.hp>0&&Math.hypot(G.x-h.x,G.z-h.z)<4.0)hurtGuard(G,Math.round(h.dmg*1.35))}
+  const _sDmg=Math.round(h.dmg*(1.15+(_sk.spin|0)*0.2));
+  if(heroAlive&&Math.hypot(pl.x-h.x,pl.z-h.z)<4.0)hurtPlayer(_sDmg,h.x,h.z,null);
+  if(h.role==='defender'){for(const E of enemies)if(E&&E.state!=='dead'&&E.isAllyAtk&&Math.hypot(E.x-h.x,E.z-h.z)<4.0){hurtEnemy(E,_sDmg,true,'#fde047');if(E.state==='dead')pvpGrantBotXpAndGold(h.id,24,18)}}
+  else{for(const G of allyGuards)if(G.hp>0&&Math.hypot(G.x-h.x,G.z-h.z)<4.0){hurtGuard(G,_sDmg);if(G.hp<=0)pvpGrantBotXpAndGold(h.id,26,20)}}
  }
  if(dist>2.8){
   h.x+=(dx/dist)*h.spd*dt;h.z+=(dz/dist)*h.spd*dt;
   h.y=terrainHeightAt(h.x,h.z);
  }else if(h.cd<=0){
-  h.cd=1.05;h.swingT=0.35;
-  if(tgtType==='hero'&&pl.state!=='dead'&&!(pvp.spectator))hurtPlayer(h.dmg,h.x,h.z,null);
-  else if(tgtType==='enemy'&&tgtRef)hurtEnemy(tgtRef,h.dmg,false,h.fac.col);
-  else if(tgtType==='guard'&&tgtRef)hurtGuard(tgtRef,h.dmg);
-  else if(tgtType==='gate')damageCastle('gate',h.dmg*1.2);
-  else if(tgtType==='crystal')damageCrystal(h.dmg*1.2);
+  // Diversidade real de ataques: cortes de espada, golpe pesado, estocada e chute ocasional
+  const _atkPool=['slash','slash','overhead','thrust','kick'];
+  const _kind=_atkPool[Math.floor(Math.random()*_atkPool.length)];
+  h.atkKind=_kind;
+  h.swingDur=_kind==='overhead'?0.44:(_kind==='kick'?0.38:0.34);
+  h.swingT=h.swingDur;
+  h.cd=_kind==='overhead'?1.28:(_kind==='thrust'?0.92:1.05);
+  const _dmgMul=_kind==='overhead'?1.35:(_kind==='thrust'?1.12:(_kind==='kick'?0.85:1.0));
+  const _hitDmg=Math.round(h.dmg*_dmgMul);
+  if(_kind==='overhead'&&typeof pop==='function')pop(h.x,2.6,h.z,'⚔️ Pesado!','#fb923c');
+  else if(_kind==='thrust'&&typeof pop==='function')pop(h.x,2.6,h.z,'🗡️ Estocada!','#7dd3fc');
+  else if(_kind==='kick'&&typeof pop==='function')pop(h.x,2.6,h.z,'🥾 Chute!','#e2e8f0');
+  if(tgtType==='hero'&&pl.state!=='dead'&&!(pvp.spectator))hurtPlayer(_hitDmg,h.x,h.z,null);
+  else if(tgtType==='enemy'&&tgtRef)hurtEnemy(tgtRef,_hitDmg,_kind==='overhead',h.fac.col);
+  else if(tgtType==='guard'&&tgtRef)hurtGuard(tgtRef,_hitDmg);
+  else if(tgtType==='gate')damageCastle('gate',_hitDmg*1.2);
+  else if(tgtType==='crystal')damageCrystal(_hitDmg*1.2);
+  if(typeof spawnVfxBurst==='function')spawnVfxBurst(tx,(h.y||0)+1.15,tz,_kind==='overhead'?0xfb923c:(_kind==='thrust'?0x7dd3fc:0xfde68a),5,4,3,.22,.48);
   // Esquiva / Rolamento tático ocasional após golpear
   if(h.rollCd<=0&&h.hp<h.maxHp*0.65){
    h.rollCd=5.5;h.inv=0.45;
@@ -10142,21 +10809,57 @@ function pvpUpdateAiHero(dt){
    h.y=terrainHeightAt(h.x,h.z);
   }
  }
-  if(h.remote&&h.remote.glb){
+ if(h.remote&&h.remote.glb){
   const glb=h.remote.glb;
   if(glb.mixer)glb.mixer.update(dt);
   const acts=glb.acts||{};
-  const want=h.swingT>0?(acts._kick||acts._run||acts._idle):(dist>2.8?(acts._run||acts._walk||acts._idle):acts._idle);
+  const useKick=h.swingT>0&&h.atkKind==='kick';
+  const want=useKick?(acts._kick||acts._idle):(dist>2.8?(acts._run||acts._walk||acts._idle):acts._idle);
   if(want&&h.remote.curAct!==want){
-   if(h.remote.curAct)try{h.remote.curAct.fadeOut(0.16)}catch(e){}
-   try{want.reset().fadeIn(0.16).play()}catch(e){}
+   if(h.remote.curAct)try{h.remote.curAct.fadeOut(0.14)}catch(e){}
+   try{want.reset().fadeIn(0.14).play()}catch(e){}
    h.remote.curAct=want;
+  }
+  if(h.swingT>0&&!useKick&&typeof applyRemoteSwordPose==='function'){
+   const prog=1-(h.swingT/(h.swingDur||0.34));
+   applyRemoteSwordPose(h.remote,h.atkKind||'slash',prog);
+  }
+ }
+ if(h.hurtT>0)h.hurtT=Math.max(0,h.hurtT-dt);
+ if(h.kx||h.kz){
+  h.x+=(h.kx||0)*dt;h.z+=(h.kz||0)*dt;
+  const _kd=Math.exp(-10*dt);
+  h.kx=(h.kx||0)*_kd;h.kz=(h.kz||0)*_kd;
+  if(Math.abs(h.kx)<0.05)h.kx=0;
+  if(Math.abs(h.kz)<0.05)h.kz=0;
+  h.y=terrainHeightAt(h.x,h.z);
+ }
+ // Flash emissivo real em todas as malhas do hero.glb quando sofre dano
+ if(h.mesh){
+  const _isFlash=h.flash>0;
+  if(_isFlash!==!!h._wasFlash){
+   h._wasFlash=_isFlash;
+   h.mesh.traverse(o=>{
+    if(!o.isMesh||!o.material||!o.material.emissive)return;
+    if(_isFlash){
+     if(o.userData._origEm===undefined)o.userData._origEm=o.material.emissive.getHex();
+     o.material.emissive.setHex(0xffffff);
+     if(typeof o.material.emissiveIntensity==='number')o.material.emissiveIntensity=1.6;
+    }else{
+     o.material.emissive.setHex(o.userData._origEm||0x000000);
+     if(typeof o.material.emissiveIntensity==='number')o.material.emissiveIntensity=0.3;
+    }
+   });
   }
  }
  if(h.remote&&h.remote.ring&&h.remote.ring.material){
   h.remote.ring.material.color.setHex(h.flash>0?0xffffff:(h.inv>0?0xe2e8f0:h.fac.crystal));
  }
- if(h.mesh){h.mesh.position.set(h.x,h.y,h.z);h.mesh.rotation.y=h.face+(h.spinT>0?h.spinT*14:0)}
+ if(h.mesh){
+  h.mesh.position.set(h.x,h.y,h.z);
+  h.mesh.rotation.y=h.face+(h.spinT>0?h.spinT*14:0);
+  h.mesh.rotation.x=h.hurtT>0?-Math.sin((h.hurtT/0.24)*Math.PI)*0.24:0;
+ }
  if(h.bar&&typeof cam!=='undefined'){
   const v=new T.Vector3(h.x,h.y+3.0,h.z).project(cam);
   if(v.z<1){
@@ -10167,35 +10870,185 @@ function pvpUpdateAiHero(dt){
   }else h.bar.hidden=true;
  }
 }
+function pvpUpdateIslandHeroes(dt){
+ // Atualiza animação/posição do herói nas ilhas distantes (dia e noite): IA sentada no trono (dia) / portão (noite), humanos em movimento real
+ if(typeof pvpArchipelagoGrp==='undefined'||!pvpArchipelagoGrp||!pvpArchipelagoGrp.visible)return;
+ const cz=(typeof CZ==='number')?CZ:-42,hs=(typeof HS==='number')?HS:22;
+ const lk=Math.min(1,14*dt);
+ for(const ig of pvpArchipelagoGrp.children){
+  const oh=ig.userData&&ig.userData.ownerHero;
+  if(!oh||!oh.g)continue;
+  const oid=ig.userData.pvpOwnerId;
+  oh.g.visible=!(pvp.eliminated&&pvp.eliminated.has(oid))&&pvp.visitingId!==oid;
+  if(!oh.g.visible)continue;
+  const isBot=pvp.bots.some(b=>b.id===oid);
+  const rLive=(!isBot&&typeof mpRemoteMeshes!=='undefined')?mpRemoteMeshes.get(oid):null;
+  if(rLive){
+   // Jogador humano real: espelha posição, rotação, ação e se está sentado ou não
+   const rx=typeof rLive.tx==='number'?rLive.tx:0;
+   const ry=typeof rLive.ty==='number'?rLive.ty:0.6;
+   const rz=typeof rLive.tz==='number'?rLive.tz:-61.16;
+   const rf=typeof rLive.tface==='number'?rLive.tface:0;
+   oh.g.position.x+=(rx-oh.g.position.x)*lk;
+   oh.g.position.y+=(ry-oh.g.position.y)*Math.min(1,20*dt);
+   oh.g.position.z+=(rz-oh.g.position.z)*lk;
+   oh.g.rotation.y+=ang(oh.g.rotation.y,rf)*lk;
+   if(oh.glb&&oh.glb.mixer){
+    const a=oh.glb.acts||{};
+    const spd=typeof rLive.tspd==='number'?rLive.tspd:0;
+    const stair=Math.abs(rLive.tstair||0)>.14||rLive.tact==='run_upstairs';
+    const isAction=rLive.tact==='front_kick_02'||rLive.tact==='defeat_03';
+    const exact=isAction&&a[rLive.tact]?a[rLive.tact]:null;
+    const want=rLive.state==='dead'?(a._dead||a.defeat_03||a._idle):
+     (rLive.tsit?a._idle:
+     (exact?exact:
+     (stair&&a._stair?a._stair:
+     (spd>2.6?(a._run||a._walk||a._idle):
+     (spd>.35?(a._walk||a._run||a._idle):a._idle)))));
+    const spdMul=stair?Math.max(.85,Math.min(1.4,spd/2.6)):(want===a._run?Math.max(.7,Math.min(1.9,spd/4.2)):(want===a._walk?Math.max(.75,Math.min(1.8,spd/1.2)):1));
+    oh.glb.mixer.update(dt*spdMul);
+    if(want&&oh.curAct!==want){if(oh.curAct)oh.curAct.fadeOut(.12);want.reset().fadeIn(.12).play();oh.curAct=want}
+    if(typeof applyRemoteSeatedPose==='function')applyRemoteSeatedPose(oh,!!rLive.tsit);
+   }
+  }else{
+   // IA: sentada no trono da própria ilha (dia ou quando morreu/terminou a noite esperando os outros);
+   // se escolheu 'attack', sai da própria ilha e ataca a ilha alvo inimiga;
+   // se escolheu 'defend', fica na própria ilha defendendo o portão e o cristal.
+   const done=(pvp.doneNight&&pvp.doneNight.has(oid))||(pvp.eliminated&&pvp.eliminated.has(oid));
+   const seated=(phase!=='night')||done;
+   const role=(pvp.botActions&&pvp.botActions.get(oid))||'defend';
+   const tgtId=(!seated&&role==='attack'&&pvp.botTargets)?pvp.botTargets.get(oid):'';
+   const myId=mp.myId||'local';
+   if(seated){
+    if(oh.g.parent!==ig)ig.add(oh.g);
+    oh.g.visible=!(pvp.eliminated&&pvp.eliminated.has(oid));
+    oh.g.position.set(0,0.6,-61.16);
+    oh.g.rotation.y=0;
+    if(oh.glb&&oh.glb.mixer){
+     oh.glb.mixer.update(dt);
+     const act=oh.glb.acts&&oh.glb.acts._idle;
+     if(act&&oh.curAct!==act){if(oh.curAct)oh.curAct.fadeOut(0.15);act.reset().fadeIn(0.15).play();oh.curAct=act}
+     if(typeof applyRemoteSeatedPose==='function')applyRemoteSeatedPose(oh,true);
+    }
+   }else if(role==='attack'&&tgtId){
+    // Atacando a ilha de outro jogador/IA (ou a sua ilha se tgtId===myId)
+    if(tgtId===myId){
+     // Quando você está invadindo a base de outro jogador/IA (pvp.visitingId), não joga outro bot na cena invadida!
+     const liveAtHome=pvp.aiHero&&pvp.aiHero.id===oid&&!pvp.aiHero.dead;
+     if(liveAtHome||pvp.visitingId){
+      if(oh.g.parent!==ig)ig.add(oh.g);
+      oh.g.visible=false;
+     }else{
+      if(oh.g.parent!==scene)scene.add(oh.g);
+      oh.g.visible=true;
+      const t=performance.now()*0.001+(oid.length*1.3);
+      oh.g.position.set(Math.sin(t*1.35)*4.2,0,cz+hs+9.5+Math.cos(t*0.9)*2.4);
+      oh.g.rotation.y=Math.PI;
+      if(oh.glb&&oh.glb.mixer){
+       const a=oh.glb.acts||{};
+       const want=a._run||a._walk||a._idle;
+       oh.glb.mixer.update(dt*1.15);
+       if(want&&oh.curAct!==want){if(oh.curAct)oh.curAct.fadeOut(0.12);want.reset().fadeIn(0.12).play();oh.curAct=want}
+       if(typeof applyRemoteSeatedPose==='function')applyRemoteSeatedPose(oh,false);
+      }
+     }
+    }else{
+     const targetIg=pvpArchipelagoGrp.children.find(ch=>ch.userData&&ch.userData.pvpOwnerId===tgtId)||ig;
+     if(oh.g.parent!==targetIg)targetIg.add(oh.g);
+     oh.g.visible=true;
+     const t=performance.now()*0.001+(oid.length*1.3);
+     const tx=Math.sin(t*1.5)*4.8;
+     const tz=cz+hs+9.2+Math.cos(t*1.1)*3.0;
+     const vx=tx-oh.g.position.x,vz=tz-oh.g.position.z;
+     oh.g.position.x+=vx*Math.min(1,4.5*dt);
+     oh.g.position.y+=(0-oh.g.position.y)*Math.min(1,10*dt);
+     oh.g.position.z+=vz*Math.min(1,4.5*dt);
+     oh.g.rotation.y=Math.PI+Math.sin(t*1.5)*0.25;
+     if(oh.glb&&oh.glb.mixer){
+      const a=oh.glb.acts||{};
+      const want=a._run||a._walk||a._idle;
+      oh.glb.mixer.update(dt*1.15);
+      if(want&&oh.curAct!==want){if(oh.curAct)oh.curAct.fadeOut(0.12);want.reset().fadeIn(0.12).play();oh.curAct=want}
+      if(typeof applyRemoteSeatedPose==='function')applyRemoteSeatedPose(oh,false);
+     }
+    }
+   }else{
+    // Defendendo a própria ilha (portão e cristal)
+    if(oh.g.parent!==ig)ig.add(oh.g);
+    oh.g.visible=!(pvp.eliminated&&pvp.eliminated.has(oid))&&pvp.visitingId!==oid;
+    const t=performance.now()*0.001+(oid.length*1.3);
+    const tx=Math.sin(t*1.25)*4.2;
+    const tz=cz+hs+3.0+Math.cos(t*0.9)*0.8;
+    const vx=tx-oh.g.position.x,vz=tz-oh.g.position.z;
+    oh.g.position.x+=vx*Math.min(1,4.5*dt);
+    oh.g.position.y+=(0-oh.g.position.y)*Math.min(1,10*dt);
+    oh.g.position.z+=vz*Math.min(1,4.5*dt);
+    if(Math.hypot(vx,vz)>0.08){
+     oh.g.rotation.y+=ang(oh.g.rotation.y,Math.atan2(vx,vz))*Math.min(1,10*dt);
+    }
+    if(oh.glb&&oh.glb.mixer){
+     const a=oh.glb.acts||{};
+     const want=a._walk||a._run||a._idle;
+     oh.glb.mixer.update(dt*0.95);
+     if(want&&oh.curAct!==want){if(oh.curAct)oh.curAct.fadeOut(0.12);want.reset().fadeIn(0.12).play();oh.curAct=want}
+     if(typeof applyRemoteSeatedPose==='function')applyRemoteSeatedPose(oh,false);
+    }
+   }
+  }
+ }
+}
 function pvpTickBotTimers(dt){
  if(typeof pvpUpdateAiHero==='function')pvpUpdateAiHero(dt);
  if(typeof pvpUpdateIslandBattleFx==='function')pvpUpdateIslandBattleFx(dt);
- if(!mp.active||mp.mode!=='pvp'||!mp.isHost||!pvp.botTimers||!pvp.botTimers.size)return;
- for(const [botId,rem] of Array.from(pvp.botTimers.entries())){
-  const next=rem-dt;
-  if(next<=0){
-   pvp.botTimers.delete(botId);
-   if(!pvp.eliminated.has(botId)&&!pvp.doneNight.has(botId)){
-    pvp.doneNight.add(botId);
-    const b=pvp.bots.find(x=>x.id===botId);
-    const bName=b?b.name:pvpNameOf(botId);
-    const atk=Math.random()<0.5;
-    const bMsg={t:'pvpNightDone',id:botId,day};
-    mpBroadcast(bMsg);
-    if(typeof showMsg==='function')showMsg(`🤖 ${bName} concluiu sua ${atk?'ação de ataque':'defesa da ilha'} na Noite ${day}!`);
+ if(!mp.active||mp.mode!=='pvp'||!mp.isHost)return;
+ if(pvp.botTimers&&pvp.botTimers.size){
+  for(const [botId,rem] of Array.from(pvp.botTimers.entries())){
+   const next=rem-dt;
+   if(next<=0){
+    pvp.botTimers.delete(botId);
+    if(!pvp.eliminated.has(botId)&&!pvp.doneNight.has(botId)){
+     pvp.doneNight.add(botId);
+     const b=pvp.bots.find(x=>x.id===botId);
+     const bName=b?b.name:pvpNameOf(botId);
+     const atk=(pvp.botActions&&pvp.botActions.get(botId))==='attack';
+     const bMsg={t:'pvpNightDone',id:botId,day};
+     mpBroadcast(bMsg);
+     if(typeof showMsg==='function')showMsg(`🤖 ${bName} concluiu sua ${atk?'ação de ataque':'defesa da ilha'} na Noite ${day}!`);
+    }
+    pvpCheckAllNightDone();
+    if(typeof pvpUpdateHud==='function')pvpUpdateHud();
+   }else{
+    pvp.botTimers.set(botId,next);
    }
-   pvpCheckAllNightDone();
-   if(typeof pvpUpdateHud==='function')pvpUpdateHud();
-  }else{
-   pvp.botTimers.set(botId,next);
   }
+ }
+ // Proteção anti-travamento: se o jogador já concluiu a noite e restam apenas IAs sem timer ou presas, encerra a noite
+ if(pvp.waitingPeers){
+  pvp._waitWatchT=(pvp._waitWatchT||0)+dt;
+  const active=pvpActiveIds();
+  const pending=active.filter(id=>!pvp.doneNight.has(id));
+  const onlyBots=pending.length>0&&pending.every(id=>pvp.bots.some(b=>b.id===id));
+  if(!pending.length){
+   pvp._waitWatchT=0;
+   pvpCheckAllNightDone();
+  }else if(onlyBots&&(pvp._waitWatchT>22||pending.every(id=>!(pvp.botTimers&&pvp.botTimers.has(id))))){
+   for(const botId of pending){
+    pvp.doneNight.add(botId);
+    if(pvp.botTimers)pvp.botTimers.delete(botId);
+    mpBroadcast({t:'pvpNightDone',id:botId,day});
+   }
+   pvp._waitWatchT=0;
+   pvpCheckAllNightDone();
+  }
+ }else{
+  pvp._waitWatchT=0;
  }
 }
 function pvpCloneDef(src){return JSON.parse(JSON.stringify(src||def||{}))}
 function pvpIslandLevel(d){
- if(!d)return 0;
- let s=0;for(const k in d){if(typeof d[k]==='number')s+=d[k]}
- return s;
+ if(!d)return 1;
+ const gateUpg=Math.max(0,(d.gate|0)-1);
+ return 1+gateUpg+(d.bal|0)+(d.gun|0)+(d.forge|0)+(d.mine|0)+(d.guard|0)+(d.oil|0)+(d.spikes|0);
 }
 function pvpGetIsland(id){
  if(!id)id=mp.myId||'local';
@@ -10227,34 +11080,40 @@ function pvpSyncMyIsland(){
 function pvpUpgradeBotsForDay(){
  const d=Math.max(1,day|0);
  for(const b of pvp.bots){
+  pvpEnsureBotProg(b);
   const isl=pvpGetIsland(b.id);
   const fObj=getFactionObj(b.faction);
   const diff=b.diff||'med';
-  const dMul=diff==='hard'?1.35:diff==='easy'?0.75:1.0;
-  if(b.gold===undefined)b.gold=Math.round(140*dMul);
   if(b.lastUpgDay!==d){
    b.lastUpgDay=d;
-   b.gold+=Math.round((65+d*22+(isl.def.mine|0)*35)*dMul);
+   // Mesma economia diária do jogador (1.0x em todas as dificuldades): sobrevivência + Mina/Mercado + XP + Carta de Dia
+   const survGold=Math.round(60+d*20+(isl.def.mine|0)*35);
+   pvpGrantBotXpAndGold(b.id,45+d*22,survGold);
+   if(d>1)pvpBotPickDayCard(b);
    const cost=(base)=>Math.round(base*(fObj.defCostMul||1));
    const tryBuy=(k,maxLv,base)=>{
     if((isl.def[k]|0)<maxLv&&b.gold>=cost(base)){b.gold-=cost(base);isl.def[k]=(isl.def[k]|0)+1;return true}
     return false;
    };
-   tryBuy('mine',3,75);
-   tryBuy('wall',4,70+(isl.def.wall|0)*35);
-   tryBuy('gate',4,60+(isl.def.gate|0)*30);
-   tryBuy('bal',4,80+(isl.def.bal|0)*40);
-   tryBuy('oil',2,90);
-   tryBuy('spikes',3,85);
-   tryBuy('barracks',3,95);
-   tryBuy('forge',3,90);
-   if((isl.def.bal|0)>=2)tryBuy('gun',3,110);
-   tryBuy('market',3,80);
+   // A dificuldade define apenas a inteligência na ordem de investimento (não trapaça de ouro!)
+   const actions=[
+    {k:'mine',run:()=>tryBuy('mine',3,isl.def.mine===0?90:100+(isl.def.mine|0)*70)},
+    {k:'gate',run:()=>tryBuy('gate',4,70*Math.max(1,isl.def.gate|0))},
+    {k:'bal',run:()=>tryBuy('bal',3,isl.def.bal===0?90:100+(isl.def.bal|0)*70)},
+    {k:'gun',run:()=>(isl.def.bal|0)>=1?tryBuy('gun',3,isl.def.gun===0?80:90+(isl.def.gun|0)*65):false},
+    {k:'spikes',run:()=>tryBuy('spikes',2,isl.def.spikes===0?85:130)},
+    {k:'oil',run:()=>tryBuy('oil',1,75)},
+    {k:'guard',run:()=>tryBuy('guard',2,isl.def.guard===0?110:160)},
+    {k:'forge',run:()=>tryBuy('forge',3,isl.def.forge===0?85:95+(isl.def.forge|0)*75)}
+   ];
+   const order=diff==='easy'?actions.sort(()=>Math.random()-0.5):
+    diff==='hard'?['mine','gate','bal','gun','spikes','oil','guard','forge'].map(k=>actions.find(a=>a.k===k)):
+    actions;
+   for(const act of order)if(act)act.run();
   }
-  const wLv=isl.def.wall|0,gLv=isl.def.gate|0,wm=fObj.wallMul||1;
-  isl.wallMax=Math.max(isl.wallMax,Math.round((200+wLv*120)*wm));isl.wallHp=isl.wallMax;
+  const gLv=isl.def.gate|0,wm=fObj.wallMul||1;
   isl.gateMax=Math.max(isl.gateMax,Math.round((250+gLv*150)*wm));isl.gateHp=isl.gateMax;
-  isl.crystalMax=Math.max(isl.crystalMax,Math.round((300+wLv*100)*wm));isl.crystalHp=isl.crystalMax;
+  isl.crystalMax=Math.max(isl.crystalMax,Math.round((300+gLv*100)*wm));isl.crystalHp=isl.crystalMax;
  }
  if(mp.active&&mp.mode==='pvp'&&typeof buildPvpArchipelago==='function')buildPvpArchipelago();
 }
@@ -10323,6 +11182,7 @@ scene.add(pvpArchipelagoGrp);
 let _pvpPrevFogFar=null;
 function clearPvpArchipelago(){
  while(pvpArchipelagoGrp.children.length){pvpArchipelagoGrp.remove(pvpArchipelagoGrp.children[0])}
+ if(typeof Islands!=='undefined'&&Islands&&typeof Islands.clearRemote==='function')Islands.clearRemote();
  if(_pvpPrevFogFar!==null&&scene.fog&&typeof scene.fog.far==='number'){scene.fog.far=_pvpPrevFogFar;_pvpPrevFogFar=null}
  pvpArchipelagoGrp.visible=false;
 }
@@ -10407,13 +11267,22 @@ function makePvpDistantCastleIsland(cx,cz,rotY,pInfo){
  if(typeof crystalGrp!=='undefined'&&crystalGrp)visRules.set(crystalGrp,!isl||isl.crystalHp>0);
  const fObj=typeof getFactionObj==='function'?getFactionObj(pInfo?pvpFactionOf(pInfo.id):'lobo'):PVP_FACTIONS.lobo;
  const fCol=new T.Color(fObj.crystal);
- // Clona a geometria 3D REAL do castelo e da ilha do jogador
+ // Clona a geometria 3D REAL do castelo e da ilha do jogador com os tecidos próprios da facção
+ const fCloths=(typeof getSchoolClothMats==='function')?getSchoolClothMats(fObj.id):null;
  const srcs=pvpGetCastleCloneSources();
  const cloneGrp=new T.Group();
  for(const src of srcs){
   try{
    const cl=src.clone(true);
    if(visRules.has(src))cl.visible=visRules.get(src);
+   if(fCloths){
+    cl.traverse(o=>{
+     if(!o.isMesh||!o.material)return;
+     if(typeof bannerMat!=='undefined'&&o.material===bannerMat)o.material=fCloths.banner;
+     else if(typeof redClothMat!=='undefined'&&o.material===redClothMat)o.material=fCloths.redCloth;
+     else if(typeof rugMat!=='undefined'&&o.material===rugMat)o.material=fCloths.rug;
+    });
+   }
    if(typeof crystalGrp!=='undefined'&&src===crystalGrp){
     cl.traverse(o=>{
      if(o.isMesh&&o.material&&o.material.clone){
@@ -10426,7 +11295,7 @@ function makePvpDistantCastleIsland(cx,cz,rotY,pInfo){
    }
    if(typeof wallUpg!=='undefined'&&Array.isArray(wallUpg)&&wallUpg.includes(src)){
     cl.traverse(o=>{
-     if(o.isMesh&&o.material&&o.material.clone){
+     if(o.isMesh&&o.material&&o.material.clone&&!_isNonStoneMat(o.material)){
       const m=o.material.clone();
       if(m.color)m.color.setHex(fObj.stone);
       o.material=m;
@@ -10447,11 +11316,22 @@ function makePvpDistantCastleIsland(cx,cz,rotY,pInfo){
  // Laser vertical até o céu na MESMA cor do cristal da facção + identificação acima da torre principal
  const beam=new T.Mesh(new T.CylinderGeometry(.55,.9,90,10,1,true),new T.MeshBasicMaterial({color:fCol,transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false}));
  beam.position.set(0,47,typeof CZ==='number'?CZ:0);g.add(beam);
- const labelTxt=pInfo?`${fObj.ic} ${pInfo.name} (${PVP_TEAM_LABEL[teamKey]||'Eq.'}) · Nv.${totLv}`:'Ilha Vazia';
+ const labelTxt=pInfo?`${fObj.ic} ${pInfo.name} · ${PVP_TEAM_LABEL[teamKey]||'Eq.'} · Castelo Nv.${totLv}`:'Ilha Vazia';
  if(typeof makeNameSprite==='function'){
   const lb=makeNameSprite(labelTxt,fObj.col||tHex);
-  lb.position.set(0,34,typeof CZ==='number'?CZ:0);lb.scale.set(18,4.5,1);
+  lb.position.set(0,34,typeof CZ==='number'?CZ:0);lb.scale.set(lb.scale.x*5.2,lb.scale.y*5.2,1);
   g.add(lb);
+ }
+ // Herói completo (hero.glb) do dono da ilha visível para quem usa gráficos no máximo
+ if(pInfo&&!pvp.eliminated.has(pInfo.id)&&typeof makeRemoteHero==='function'){
+  try{
+   const oh=makeRemoteHero(`${fObj.ic} ${pInfo.name}`,fObj.col,g);
+   oh.g.position.set(0,0.6,-61.16);
+   oh.g.rotation.y=0;
+   if(oh.label){oh.label.position.y=3.1;oh.label.scale.set(3.4,0.85,1)}
+   if(oh.ring)oh.ring.scale.setScalar(1.3);
+   g.userData.ownerHero=oh;
+  }catch(e){}
  }
  return g;
 }
@@ -10478,8 +11358,8 @@ function makePvpLiteCastleIsland(cx,cz,rotY,pInfo){
  const fCol=new T.Color(fObj.crystal);
  const cMesh=new T.Mesh(new T.OctahedronGeometry(1.6,1),new T.MeshStandardMaterial({color:fCol,emissive:fCol,emissiveIntensity:1.6,roughness:.2}));cMesh.position.set(0,21+wLv,-2);g.add(cMesh);
  const beam=new T.Mesh(new T.CylinderGeometry(.55,.85,60,8,1,true),new T.MeshBasicMaterial({color:fCol,transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false}));beam.position.set(0,32,-2);g.add(beam);
- const labelTxt=pInfo?`${fObj.ic} ${pInfo.name} (${PVP_TEAM_LABEL[teamKey]||'Eq.'}) · Nv.${totLv}`:'Ilha Vazia';
- if(typeof makeNameSprite==='function'){const lb=makeNameSprite(labelTxt,fObj.col||tHex);lb.position.set(0,35,-2);lb.scale.set(17,4,1);g.add(lb)}
+ const labelTxt=pInfo?`${fObj.ic} ${pInfo.name} · ${PVP_TEAM_LABEL[teamKey]||'Eq.'} · Castelo Nv.${totLv}`:'Ilha Vazia';
+ if(typeof makeNameSprite==='function'){const lb=makeNameSprite(labelTxt,fObj.col||tHex);lb.position.set(0,35,-2);lb.scale.set(lb.scale.x*5.0,lb.scale.y*5.0,1);g.add(lb)}
  return g;
 }
 function buildPvpArchipelago(){
@@ -10502,6 +11382,29 @@ function buildPvpArchipelago(){
   const a=arms[i];
   const _ig=useLite?makePvpLiteCastleIsland(a.x,a.z,a.rot,others[i]):makePvpDistantCastleIsland(a.x,a.z,a.rot,others[i]);
   _ig.userData.pvpOwnerId=others[i].id;
+  if(typeof Islands!=='undefined'&&Islands&&typeof Islands.create==='function'){
+   const _islData=pvpGetIsland(others[i].id);
+   const _inst=Islands.create({
+    id:others[i].id,
+    ownerId:others[i].id,
+    isHome:false,
+    factionId:pvpFactionOf(others[i].id),
+    originX:a.x,originZ:a.z,rotY:a.rot,
+    cz:typeof CZ==='number'?CZ:-50,
+    bellX:typeof ALTAR_X==='number'?ALTAR_X:9.2,
+    bellZ:typeof ALTAR_Z==='number'?ALTAR_Z:31.8,
+    obst:obst,plats:plats,rails:rails,
+    gatePlat:gatePlat,crystalObst:crystalObst,altarObst:typeof altarObst!=='undefined'?altarObst:null,
+    def:(_islData&&_islData.def)||undefined,
+    gateHp:_islData?_islData.gateHp:200,
+    gateMax:_islData?_islData.gateMax:200,
+    crystalHp:_islData?_islData.crystalHp:300,
+    crystalMax:_islData?_islData.crystalMax:300,
+    rootGrp:_ig
+   });
+   Islands.register(_inst);
+   _ig.userData.islandInst=_inst;
+  }
   if(typeof pvpAttachIslandBattleFx==='function')pvpAttachIslandBattleFx(_ig,others[i].id);
   pvpArchipelagoGrp.add(_ig);
  }
@@ -10523,9 +11426,9 @@ function pvpAddBot(){
  const id='bot-'+Date.now().toString(36)+'-'+n;
  const defTeam=['1','2','3','4'].find(t=>!used.has(t))||String(((all.length)%4)+1);
  const col=PVP_TEAM_COL[defTeam]||MP_COLORS[all.length%MP_COLORS.length];
- const name=PVP_BOT_NAMES[(pvp.bots.length)%PVP_BOT_NAMES.length]||('IA '+n);
  const usedFac=new Set(all.map(x=>pvpFactionOf(x.id)));
  const defFac=PVP_FAC_ORDER.find(f=>!usedFac.has(f))||PVP_FAC_ORDER[(pvp.bots.length+1)%PVP_FAC_ORDER.length]||'gato';
+ const name=(typeof pvpBotNameForFaction==='function')?pvpBotNameForFaction(defFac):('IA '+n);
  pvp.bots.push({id,name,color:col,team:defTeam,diff:'med',faction:defFac,isBot:true});
  const e=$('pvp-lb-err');if(e)e.textContent='';
  pvpRenderLobby();
@@ -10570,13 +11473,76 @@ function pvpGenerateBotArmy(round,diff='med'){
  if(r>=(diff==='hard'?7:10))a.wolf=1;
  return a;
 }
+function pvpRecruitBotArmy(b,round,diff='med'){
+ pvpEnsureBotProg(b);
+ const fObj=getFactionObj(b.faction);
+ const costMul=fObj.armyCostMul||1;
+ // Mesmas tropas e mesmos preços do jogador; a dificuldade define apenas o planejamento de orçamento e sinergia
+ const budgetPct=diff==='hard'?0.78:diff==='easy'?0.50:0.70;
+ const budget=Math.max(25,Math.round(b.gold*budgetPct));
+ let spent=0;
+ const a={};
+ const r=Math.max(1,round|0);
+ // Todas as unidades disponíveis respeitam apenas a rodada (igual para qualquer dificuldade)
+ const pool=PVP_TROOPS.filter(tr=>{
+  if(tr.type==='wolf')return r>=10;
+  if(tr.type==='dragon')return r>=7;
+  if(tr.type==='mage_ice')return r>=6;
+  if(tr.type==='mage_fire')return r>=5;
+  if(tr.type==='goblin_greatsword')return r>=4;
+  if(tr.type==='goblin_shield')return r>=3;
+  if(tr.type==='archer')return r>=2;
+  return true;
+ });
+ const weight=(tp)=>{
+  if(diff==='easy')return 1;
+  if(diff==='hard'){
+   if(tp==='wolf'||tp==='dragon')return 5;
+   if(tp==='mage_fire'||tp==='mage_ice')return 4;
+   if(tp==='goblin_shield'||tp==='goblin_greatsword')return 3;
+   if(tp==='archer')return 2;
+   return 1;
+  }
+  return (tp==='goblin_shield'||tp==='archer'||tp==='mage_fire')?2:1;
+ };
+ const weightedPool=[];
+ for(const tr of pool){const w=weight(tr.type);for(let i=0;i<w;i++)weightedPool.push(tr)}
+ let safety=24;
+ while(safety-->0&&weightedPool.length){
+  const tr=weightedPool[Math.floor(Math.random()*weightedPool.length)];
+  const c=Math.max(10,Math.round(tr.cost*costMul));
+  if(spent+c<=budget&&b.gold>=c){
+   b.gold-=c;spent+=c;
+   a[tr.type]=(a[tr.type]|0)+1;
+  }else if(pool.every(x=>spent+Math.max(10,Math.round(x.cost*costMul))>budget||b.gold<Math.max(10,Math.round(x.cost*costMul)))){
+   break;
+  }
+ }
+ if(!Object.keys(a).length)a.goblin=1;
+ return a;
+}
 function pvpTickBotsForNight(){
  let totalBots=0;
- if(pvp.botTimers)pvp.botTimers.clear();if(typeof pvpClearIslandSims==='function')pvpClearIslandSims();if(typeof pvpClearAiHero==='function')pvpClearAiHero();
+ if(pvp.botTimers)pvp.botTimers.clear();
+ if(pvp.botActions)pvp.botActions.clear();
+ if(pvp.botTargets)pvp.botTargets.clear();
+ if(typeof pvpClearIslandSims==='function')pvpClearIslandSims();if(typeof pvpClearAiHero==='function')pvpClearAiHero();
+ const allAlive=pvpAllPlayers().filter(p=>!pvp.eliminated.has(p.id));
  for(const b of pvp.bots){
   if(pvp.eliminated.has(b.id))continue;
+  pvpEnsureBotProg(b);
   const diff=b.diff||'med';
-  pvp.sentArmies.set(b.id,pvpGenerateBotArmy(day,diff));
+  const act=Math.random()<0.5?'attack':'defend';
+  if(pvp.botActions)pvp.botActions.set(b.id,act);
+  if(act==='attack'){
+   const foes=allAlive.filter(x=>x.id!==b.id&&normPvpTeam(x.team)!==normPvpTeam(b.team));
+   if(foes.length){
+    const tgt=foes[(day-1)%foes.length];
+    if(pvp.botTargets)pvp.botTargets.set(b.id,tgt.id);
+   }
+  }
+  if(pvp.botTimers)pvp.botTimers.set(b.id,18+Math.random()*14);
+  pvp.sentArmies.set(b.id,pvpRecruitBotArmy(b,day,diff));
   totalBots++;
  }
  if(typeof pvpStartIslandSims==='function')pvpStartIslandSims();
@@ -10720,7 +11686,92 @@ function pvpUpdateHud(){
   }
  }
  const specTag=pvp.waitingPeers?`⏳ Aguardando...${specName} · `:pvp.spectator?`👁️ ESPECTADOR${specName} · `:'';
- if(el)el.textContent=`${specTag}⚔️ PvP · Noite ${day} · ${PVP_TEAM_LABEL[mp.team]||'FFA'} · Alvo: ${tName} · Defende de: ${aName} · Exército: ${n}`;
+ const _myCLvHud=pvpIslandLevel(def);
+ if(el)el.textContent=`${specTag}⚔️ PvP · Noite ${day} · ${PVP_TEAM_LABEL[mp.team]||'FFA'} · Castelo Nv.${_myCLvHud} · Alvo: ${tName} · Defende de: ${aName} · Exército: ${n}`;
+}
+function pvpTroopThumb(type){
+ const base=(bg,border,inner)=>`<div style="width:54px;height:54px;min-width:54px;border-radius:10px;overflow:hidden;border:1.5px solid ${border};background:${bg};box-shadow:inset 0 0 12px #000a,0 2px 6px #0008;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">${inner}</svg></div>`;
+ switch(type){
+  case 'goblin':
+   return base('radial-gradient(circle at 50% 35%,#2d4a22,#0f1a0d)','#4ade8066',
+    `<path d="M10 26 L22 22 L20 34 Z M54 26 L42 22 L44 34 Z" fill="#4d7c0f"/>
+     <circle cx="32" cy="30" r="14" fill="#65a30d"/>
+     <circle cx="27" cy="28" r="3" fill="#facc15"/><circle cx="37" cy="28" r="3" fill="#facc15"/>
+     <circle cx="27.5" cy="28" r="1.2" fill="#0f172a"/><circle cx="36.5" cy="28" r="1.2" fill="#0f172a"/>
+     <path d="M25 36 Q32 41 39 36" stroke="#1a2e05" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+     <path d="M14 54 L28 42 L36 42 L50 54 Z" fill="#44403c"/>
+     <path d="M46 48 L56 30 L59 32 L49 50 Z" fill="#cbd5e1"/><rect x="44" y="47" width="8" height="3" rx="1" fill="#78350f"/>`);
+  case 'goblin_shield':
+   return base('radial-gradient(circle at 50% 35%,#3f3f46,#0f172a)','#94a3b888',
+    `<path d="M14 22 L24 19 L22 30 Z M48 22 L38 19 L40 30 Z" fill="#4d7c0f"/>
+     <circle cx="31" cy="25" r="12" fill="#65a30d"/>
+     <circle cx="26.5" cy="24" r="2.5" fill="#fde047"/><circle cx="35.5" cy="24" r="2.5" fill="#fde047"/>
+     <path d="M14 34 L34 34 L34 48 Q24 58 14 48 Z" fill="#78350f" stroke="#cbd5e1" stroke-width="2.5"/>
+     <path d="M24 34 L24 55 M14 42 L34 42" stroke="#cbd5e1" stroke-width="2"/>
+     <circle cx="24" cy="42" r="3.2" fill="#e2e8f0"/>
+     <path d="M42 54 L46 38 L52 38 L54 54 Z" fill="#57534e"/>`);
+  case 'archer':
+   return base('radial-gradient(circle at 50% 35%,#1e3a2f,#0a1712)','#34d39977',
+    `<path d="M18 48 Q18 16 32 14 Q46 16 46 48 Z" fill="#14532d"/>
+     <ellipse cx="32" cy="28" rx="9" ry="10" fill="#052e16"/>
+     <circle cx="28.5" cy="27" r="2" fill="#fde68a"/><circle cx="35.5" cy="27" r="2" fill="#fde68a"/>
+     <path d="M44 12 Q56 32 44 52" stroke="#b45309" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+     <line x1="44" y1="12" x2="44" y2="52" stroke="#e2e8f0" stroke-width="1.2"/>
+     <line x1="22" y1="32" x2="56" y2="32" stroke="#d97706" stroke-width="2.2"/>
+     <polygon points="58,32 51,28 51,36" fill="#cbd5e1"/>`);
+  case 'goblin_greatsword':
+   return base('radial-gradient(circle at 50% 35%,#451a1a,#120a0a)','#f8717177',
+    `<path d="M10 50 L46 10 L52 15 L18 54 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+     <line x1="15" y1="49" x2="49" y2="12" stroke="#f8fafc" stroke-width="1.5"/>
+     <rect x="8" y="47" width="14" height="4" rx="1.5" transform="rotate(-45 15 49)" fill="#f59e0b"/>
+     <circle cx="36" cy="34" r="12" fill="#4d7c0f"/>
+     <circle cx="31.5" cy="32" r="2.6" fill="#ef4444"/><circle cx="40.5" cy="32" r="2.6" fill="#ef4444"/>
+     <path d="M22 54 L26 44 L46 44 L50 54 Z" fill="#334155"/>`);
+  case 'goblin_dual':
+   return base('radial-gradient(circle at 50% 35%,#2e1065,#0f0a1f)','#a78bfa77',
+    `<path d="M10 46 L26 18 L30 21 L14 48 Z" fill="#cbd5e1"/>
+     <path d="M54 46 L38 18 L34 21 L50 48 Z" fill="#cbd5e1"/>
+     <path d="M14 26 L23 23 L21 32 Z M50 26 L41 23 L43 32 Z" fill="#4d7c0f"/>
+     <circle cx="32" cy="32" r="12" fill="#65a30d"/>
+     <circle cx="27.5" cy="30" r="2.6" fill="#c084fc"/><circle cx="36.5" cy="30" r="2.6" fill="#c084fc"/>
+     <path d="M26 37 Q32 41 38 37" stroke="#0f172a" stroke-width="2" fill="none"/>
+     <path d="M20 56 L26 44 L38 44 L44 56 Z" fill="#312e81"/>`);
+  case 'mage_fire':
+   return base('radial-gradient(circle at 50% 30%,#7c2d12,#1c0a05)','#fb923c88',
+    `<path d="M18 52 Q18 18 32 14 Q46 18 46 52 Z" fill="#7f1d1d"/>
+     <ellipse cx="32" cy="29" rx="9" ry="10" fill="#1f0a0a"/>
+     <circle cx="28.5" cy="28" r="2.2" fill="#fdba74"/><circle cx="35.5" cy="28" r="2.2" fill="#fdba74"/>
+     <line x1="48" y1="54" x2="48" y2="20" stroke="#78350f" stroke-width="3.2"/>
+     <circle cx="48" cy="18" r="8" fill="#f97316"/>
+     <path d="M48 8 Q54 14 48 22 Q42 14 48 8 Z" fill="#fef08a"/>`);
+  case 'mage_ice':
+   return base('radial-gradient(circle at 50% 30%,#0c4a6e,#081524)','#38bdf888',
+    `<path d="M18 52 Q18 18 32 14 Q46 18 46 52 Z" fill="#1e3a8a"/>
+     <ellipse cx="32" cy="29" rx="9" ry="10" fill="#082f49"/>
+     <circle cx="28.5" cy="28" r="2.2" fill="#7dd3fc"/><circle cx="35.5" cy="28" r="2.2" fill="#7dd3fc"/>
+     <line x1="48" y1="54" x2="48" y2="22" stroke="#475569" stroke-width="3"/>
+     <polygon points="48,7 55,18 48,29 41,18" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>`);
+  case 'dragon':
+   return base('radial-gradient(circle at 50% 35%,#7f1d1d,#1a0606)','#f59e0b99',
+    `<path d="M6 36 Q14 14 26 24 L20 40 Z" fill="#991b1b"/>
+     <path d="M58 36 Q50 14 38 24 L44 40 Z" fill="#991b1b"/>
+     <path d="M22 44 Q18 22 32 16 Q46 22 42 44 Z" fill="#b91c1c"/>
+     <path d="M24 18 L18 8 L28 16 Z M40 18 L46 8 L36 16 Z" fill="#fbbf24"/>
+     <circle cx="27" cy="28" r="2.8" fill="#fde047"/><circle cx="37" cy="28" r="2.8" fill="#fde047"/>
+     <path d="M26 38 Q32 48 38 38" fill="#f97316"/>
+     <path d="M28 42 Q32 54 36 42" fill="#fef08a"/>`);
+  case 'wolf':
+   return base('radial-gradient(circle at 50% 35%,#334155,#090d16)','#e11d4899',
+    `<path d="M16 26 L18 8 L28 20 Z M48 26 L46 8 L36 20 Z" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+     <path d="M16 32 Q16 18 32 18 Q48 18 48 32 L44 48 L32 54 L20 48 Z" fill="#334155"/>
+     <path d="M22 34 L32 48 L42 34 Q32 38 22 34 Z" fill="#cbd5e1"/>
+     <circle cx="25.5" cy="29" r="3" fill="#ef4444"/><circle cx="38.5" cy="29" r="3" fill="#ef4444"/>
+     <polygon points="32,37 28.5,41 35.5,41" fill="#0f172a"/>
+     <path d="M27 45 L29 49 L31 45 M33 45 L35 49 L37 45" fill="#f8fafc"/>`);
+  default:
+   return base('radial-gradient(circle at 50% 35%,#334155,#0f172a)','#64748b66',
+    `<circle cx="32" cy="32" r="14" fill="#475569"/>`);
+ }
 }
 function pvpRenderArmyModal(){
  const list=$('pvp-army-list'),sub=$('pvp-army-sub'),gEl=$('pvp-army-gold'),sum=$('pvp-army-summary');
@@ -10731,7 +11782,7 @@ function pvpRenderArmyModal(){
  if(sum)sum.textContent=`Total pronto no portal: ${pvpArmyCount(pvp.army)} tropas`;
  list.innerHTML=PVP_TROOPS.map(tr=>{
   const c=pvp.army[tr.type]|0;
-  return `<div class="bld-row"><div class="b-info"><div class="b-name">${tr.name} <span class="q-badge">${c}×</span></div><div class="b-sub">${tr.desc} · ${tr.cost} ouro</div></div><div style="display:flex;gap:6px"><button type="button" class="mbtn" data-pvp-add="${tr.type}" style="padding:5px 10px;font-size:.8rem">+1 (${tr.cost}o)</button></div></div>`;
+  return `<div class="bld-row"><div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">${pvpTroopThumb(tr.type)}<div class="b-info"><div class="b-name">${tr.name} <span class="q-badge">${c}×</span></div><div class="b-sub">${tr.desc} · ${tr.cost} ouro</div></div></div><div style="display:flex;gap:6px"><button type="button" class="mbtn" data-pvp-add="${tr.type}" style="padding:5px 10px;font-size:.8rem">+1 (${tr.cost}o)</button></div></div>`;
  }).join('');
  list.querySelectorAll('[data-pvp-add]').forEach(btn=>{
   btn.onclick=()=>{
@@ -10835,8 +11886,12 @@ function pvpSpawnIncomingArmy(hZ){
    }
   }
   pvp.attackSpawned=true;
-  if(typeof pvpSpawnAiHero==='function')pvpSpawnAiHero(pvp.visitingId,'defender',0,CZ+HS+3.2);
-  if(total>0)showMsg(`⚔️ Invasão em ${pvpNameOf(pvp.visitingId)}: ${total} tropas em campo + Herói inimigo defendendo!`);
+  const _tgtRole=(pvp.botActions&&pvp.botActions.get(pvp.visitingId))||'defend';
+  const _tgtIsBot=pvp.bots.some(b=>b.id===pvp.visitingId);
+  if((!_tgtIsBot||_tgtRole==='defend')&&typeof pvpSpawnAiHero==='function'){
+   pvpSpawnAiHero(pvp.visitingId,'defender',0,CZ+HS+3.2);
+  }
+  if(total>0)showMsg(_tgtIsBot&&_tgtRole==='attack'?`⚔️ Invasão em ${pvpNameOf(pvp.visitingId)}: ${total} tropas em campo (o Herói inimigo saiu para atacar!)`:`⚔️ Invasão em ${pvpNameOf(pvp.visitingId)}: ${total} tropas em campo + Herói inimigo defendendo!`);
   else{
    showMsg('Você entrou sem tropas no exército — retornando ao seu castelo.');
    pvpReturnHomeIsland('Seu exército acabou! Você retornou ao seu castelo.');
@@ -10854,11 +11909,14 @@ function pvpSpawnIncomingArmy(hZ){
    }
   }
  }
- if(pair.attacker&&pvp.bots.some(b=>b.id===pair.attacker)&&typeof pvpSpawnAiHero==='function'){
+ const _atkIsBot=pair.attacker&&pvp.bots.some(b=>b.id===pair.attacker);
+ const _atkRole=(pvp.botActions&&pvp.botActions.get(pair.attacker))||'defend';
+ if(_atkIsBot&&_atkRole==='attack'&&typeof pvpSpawnAiHero==='function'){
   pvpSpawnAiHero(pair.attacker,'attacker',0,hZ-5);
  }
- if(total>0)showMsg(`PvP Noite ${day}: ${total} tropas + Herói de ${pvpNameOf(pair.attacker)}!`);
- else showMsg(`PvP Noite ${day}: ${pair.attacker?pvpNameOf(pair.attacker):'Adversário'} atacou com o Herói!`);
+ if(_atkIsBot&&_atkRole==='attack')showMsg(`PvP Noite ${day}: ${total} tropas + Herói de ${pvpNameOf(pair.attacker)}!`);
+ else if(total>0)showMsg(`PvP Noite ${day}: ${pvpNameOf(pair.attacker)} enviou ${total} tropas (o Herói dele ficou defendendo a própria ilha!).`);
+ else showMsg(`PvP Noite ${day}: nenhuma invasão de herói nesta noite.`);
 }
 function mpPickNearestHero(ex,ez){
  const myAlive=pl.state!=='dead'&&!(typeof pvp!=='undefined'&&pvp.spectator);
@@ -10873,9 +11931,13 @@ function mpPickNearestHero(ex,ez){
  return best;
 }
 function mpDamageRemoteHero(id,dmg,fx,fz,owner){
- const conn=mp.conns.get(id);
- if(conn&&conn.open){
-  try{conn.send({t:'hitPl',dmg:Math.round(dmg),fx:+fx.toFixed(2),fz:+fz.toFixed(2),eType:owner&&owner.type||''})}catch(e){}
+ const pkt={t:'hitPl',to:id,dmg:Math.round(dmg),fx:+fx.toFixed(2),fz:+fz.toFixed(2),eType:owner&&owner.type||''};
+ if(mp.isHost){
+  const conn=mp.conns.get(id);
+  if(conn&&conn.open){try{conn.send(pkt)}catch(e){}}
+ }else if(mp.hostConn&&mp.hostConn.open){
+  // Cliente envia ao Host, que aplica em si mesmo ou repassa para o alvo
+  try{mp.hostConn.send(pkt)}catch(e){}
  }
 }
 function mpBroadcastLobby(){
@@ -10912,11 +11974,11 @@ function mpApplySnapshot(id,st){
  let r=mpRemoteMeshes.get(id);
  if(!r){r=makeRemoteHero(p.name,p.color);mpRemoteMeshes.set(id,r)}
  r.tx=+st.x||0;r.ty=+st.y||0;r.tz=+st.z||0;r.tface=+st.face||0;r.state=st.state||'move';
- r.tspd=+st.spd||0;r.tstair=+st.stair||0;r.tact=st.act||'';
+ r.tspd=+st.spd||0;r.tstair=+st.stair||0;r.tact=st.act||'';r.tsit=!!st.sit;
  if(typeof mp!=='undefined'&&mp.mode==='pvp'&&r.g)r.g.visible=false;
  else if(r.g)r.g.visible=true;
 }
-function mpMyState(){return{id:mp.myId,name:mp.name,color:mp.color,team:mp.team,host:mp.isHost,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),face:+pl.face.toFixed(2),state:pl.state||'move',spd:+(pl.run||0).toFixed(2),stair:+(pl.stair||0).toFixed(2),act:(typeof heroRig!=='undefined'&&heroRig&&heroRig.active)||'',hp:Math.round(pl.hp),max:Math.round(pl.max)}}
+function mpMyState(){return{id:mp.myId,name:mp.name,color:mp.color,team:mp.team,host:mp.isHost,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),face:+pl.face.toFixed(2),state:pl.state||'move',spd:+(pl.run||0).toFixed(2),stair:+(pl.stair||0).toFixed(2),act:(typeof heroRig!=='undefined'&&heroRig&&heroRig.active)||'',sit:!!pl.sitting,hp:Math.round(pl.hp),max:Math.round(pl.max)}}
 function mpBroadcast(msg,skipId=''){
  for(const[id,c]of mp.conns)if(id!==skipId&&c.open)try{c.send(msg)}catch(e){}
 }
@@ -10957,17 +12019,9 @@ async function mpHostRoom(){
    else if(d.t==='pvpChoice'){pvp.choices.set(d.id||conn.peer,d.choice);mpBroadcast(d,conn.peer)}
    else if(d.t==='pvpNightDone'){if(pvp.doneNight)pvp.doneNight.add(d.id||conn.peer);mpBroadcast(d,conn.peer);if(typeof pvpCheckAllNightDone==='function')pvpCheckAllNightDone();pvpUpdateHud()}
    else if(d.t==='reqNight'){
-    if(mp.mode==='pvp'){
-     mpBroadcast({t:'pvpOpenChoice',day});
-     pvpOpenChoiceModal();
+    if(typeof triggerBellReady==='function'){
+     triggerBellReady(conn.peer);
      return;
-    }
-    if(phase==='day'&&!nightDelayT){
-     const picked=pickThree(COMBAT_CARDS)[0];
-     activeCombatCard=picked;pendingNightCard=picked;nightDelayT=2.2;
-     if(typeof playHorrorHornSound==='function')playHorrorHornSound();
-     showMsg('Seu amigo tocou o sino! A horda desperta no Portal do Inferno!');
-     mpBroadcast(mpWorldSnapshot());
     }
    }else if(d.t==='defSync'&&d.def&&typeof d.def==='object'){
     if(mp.mode==='pvp')return;
@@ -11024,9 +12078,28 @@ async function mpJoinRoom(rawCode){
    else if(d.t==='pvpArmy'){pvp.sentArmies.set(d.id,d.army||{});pvpUpdateHud()}
    else if(d.t==='pvpChoice'){pvp.choices.set(d.id,d.choice)}
    else if(d.t==='pvpNightDone'){if(pvp.doneNight)pvp.doneNight.add(d.id);pvpUpdateHud()}
+   else if(d.t==='pvpIslandSnap'&&Array.isArray(d.snaps)){
+    for(const s of d.snaps){
+     const sim=pvp.islandSims&&pvp.islandSims.get(s.id);
+     if(sim&&sim.isl){
+      sim.isl.gateHp=s.gateHp;sim.isl.crystalHp=s.crystalHp;sim.done=!!s.done;sim.result=s.res||'';
+     }
+     const ic=(typeof Islands!=='undefined'&&Islands&&typeof Islands.byOwner==='function')?Islands.byOwner(s.id):null;
+     if(ic&&ic.castle){
+      ic.castle.gateHp=s.gateHp;ic.castle.crystalHp=s.crystalHp;
+      if(ic.combat){ic.combat.active=!s.done;ic.combat.nightDone=!!s.done;ic.combat.result=s.res||''}
+     }
+    }
+    if(pvp.spectator&&typeof pvpUpdateHud==='function')pvpUpdateHud();
+   }
    else if(d.t==='pvpNextDay'){if(pvp.doneNight)pvp.doneNight.clear();pvp.waitingPeers=false;pvp.spectator=false;if(phase==='night'&&typeof finishNight==='function')finishNight()}
    else if(d.t==='pvpOpenChoice'){if(typeof d.day==='number')day=d.day;pvpOpenChoiceModal()}
-   else if(d.t==='hitPl'){if(typeof hurtPlayer==='function')hurtPlayer(d.dmg||10,d.fx||0,d.fz||0,null)}
+   else if(d.t==='bellReady'){showMsg(`🔔 Aguardando todos tocarem o sino (${d.count||0}/${d.total||1})...`)}
+   else if(d.t==='bellCountdown'){if(typeof d.day==='number')day=d.day;nightDelayT=typeof d.sec==='number'?d.sec:5.0;if(typeof playHorrorHornSound==='function')playHorrorHornSound();showMsg('🔔 Todos tocaram o sino! A noite começa em 5 segundos...');updateDayHud()}
+   else if(d.t==='hitPl'){
+    if(mp.isHost&&d.to&&d.to!==mp.myId){const tc=mp.conns.get(d.to);if(tc&&tc.open){try{tc.send(d)}catch(e){}}}
+    else if(typeof hurtPlayer==='function')hurtPlayer(d.dmg||10,d.fx||0,d.fz||0,null);
+   }
    else if(d.t==='st')mpApplySnapshot(d.id,d.s);
    else if(d.t==='leave'){mpRemoveRemote(d.id);mpUpdateUI()}
    else if(d.t==='world')mpApplyWorld(d);
@@ -11075,7 +12148,7 @@ function updateMultiplayer(dt){
  if(mp.mode==='pvp'){
   if(typeof pvpCheckAttackEnd==='function')pvpCheckAttackEnd();
   mp.sendAcc+=dt;
-  if(mp.sendAcc>=.35){mp.sendAcc=0;const s=mpMyState();if(mp.isHost)mpBroadcast({t:'st',id:mp.myId,s});else if(mp.hostConn&&mp.hostConn.open)try{mp.hostConn.send({t:'st',id:mp.myId,s})}catch(e){}}
+  if(mp.sendAcc>=.06){mp.sendAcc=0;const s=mpMyState();if(mp.isHost)mpBroadcast({t:'st',id:mp.myId,s});else if(mp.hostConn&&mp.hostConn.open)try{mp.hostConn.send({t:'st',id:mp.myId,s})}catch(e){}}
   return;
  }
  if(!mp.isHost){
@@ -11143,7 +12216,11 @@ function updateMultiplayer(dt){
   mp.mode='pvp';
   if(!mp.active){mp.active=true;mp.isHost=true;mp.myId='local';mp.code='LOCAL'}
   pvpCloseLobby();
-  if(menuOpen){if($('mm-new'))$('mm-new').click()}
+  if(menuOpen){
+   if(typeof applyLiveFactionVisuals==='function')applyLiveFactionVisuals(pvpFactionOf(mp.myId||'local'));
+   if(typeof startNewGameDirect==='function')startNewGameDirect();
+   else if($('mm-new'))$('mm-new').click();
+  }
   if(typeof buildPvpArchipelago==='function')buildPvpArchipelago();
   pvpUpdateHud();
  };
@@ -11164,6 +12241,32 @@ function updateMultiplayer(dt){
  });
 })();
 // ---------- Laço do jogo ----------
+if(typeof Islands!=='undefined'&&Islands&&typeof Islands.bindHomeLegacy==='function'){
+ Islands.bindHomeLegacy({
+  ownerId:(typeof mp!=='undefined'&&mp.myId)||'local',
+  factionId:(typeof pvpFactionOf==='function')?pvpFactionOf((typeof mp!=='undefined'&&mp.myId)||'local'):'lobo',
+  obst,plats,rails,
+  gatePlat:typeof gatePlat!=='undefined'?gatePlat:null,
+  crystalObst:typeof crystalObst!=='undefined'?crystalObst:null,
+  altarObst:typeof altarObst!=='undefined'?altarObst:null,
+  def,gateHp,gateMax,crystalHp,crystalMax,
+  enemies,arrows,espells,bolts,waves,
+  ballistas:typeof ballistas!=='undefined'?ballistas:[],
+  allyGuards:typeof allyGuards!=='undefined'?allyGuards:[],
+  gateGrp:typeof gateGrp!=='undefined'?gateGrp:null,
+  crystalGrp:typeof crystalGrp!=='undefined'?crystalGrp:null,
+  wallUpg:typeof wallUpg!=='undefined'?wallUpg:[],
+  gateUpg:typeof gateUpg!=='undefined'?gateUpg:[],
+  forgeGrp:typeof forgeGrp!=='undefined'?forgeGrp:null,
+  mineGrp:typeof mineGrp!=='undefined'?mineGrp:null,
+  barracksGrp:typeof barracksGrp!=='undefined'?barracksGrp:null,
+  oilPool:typeof oilPool!=='undefined'?oilPool:null,
+  spikeTrap:typeof spikeTrap!=='undefined'?spikeTrap:null,
+  cz:typeof CZ==='number'?CZ:-50,
+  bellX:typeof ALTAR_X==='number'?ALTAR_X:9.2,
+  bellZ:typeof ALTAR_Z==='number'?ALTAR_Z:31.8
+ });
+}
 applyStats();pl.hp=pl.max;pl.stam=pl.smax;hud2();updateSkBar();
 updateMainMenu();startMenuFire();
 let last=performance.now(),_fpsFrames=0,_fpsAcc=0;
