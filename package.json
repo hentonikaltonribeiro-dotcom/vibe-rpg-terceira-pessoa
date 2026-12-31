@@ -1,6 +1,6 @@
 {
   "name": "lobo-branco",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "RPG de ação em terceira pessoa em 3D (Three.js + Electron)",
   "main": "main.js",
   "scripts": {
@@ -28,6 +28,7 @@
       "three.min.js",
       "GLTFLoader.js",
       "assets/**",
+      "js/**",
       "libs/**",
       "models/**"
     ],
