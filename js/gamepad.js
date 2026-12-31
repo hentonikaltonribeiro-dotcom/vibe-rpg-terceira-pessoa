@@ -17,6 +17,8 @@
  const BOT_GP = 'L-Stick mover · L3 sprint · RT atacar · LT defender · X chute · A pular · B rolar · Y interagir (sino/forja) · RB giro · LB magias · Select Exército · D-Pad menus · Start pausa';
 
  const MENU_ORDER = [
+  'hub-menu',
+  'mp-modal',
   'wiki-modal',
   'pvp-army-modal',
   'pvp-lobby-modal',
@@ -413,14 +415,12 @@
    dispatchSyntheticKey('Escape', 'keydown');
   }
 
-  // Select / Share (8): Alterna espectador (quando espectando) ou abre/fecha Exército (PvP)
+  // Select / Share (8): Alterna espectador (quando espectando) ou abre/fecha o Menu Único com todos os menus
   if (justPressed(pad, 8)) {
    if (h.spectator && typeof global.pvpCycleSpectate === 'function') {
     global.pvpCycleSpectate(1);
-   } else {
-    const am = global.document && global.document.getElementById('pvp-army-modal');
-    if (am && !am.hidden && typeof global.pvpCloseArmyModal === 'function') global.pvpCloseArmyModal();
-    else if (typeof global.pvpOpenArmyModal === 'function') global.pvpOpenArmyModal();
+   } else if (typeof global.toggleHubMenu === 'function') {
+    global.toggleHubMenu();
    }
   }
 
@@ -445,12 +445,6 @@
   const lbHeld = !h.spectator && btnDown(pad, 4);
   if (justPressed(pad, 4)) lbUsedCombo = false;
 
-  // D-Pad em jogo: atalhos rápidos de janelas
-  if (justPressed(pad, 12) && typeof global.toggleDef === 'function') global.toggleDef(); // Cima: Castelo (B)
-  if (justPressed(pad, 13) && typeof global.toggleInv === 'function') global.toggleInv();     // Baixo: Inventário (I)
-  if (justPressed(pad, 14) && typeof global.toggleTree === 'function') global.toggleTree();   // Esquerda: Habilidades (T)
-  if (justPressed(pad, 15) && typeof global.togglePanel === 'function') global.togglePanel(); // Direita: Atributos (P)
-
   // Espectador: LB/RB trocam de ilha assistida
   if (h.spectator && typeof global.pvpCycleSpectate === 'function') {
    if (justPressed(pad, 4)) global.pvpCycleSpectate(-1);
@@ -466,13 +460,9 @@
   moveVec.mag = mag;
   global._gpMove = mag > 0 ? { x: lx, z: -ly, mag } : null;
 
-  // L3 (10): alterna corrida rápida / sprint (Shift)
-  if (justPressed(pad, 10)) {
-   sprintToggle = !sprintToggle;
-   notify(sprintToggle ? '🏃 Corrida rápida ativada (L3)' : 'Corrida rápida desativada');
-  }
+  // L3 (10): segurar para corrida rápida / sprint (Shift)
   if (h.keys && inputMode === 'gp') {
-   h.keys.ShiftLeft = sprintToggle && mag > 0.25;
+   h.keys.ShiftLeft = btnDown(pad, 10) && mag > 0.25;
   }
 
   // Analógico direito: câmera (usa cfg.gpSens e cfg.gpInvY independentes do mouse)
