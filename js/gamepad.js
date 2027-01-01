@@ -17,6 +17,7 @@
  const BOT_GP = 'L-Stick mover · L3 sprint · RT atacar · LT defender · X chute · A pular · B rolar · Y interagir (sino/forja) · RB giro · LB magias · Select Exército · D-Pad menus · Start pausa';
 
  const MENU_ORDER = [
+  'gp-select-modal',
   'hub-menu',
   'mp-modal',
   'wiki-modal',
@@ -146,6 +147,15 @@
   } catch (e) {}
  }
 
+ function ensureCursorStyle() {
+  const doc = global.document;
+  if (!doc || !doc.head || doc.getElementById('gp-cursor-style')) return;
+  const st = doc.createElement('style');
+  st.id = 'gp-cursor-style';
+  st.textContent = 'html.gp-mode, html.gp-mode * { cursor: none !important; }';
+  doc.head.appendChild(st);
+ }
+
  function setInputMode(mode) {
   const m = mode === 'gp' ? 'gp' : 'kb';
   if (inputMode === m && global._inputMode === m) return;
@@ -154,6 +164,9 @@
   if (m === 'kb') clearFocus();
   const doc = global.document;
   if (doc) {
+   ensureCursorStyle();
+   if (doc.documentElement) doc.documentElement.classList.toggle('gp-mode', m === 'gp');
+   if (doc.body) doc.body.classList.toggle('gp-mode', m === 'gp');
    const armyBtn = doc.getElementById('pvp-army-open');
    if (armyBtn) armyBtn.textContent = m === 'gp' ? 'Exército (Select)' : 'Exército (G)';
    const specBtn = doc.getElementById('pvp-spec-next');
@@ -265,7 +278,81 @@
     best = el;
    }
   }
-  return best;
+  if (best) return best;
+  // Wrap-around: ao chegar no limite (topo/base/esquerda/direita), salta para o extremo oposto
+  let wrap = null;
+  let wrapScore = Infinity;
+  for (const el of list) {
+   if (el === cur) continue;
+   const r = el.getBoundingClientRect();
+   const cx = r.left + r.width * 0.5;
+   const cy = r.top + r.height * 0.5;
+   const perp = (dir === 'up' || dir === 'down') ? Math.abs(cx - cx0) : Math.abs(cy - cy0);
+   let primary = 0;
+   if (dir === 'up') primary = -cy;       // mais de baixo (maior cy)
+   else if (dir === 'down') primary = cy; // mais de cima (menor cy)
+   else if (dir === 'left') primary = -cx;// mais da direita (maior cx)
+   else if (dir === 'right') primary = cx;// mais da esquerda (menor cx)
+   const score = primary + perp * 2.5;
+   if (score < wrapScore) {
+    wrapScore = score;
+    wrap = el;
+   }
+  }
+  return wrap;
+ }
+
+ let closeActiveSelectPicker = null;
+
+ function openSelectPicker(sel) {
+  const doc = global.document;
+  if (!doc || !sel || !sel.options || !sel.options.length) return;
+  const old = doc.getElementById('gp-select-modal');
+  if (old) old.remove();
+  const modal = doc.createElement('div');
+  modal.id = 'gp-select-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(5,9,18,.76);backdrop-filter:blur(4px)';
+  const box = doc.createElement('div');
+  box.style.cssText = 'width:min(360px,90vw);max-height:72vh;overflow-y:auto;padding:16px 18px;border-radius:14px;background:#0f172a;border:1.5px solid rgba(251,191,36,.45);box-shadow:0 20px 55px rgba(0,0,0,.78);font-family:system-ui,sans-serif;display:flex;flex-direction:column;gap:7px';
+  const title = doc.createElement('div');
+  title.style.cssText = 'font:700 .95rem system-ui,sans-serif;color:#fde68a;text-align:center;margin-bottom:4px';
+  const lblEl = sel.closest('label');
+  const lblTxt = lblEl && lblEl.querySelector('span') ? lblEl.querySelector('span').textContent.trim() : 'Selecionar opção';
+  title.textContent = lblTxt;
+  box.appendChild(title);
+  const closePicker = () => {
+   if (closeActiveSelectPicker === closePicker) closeActiveSelectPicker = null;
+   modal.remove();
+   lastMenuId = '';
+   setTimeout(() => setFocus(sel), 20);
+  };
+  closeActiveSelectPicker = closePicker;
+  modal.onclick = (e) => { if (e.target === modal) closePicker(); };
+  let activeBtn = null;
+  Array.from(sel.options).forEach((opt, i) => {
+   const b = doc.createElement('button');
+   b.type = 'button';
+   const isCur = i === sel.selectedIndex;
+   b.textContent = (isCur ? '✓ ' : '') + opt.textContent;
+   b.style.cssText = 'padding:9px 12px;border-radius:8px;border:1px solid ' + (isCur ? '#6bb6ff99' : 'rgba(255,255,255,.14)') + ';background:' + (isCur ? '#3b82f633' : 'rgba(255,255,255,.06)') + ';color:#f8fafc;font:600 .88rem system-ui,sans-serif;text-align:left;cursor:pointer';
+   b.onclick = () => {
+    sel.selectedIndex = i;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    closePicker();
+   };
+   box.appendChild(b);
+   if (isCur) activeBtn = b;
+  });
+  const cancelBtn = doc.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.textContent = 'Cancelar';
+  cancelBtn.style.cssText = 'margin-top:4px;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#cbd5e1;font:700 .82rem system-ui,sans-serif;cursor:pointer';
+  cancelBtn.onclick = closePicker;
+  box.appendChild(cancelBtn);
+  modal.appendChild(box);
+  doc.body.appendChild(modal);
+  lastMenuId = 'gp-select-modal';
+  if (activeBtn) setFocus(activeBtn);
  }
 
  function updateMenuNav(pad, dt, menuEl) {
@@ -320,14 +407,10 @@
    }
   }
 
-  // A / X (0): confirmar / clicar / alternar checkbox
+  // A / X (0): confirmar / abrir lista de opções (<select>) / alternar checkbox
   if (justPressed(pad, 0) && focusedEl) {
    if (focusedEl.tagName === 'SELECT') {
-    const len = focusedEl.options.length;
-    if (len > 0) {
-     focusedEl.selectedIndex = (focusedEl.selectedIndex + 1) % len;
-     focusedEl.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    openSelectPicker(focusedEl);
    } else if (focusedEl.tagName === 'INPUT' && focusedEl.type === 'checkbox') {
     focusedEl.checked = !focusedEl.checked;
     focusedEl.dispatchEvent(new Event('change', { bubbles: true }));
@@ -338,16 +421,30 @@
 
   // B / Círculo (1): voltar / fechar modal (exceto no menu principal)
   if (justPressed(pad, 1) && mId !== 'ov') {
-   dispatchSyntheticKey('Escape', 'keydown');
+   if (mId === 'gp-select-modal' && closeActiveSelectPicker) {
+    closeActiveSelectPicker();
+   } else {
+    dispatchSyntheticKey('Escape', 'keydown');
+   }
   }
  }
 
  function bindEvents() {
   global.addEventListener('keydown', (e) => {
    if (e && e.isTrusted) setInputMode('kb');
+   if (e && (e.code === 'Escape' || e.key === 'Escape') && closeActiveSelectPicker) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeActiveSelectPicker();
+   }
   }, true);
   global.addEventListener('mousedown', (e) => {
    if (e && e.isTrusted) setInputMode('kb');
+  }, true);
+  global.addEventListener('mousemove', (e) => {
+   if (e && e.isTrusted && (Math.abs(e.movementX || 0) > 2 || Math.abs(e.movementY || 0) > 2)) {
+    setInputMode('kb');
+   }
   }, true);
   global.addEventListener('gamepadconnected', (e) => {
    if (e && e.gamepad) {
@@ -412,12 +509,18 @@
 
   // Start / Options (9): Pausa ou fecha modal aberto
   if (justPressed(pad, 9)) {
-   dispatchSyntheticKey('Escape', 'keydown');
+   if (closeActiveSelectPicker) {
+    closeActiveSelectPicker();
+   } else {
+    dispatchSyntheticKey('Escape', 'keydown');
+   }
   }
 
-  // Select / Share (8): Alterna espectador (quando espectando) ou abre/fecha o Menu Único com todos os menus
+  // Select / Share (8): Fecha lista de seleção, alterna espectador ou abre/fecha o Menu Único com todos os menus
   if (justPressed(pad, 8)) {
-   if (h.spectator && typeof global.pvpCycleSpectate === 'function') {
+   if (closeActiveSelectPicker) {
+    closeActiveSelectPicker();
+   } else if (h.spectator && typeof global.pvpCycleSpectate === 'function') {
     global.pvpCycleSpectate(1);
    } else if (typeof global.toggleHubMenu === 'function') {
     global.toggleHubMenu();
