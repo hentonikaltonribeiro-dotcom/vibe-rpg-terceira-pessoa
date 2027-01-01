@@ -317,7 +317,7 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
 <div id="skbar"></div>
 <div id="interact-prompt" hidden style="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:25;padding:7px 16px;border-radius:999px;background:rgba(10,15,28,.86);border:1.5px solid #f59e0b;color:#f8fafc;font:700 14px system-ui,sans-serif;letter-spacing:.3px;box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap"></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E interagir · 1 Bola de Fogo · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.25.3 · [gemini] fix lobby (handshake hello, nomes/equipes/escolas) e STUN/timeout no PeerJS · 2027-01-01</div>
+<div id="ver">v0.25.4 · [gemini] lobby PvP direto com codigo em destaque, nomes em tempo real e suporte TURN TCP/443 · 2027-01-01</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p><button class="mbtn pri" id="btn-respawn" hidden style="margin-top:.8rem">Renascer</button></div></div>
 <div id="credits" hidden><div>
@@ -657,20 +657,23 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
     <h2 style="margin:0;font-size:1.35rem;color:#fde68a">⚔️ Lobby PvP — Equipes & Roleta</h2>
     <small id="pvp-lb-sub" style="opacity:.82">Sala: LOCAL · 1/4 jogadores · Adicione IAs ou convide amigos pelo código</small>
    </div>
-   <div style="display:flex;gap:8px;align-items:center">
-    <button type="button" class="mbtn" id="pvp-lb-copy" style="padding:5px 10px;font-size:.8rem" hidden>Copiar código</button>
-    <button type="button" class="mbtn" id="pvp-lb-add-bot" style="padding:6px 12px;font-size:.82rem;border-color:#22c55e88;background:#15803d33;color:#bbf7d0">+ Adicionar IA</button>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span id="pvp-lb-code-badge" hidden style="padding:5px 11px;border-radius:8px;border:1.5px solid #fbbf2488;background:#78350f44;color:#fde68a;font:800 .86rem monospace;letter-spacing:1.5px;white-space:nowrap"></span>
+    <button type="button" class="mbtn" id="pvp-lb-copy" style="width:auto;margin:0;padding:5px 11px;font-size:.8rem;white-space:nowrap" hidden>Copiar código</button>
+    <button type="button" class="mbtn" id="pvp-lb-add-bot" style="width:auto;margin:0;padding:6px 12px;font-size:.82rem;border-color:#22c55e88;background:#15803d33;color:#bbf7d0;white-space:nowrap">+ Adicionar IA</button>
    </div>
   </div>
   <div id="pvp-lb-ring" style="font-size:.82rem;color:#fed7aa;background:#7c2d1238;border:1px solid #f9731655;border-radius:9px;padding:7px 12px;margin-bottom:10px">Roleta (sentido horário): aguardando jogadores...</div>
   <div id="pvp-lb-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;overflow-y:auto;flex:1;padding:2px"></div>
   <div id="pvp-lb-err" style="font-size:.82rem;color:#fca5a5;min-height:18px;margin-top:6px"></div>
-  <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap">
-   <button type="button" class="mbtn" id="pvp-lb-back" style="padding:8px 14px">Voltar ao Menu</button>
-   <div style="display:flex;gap:8px;align-items:center">
-    <button type="button" class="mbtn" id="pvp-lb-online" style="padding:8px 14px;border-color:#38bdf888;background:#0369a133">Criar / Entrar Sala Online</button>
-    <button type="button" class="mbtn pri" id="pvp-lb-start" style="padding:9px 18px;font-size:.92rem">Iniciar Partida PvP</button>
+  <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:nowrap">
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:nowrap">
+    <button type="button" class="mbtn" id="pvp-lb-back" style="width:auto;margin:0;padding:8px 14px;white-space:nowrap">Voltar</button>
+    <input class="mp-inp" id="pvp-lb-name" maxlength="16" placeholder="Seu nome" style="width:140px;padding:7px 10px;font-size:.82rem">
+    <input class="mp-inp code" id="pvp-lb-code-in" maxlength="6" placeholder="CÓDIGO" style="width:104px;padding:7px 8px;font-size:.82rem">
+    <button type="button" class="mbtn" id="pvp-lb-join-btn" style="width:auto;margin:0;padding:8px 14px;font-size:.82rem;border-color:#38bdf888;background:#0369a133;white-space:nowrap">Entrar</button>
    </div>
+   <button type="button" class="mbtn pri" id="pvp-lb-start" style="width:auto;margin:0;padding:9px 18px;font-size:.92rem;white-space:nowrap">Iniciar Partida PvP</button>
   </div>
  </div>
 </div>
@@ -11789,10 +11792,14 @@ function pvpOpenLobby(){
  const m=$('pvp-lobby-modal');if(!m)return;
  m.hidden=false;m.style.display='flex';
  const mpM=$('mp-modal');if(mpM)mpM.hidden=true;
+ const lbName=$('pvp-lb-name');if(lbName)lbName.value=mp.name||'Andarilho';
  locked=false;
  if(typeof document.exitPointerLock==='function')try{document.exitPointerLock()}catch(e){}
  if(typeof syncCursor==='function')syncCursor();
  pvpRenderLobby();
+ if(!mp.active&&!mp.peer&&typeof mpHostRoom==='function'){
+  mpHostRoom();
+ }
 }
 function pvpCloseLobby(){
  const m=$('pvp-lobby-modal');if(!m)return;
@@ -11807,12 +11814,14 @@ function pvpValidateStart(){
  return'';
 }
 function pvpRenderLobby(){
- const grid=$('pvp-lb-grid'),sub=$('pvp-lb-sub'),ringEl=$('pvp-lb-ring'),copyBtn=$('pvp-lb-copy'),addBtn=$('pvp-lb-add-bot'),startBtn=$('pvp-lb-start');
+ const grid=$('pvp-lb-grid'),sub=$('pvp-lb-sub'),ringEl=$('pvp-lb-ring'),copyBtn=$('pvp-lb-copy'),codeBadge=$('pvp-lb-code-badge'),addBtn=$('pvp-lb-add-bot'),startBtn=$('pvp-lb-start');
  if(!grid)return;
  const all=pvpAllPlayers();
  const canEdit=pvpCanEditLobby();
- if(sub)sub.textContent=`Sala: ${mp.active?(mp.code||'ONLINE'):'LOCAL (Solo/IA)'} · ${all.length}/${MP_MAX} jogadores · Organize nas Equipes 1, 2, 3 e 4`;
- if(copyBtn)copyBtn.hidden=!(mp.active&&mp.code);
+ const codeLabel=mp.active?(mp.code||'ONLINE'):(mp.code?`${mp.code} (conectando...)`:'LOCAL (Solo/IA)');
+ if(sub)sub.textContent=`Sala: ${codeLabel} · ${all.length}/${MP_MAX} jogadores · Organize nas Equipes 1, 2, 3 e 4`;
+ if(codeBadge){codeBadge.hidden=!mp.code;codeBadge.textContent=mp.code?`Código: ${mp.code}`:''}
+ if(copyBtn)copyBtn.hidden=!mp.code;
  if(addBtn){addBtn.disabled=!canEdit||all.length>=MP_MAX;addBtn.style.opacity=addBtn.disabled?'.45':'1'}
  if(startBtn){startBtn.disabled=!canEdit;startBtn.style.opacity=canEdit?'1':'.55'}
  pvpSyncRing();
@@ -12176,15 +12185,59 @@ function mpDamageRemoteHero(id,dmg,fx,fz,owner){
   try{mp.hostConn.send(pkt)}catch(e){}
  }
 }
-const MP_PEER_CFG={
- config:{
-  iceServers:[
-   {urls:'stun:stun.l.google.com:19302'},
-   {urls:'stun:stun1.l.google.com:19302'},
-   {urls:'stun:stun.cloudflare.com:3478'},
-   {urls:'stun:stun.services.mozilla.com'}
-  ]
+const MP_DEFAULT_ICE_SERVERS=[
+ {urls:'stun:stun.l.google.com:19302'},
+ {urls:'stun:stun1.l.google.com:19302'},
+ {urls:'stun:stun.cloudflare.com:3478'},
+ {urls:'stun:stun.services.mozilla.com'}
+];
+// Cole aqui servidores TURN (Metered Open Relay / Cloudflare TURN) para builds futuros:
+// Exemplo: {urls:['turn:a.relay.metered.ca:80','turn:a.relay.metered.ca:443?transport=tcp','turns:a.relay.metered.ca:443?transport=tcp'],username:'...',credential:'...'}
+const MP_BUILTIN_TURN_SERVERS=[];
+function mpGetTurnServers(){
+ const out=[...MP_BUILTIN_TURN_SERVERS];
+ try{
+  const raw=localStorage.getItem('mp_turn_servers');
+  if(raw){
+   const parsed=JSON.parse(raw);
+   const list=Array.isArray(parsed)?parsed:[parsed];
+   for(const s of list){
+    if(s&&s.urls)out.push(s);
+   }
+  }
+ }catch(e){}
+ return out;
+}
+function mpHasTurn(){return mpGetTurnServers().length>0}
+function mpBuildPeerCfg(forceRelay=false){
+ const turns=mpGetTurnServers();
+ const iceServers=[...MP_DEFAULT_ICE_SERVERS];
+ for(const t of turns){
+  iceServers.push(t);
+  // Garante fallback TCP/443 caso seja passada apenas uma URL turn: sem transporte explícito
+  if(typeof t.urls==='string'&&/^turn:[^?]+$/i.test(t.urls)&&!/:443/i.test(t.urls)){
+   const hostPort=t.urls.replace(/^turn:/i,'');
+   const host=hostPort.split(':')[0];
+   iceServers.push({urls:`turn:${host}:443?transport=tcp`,username:t.username,credential:t.credential});
+   iceServers.push({urls:`turns:${host}:443?transport=tcp`,username:t.username,credential:t.credential});
+  }
  }
+ return{
+  config:{
+   iceServers,
+   iceTransportPolicy:(forceRelay&&turns.length>0)?'relay':'all',
+   iceCandidatePoolSize:4
+  }
+ };
+}
+let MP_PEER_CFG=mpBuildPeerCfg(false);
+window.mpSetTurnServers=(servers)=>{
+ try{
+  if(!servers){localStorage.removeItem('mp_turn_servers')}
+  else{localStorage.setItem('mp_turn_servers',JSON.stringify(Array.isArray(servers)?servers:[servers]))}
+  MP_PEER_CFG=mpBuildPeerCfg(false);
+  return true;
+ }catch(e){return false}
 };
 function mpBroadcastLobby(){
  if(!mp.isHost)return;
@@ -12265,9 +12318,9 @@ async function mpHostRoom(){
  const ok=await ensurePeerJS();
  if(!ok){mpSetStatus('PeerJS indisponível. Rode "npm install peerjs" no VS Code e copie para libs/peerjs.min.js.',true);return}
  mp.code=mpGenCode();mp.isHost=true;mp.lastDefJson=JSON.stringify(def);mpSetStatus('Criando sala '+mp.code+'...');
- const peer=new Peer(MP_PREFIX+mp.code,MP_PEER_CFG);
+ const peer=new Peer(MP_PREFIX+mp.code,mpBuildPeerCfg(false));
  mp.peer=peer;
- peer.on('open',id=>{mp.myId=id;mp.active=true;mpUpdateUI();mpSetStatus('Sala criada! Compartilhe o código '+mp.code)});
+ peer.on('open',id=>{mp.myId=id;mp.active=true;mpUpdateUI();mpRefreshLobbyIfOpen();mpSetStatus('Sala criada! Compartilhe o código '+mp.code)});
  peer.on('error',err=>{mpSetStatus('Erro ao criar sala: '+(err.type||err.message),true)});
  peer.on('connection',conn=>{
   if(mp.conns.size>=MP_MAX-1){conn.on('open',()=>{conn.send({t:'full'});setTimeout(()=>conn.close(),200)});return}
@@ -12294,6 +12347,7 @@ async function mpHostRoom(){
    }else if(d.t==='pvpSlotUpdate'){
     const p=mp.peers.get(conn.peer);
     if(p){
+     if(d.name&&String(d.name).trim())p.name=String(d.name).trim().slice(0,16);
      if(d.team)p.team=normPvpTeam(d.team);
      if(d.faction)p.faction=normFaction(d.faction);
      mpUpdateUI();
@@ -12356,7 +12410,7 @@ async function mpJoinRoom(rawCode){
  const ok=await ensurePeerJS();
  if(!ok){mpSetStatus('PeerJS indisponível. Rode "npm install peerjs" no VS Code e copie para libs/peerjs.min.js.',true);return}
  mp.code=code;mp.isHost=false;mp.lastDefJson=JSON.stringify(def);
- const peer=new Peer(undefined,MP_PEER_CFG);
+ const peer=new Peer(undefined,mpBuildPeerCfg(false));
  mp.peer=peer;
  let connDone=false;
  let connTimer=setTimeout(()=>{
@@ -12535,7 +12589,19 @@ function updateMultiplayer(dt){
  }
 }
 (function initMpUI(){
- const nameIn=$('mp-name');if(nameIn){nameIn.value=mp.name;nameIn.oninput=()=>{mp.name=nameIn.value.trim().slice(0,16)||'Andarilho';localStorage.setItem('mp_name',mp.name)}}
+ const syncMyName=(val,fromEl)=>{
+  mp.name=String(val||'').trim().slice(0,16)||'Andarilho';
+  localStorage.setItem('mp_name',mp.name);
+  const a=$('mp-name'),b=$('pvp-lb-name');
+  if(a&&a!==fromEl)a.value=mp.name;
+  if(b&&b!==fromEl)b.value=mp.name;
+  mpUpdateUI();
+  if(typeof pvpRenderLobby==='function'&&$('pvp-lobby-modal')&&!$('pvp-lobby-modal').hidden)pvpRenderLobby();
+  if(mp.isHost)mpBroadcastLobby();
+  else if(mp.hostConn&&mp.hostConn.open){try{mp.hostConn.send({t:'pvpSlotUpdate',id:mp.myId,name:mp.name})}catch(e){}}
+ };
+ const nameIn=$('mp-name');if(nameIn){nameIn.value=mp.name;nameIn.oninput=()=>syncMyName(nameIn.value,nameIn)}
+ const lbNameIn=$('pvp-lb-name');if(lbNameIn){lbNameIn.value=mp.name;lbNameIn.oninput=()=>syncMyName(lbNameIn.value,lbNameIn)}
  const teamSel=$('mp-team-sel');if(teamSel){teamSel.value=mp.team;teamSel.onchange=()=>{mp.team=teamSel.value;localStorage.setItem('mp_team',mp.team);mpUpdateUI();if(mp.isHost)mpBroadcastLobby()}}
  const sw=$('mp-swatches');
  if(sw){
@@ -12544,9 +12610,9 @@ function updateMultiplayer(dt){
  const openMp=(mode)=>{if(mode)mp.mode=mode;$('mp-modal').hidden=false;mpUpdateUI()};
  const closeMp=()=>{$('mp-modal').hidden=true};
  if($('mm-mp'))$('mm-mp').onclick=()=>openMp('pve');
- if($('mm-pvp'))$('mm-pvp').onclick=pvpOpenLobby;
+ if($('mm-pvp'))$('mm-pvp').onclick=()=>{closeMp();pvpOpenLobby()};
  if($('mp-mode-pve'))$('mp-mode-pve').onclick=()=>{mp.mode='pve';mpUpdateUI();if(mp.isHost)mpBroadcastLobby()};
- if($('mp-mode-pvp'))$('mp-mode-pvp').onclick=()=>{mp.mode='pvp';mpUpdateUI();if(mp.isHost)mpBroadcastLobby()};
+ if($('mp-mode-pvp'))$('mp-mode-pvp').onclick=()=>{closeMp();pvpOpenLobby()};
  if($('mp-close-btn'))$('mp-close-btn').onclick=closeMp;
  if($('mp-host-btn'))$('mp-host-btn').onclick=mpHostRoom;
  if($('mp-join-btn'))$('mp-join-btn').onclick=()=>mpJoinRoom($('mp-code-in').value);
@@ -12555,7 +12621,8 @@ function updateMultiplayer(dt){
  if($('pvp-lb-add-bot'))$('pvp-lb-add-bot').onclick=pvpAddBot;
  if($('pvp-lb-copy'))$('pvp-lb-copy').onclick=()=>{if(mp.code&&navigator.clipboard)navigator.clipboard.writeText(mp.code);showMsg('Código copiado: '+mp.code)};
  if($('pvp-lb-back'))$('pvp-lb-back').onclick=pvpCloseLobby;
- if($('pvp-lb-online'))$('pvp-lb-online').onclick=()=>{pvpCloseLobby();openMp('pvp')};
+ if($('pvp-lb-join-btn'))$('pvp-lb-join-btn').onclick=()=>{const inp=$('pvp-lb-code-in');if(inp&&inp.value.trim())mpJoinRoom(inp.value.trim());else showMsg('Digite o código da sala do amigo.')};
+ if($('pvp-lb-online'))$('pvp-lb-online').onclick=()=>{if(!mp.active)mpHostRoom();else{pvpCloseLobby();openMp('pvp')}};
  if($('pvp-lb-start'))$('pvp-lb-start').onclick=()=>{
   const err=pvpValidateStart();
   const el=$('pvp-lb-err');if(el)el.textContent=err;
