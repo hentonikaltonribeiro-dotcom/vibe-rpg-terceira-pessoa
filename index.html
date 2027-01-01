@@ -317,7 +317,7 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
 <div id="skbar"></div>
 <div id="interact-prompt" hidden style="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:25;padding:7px 16px;border-radius:999px;background:rgba(10,15,28,.86);border:1.5px solid #f59e0b;color:#f8fafc;font:700 14px system-ui,sans-serif;letter-spacing:.3px;box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap"></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E interagir · 1 Bola de Fogo · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.25.2 · [gemini] cristal PvP 2 vidas/camadas, cursor oculto no joystick, listas com voltar/wrap-around, fix inicio PvP e resolucao · 2027-01-01</div>
+<div id="ver">v0.25.3 · [gemini] fix lobby (handshake hello, nomes/equipes/escolas) e STUN/timeout no PeerJS · 2027-01-01</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p><button class="mbtn pri" id="btn-respawn" hidden style="margin-top:.8rem">Renascer</button></div></div>
 <div id="credits" hidden><div>
@@ -10066,6 +10066,7 @@ function pvpSetSlotFaction(id,fac){
  if(!id||id===(mp.myId||'local')||id==='local'){
   mp.faction=nf;localStorage.setItem('andarilho_faction',nf);
   if(typeof applyLiveFactionVisuals==='function')applyLiveFactionVisuals(nf);
+  if(!mp.isHost&&mp.hostConn&&mp.hostConn.open){try{mp.hostConn.send({t:'pvpSlotUpdate',id:mp.myId,faction:nf})}catch(e){}}
  }else{
   const b=pvp.bots.find(x=>x.id===id);
   if(b){b.faction=nf;if(typeof pvpBotNameForFaction==='function')b.name=pvpBotNameForFaction(nf,b.name)}
@@ -11683,8 +11684,10 @@ function pvpRemoveBot(id){
 }
 function pvpSetSlotTeam(id,team){
  const nt=normPvpTeam(team);
- if(id===(mp.myId||'local')){mp.team=nt;localStorage.setItem('mp_team',nt)}
- else{
+ if(id===(mp.myId||'local')){
+  mp.team=nt;localStorage.setItem('mp_team',nt);
+  if(!mp.isHost&&mp.hostConn&&mp.hostConn.open){try{mp.hostConn.send({t:'pvpSlotUpdate',id:mp.myId,team:nt})}catch(e){}}
+ }else{
   const b=pvp.bots.find(x=>x.id===id);
   if(b){b.team=nt;b.color=PVP_TEAM_COL[nt]||b.color}
   else{const p=mp.peers.get(id);if(p&&mp.isHost)p.team=nt}
@@ -12173,10 +12176,21 @@ function mpDamageRemoteHero(id,dmg,fx,fz,owner){
   try{mp.hostConn.send(pkt)}catch(e){}
  }
 }
+const MP_PEER_CFG={
+ config:{
+  iceServers:[
+   {urls:'stun:stun.l.google.com:19302'},
+   {urls:'stun:stun1.l.google.com:19302'},
+   {urls:'stun:stun.cloudflare.com:3478'},
+   {urls:'stun:stun.services.mozilla.com'}
+  ]
+ }
+};
 function mpBroadcastLobby(){
  if(!mp.isHost)return;
- const players=[{id:mp.myId,name:mp.name,color:mp.color,team:mp.team,host:true}];
- for(const[id,p]of mp.peers){if(!p.isBot)players.push({id,name:p.name||'Amigo',color:p.color||MP_COLORS[1],team:p.team||'ffa',host:false})}
+ const myFac=normFaction(mp.faction||localStorage.getItem('andarilho_faction'));
+ const players=[{id:mp.myId,name:mp.name||'Host',color:mp.color||MP_COLORS[0],team:mp.team||'1',faction:myFac,host:true}];
+ for(const[id,p]of mp.peers){if(!p.isBot)players.push({id,name:p.name||'Amigo',color:p.color||MP_COLORS[1],team:p.team||'ffa',faction:normFaction(p.faction),host:false})}
  mpBroadcast({t:'pvpLobby',mode:mp.mode,players,bots:pvp.bots});
 }
 function mpUpdateUI(){
@@ -12199,11 +12213,30 @@ function mpUpdateUI(){
  for(const[id,p]of mp.peers)html+=`<div class="mp-p"><span><i class="mp-dot" style="background:${p.color||'#38bdf8'}"></i>${p.name||'Amigo'}</span><span>${isPvp?(PVP_TEAM_LABEL[p.team]||'FFA'):(p.host?'Host':'Online')}</span></div>`;
  list.innerHTML=html;
 }
+function mpRefreshLobbyIfOpen(){
+ const m=$('pvp-lobby-modal');
+ if(m&&!m.hidden&&typeof pvpRenderLobby==='function')pvpRenderLobby();
+}
 function mpApplySnapshot(id,st){
  if(!id||id===mp.myId||!st)return;
  let p=mp.peers.get(id);
- if(!p){p={id,name:st.name||'Amigo',color:st.color||MP_COLORS[1],team:st.team||'ffa',host:!!st.host};mp.peers.set(id,p);mpUpdateUI()}
- else if(st.team&&p.team!==st.team){p.team=st.team;mpUpdateUI()}
+ let changed=false;
+ const nm=(st.name&&String(st.name).trim())||'';
+ if(!p){
+  p={id,name:nm||'Amigo',color:st.color||MP_COLORS[1],team:st.team||'ffa',faction:normFaction(st.faction),host:!!st.host};
+  mp.peers.set(id,p);
+  changed=true;
+ }else{
+  if(nm&&p.name!==nm){p.name=nm;changed=true}
+  if(st.color&&p.color!==st.color){p.color=st.color;changed=true}
+  if(st.team&&p.team!==st.team){p.team=st.team;changed=true}
+  if(st.faction){const nf=normFaction(st.faction);if(p.faction!==nf){p.faction=nf;changed=true}}
+ }
+ if(changed){
+  mpUpdateUI();
+  mpRefreshLobbyIfOpen();
+  if(mp.isHost)mpBroadcastLobby();
+ }
  let r=mpRemoteMeshes.get(id);
  if(!r){r=makeRemoteHero(p.name,p.color);mpRemoteMeshes.set(id,r)}
  r.tx=+st.x||0;r.ty=+st.y||0;r.tz=+st.z||0;r.tface=+st.face||0;r.state=st.state||'move';
@@ -12211,7 +12244,7 @@ function mpApplySnapshot(id,st){
  if(typeof mp!=='undefined'&&mp.mode==='pvp'&&r.g)r.g.visible=false;
  else if(r.g)r.g.visible=true;
 }
-function mpMyState(){return{id:mp.myId,name:mp.name,color:mp.color,team:mp.team,host:mp.isHost,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),face:+pl.face.toFixed(2),state:pl.state||'move',spd:+(pl.run||0).toFixed(2),stair:+(pl.stair||0).toFixed(2),act:(typeof heroRig!=='undefined'&&heroRig&&heroRig.active)||'',sit:!!pl.sitting,hp:Math.round(pl.hp),max:Math.round(pl.max)}}
+function mpMyState(){return{id:mp.myId,name:mp.name,color:mp.color,team:mp.team,faction:normFaction(mp.faction||localStorage.getItem('andarilho_faction')),host:mp.isHost,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),face:+pl.face.toFixed(2),state:pl.state||'move',spd:+(pl.run||0).toFixed(2),stair:+(pl.stair||0).toFixed(2),act:(typeof heroRig!=='undefined'&&heroRig&&heroRig.active)||'',sit:!!pl.sitting,hp:Math.round(pl.hp),max:Math.round(pl.max)}}
 function mpBroadcast(msg,skipId=''){
  for(const[id,c]of mp.conns)if(id!==skipId&&c.open)try{c.send(msg)}catch(e){}
 }
@@ -12225,14 +12258,14 @@ function mpLeaveRoom(){
  if(typeof clearPvpArchipelago==='function')clearPvpArchipelago();
  const retBtn=$('pvp-return-home');if(retBtn)retBtn.hidden=true;
  for(const id of [...mpRemoteMeshes.keys()])mpRemoveRemote(id);
- mpUpdateUI();mpSetStatus('');
+ mpUpdateUI();mpRefreshLobbyIfOpen();mpSetStatus('');
 }
 async function mpHostRoom(){
  mpLeaveRoom();mpSetStatus('Carregando PeerJS...');
  const ok=await ensurePeerJS();
  if(!ok){mpSetStatus('PeerJS indisponível. Rode "npm install peerjs" no VS Code e copie para libs/peerjs.min.js.',true);return}
  mp.code=mpGenCode();mp.isHost=true;mp.lastDefJson=JSON.stringify(def);mpSetStatus('Criando sala '+mp.code+'...');
- const peer=new Peer(MP_PREFIX+mp.code);
+ const peer=new Peer(MP_PREFIX+mp.code,MP_PEER_CFG);
  mp.peer=peer;
  peer.on('open',id=>{mp.myId=id;mp.active=true;mpUpdateUI();mpSetStatus('Sala criada! Compartilhe o código '+mp.code)});
  peer.on('error',err=>{mpSetStatus('Erro ao criar sala: '+(err.type||err.message),true)});
@@ -12244,10 +12277,30 @@ async function mpHostRoom(){
    conn.send(mpWorldSnapshot());
    mpBroadcastLobby();
    mpUpdateUI();
+   mpRefreshLobbyIfOpen();
   });
+  conn.on('error',err=>{console.warn('MP conn error:',err)});
   conn.on('data',d=>{
    if(!d||!d.t)return;
-   if(d.t==='st'){mpApplySnapshot(conn.peer,d.s);mpBroadcast({t:'st',id:conn.peer,s:d.s},conn.peer)}
+   if(d.t==='hello'){
+    const nm=(d.name&&String(d.name).trim())||'Amigo';
+    const col=d.color||MP_COLORS[Math.min(MP_COLORS.length-1,mp.peers.size+1)];
+    const tm=normPvpTeam(d.team||'ffa');
+    const fac=normFaction(d.faction);
+    mp.peers.set(conn.peer,{id:conn.peer,name:nm,color:col,team:tm,faction:fac,host:false});
+    mpUpdateUI();
+    mpBroadcastLobby();
+    mpRefreshLobbyIfOpen();
+   }else if(d.t==='pvpSlotUpdate'){
+    const p=mp.peers.get(conn.peer);
+    if(p){
+     if(d.team)p.team=normPvpTeam(d.team);
+     if(d.faction)p.faction=normFaction(d.faction);
+     mpUpdateUI();
+     mpBroadcastLobby();
+     mpRefreshLobbyIfOpen();
+    }
+   }else if(d.t==='st'){mpApplySnapshot(conn.peer,d.s);mpBroadcast({t:'st',id:conn.peer,s:d.s},conn.peer)}
    else if(d.t==='pvpArmy'){pvp.sentArmies.set(d.id||conn.peer,d.army||{});mpBroadcast(d,conn.peer);pvpUpdateHud()}
    else if(d.t==='pvpChoice'){pvp.choices.set(d.id||conn.peer,d.choice);mpBroadcast(d,conn.peer)}
    else if(d.t==='pvpNightDone'){if(pvp.doneNight)pvp.doneNight.add(d.id||conn.peer);mpBroadcast(d,conn.peer);if(typeof pvpCheckAllNightDone==='function')pvpCheckAllNightDone();pvpUpdateHud()}
@@ -12286,7 +12339,14 @@ async function mpHostRoom(){
     }
    }
   });
-  conn.on('close',()=>{mp.conns.delete(conn.peer);mpRemoveRemote(conn.peer);mpBroadcast({t:'leave',id:conn.peer});mpUpdateUI()});
+  conn.on('close',()=>{
+   mp.conns.delete(conn.peer);
+   mpRemoveRemote(conn.peer);
+   mpBroadcast({t:'leave',id:conn.peer});
+   mpBroadcastLobby();
+   mpUpdateUI();
+   mpRefreshLobbyIfOpen();
+  });
  });
 }
 async function mpJoinRoom(rawCode){
@@ -12296,18 +12356,71 @@ async function mpJoinRoom(rawCode){
  const ok=await ensurePeerJS();
  if(!ok){mpSetStatus('PeerJS indisponível. Rode "npm install peerjs" no VS Code e copie para libs/peerjs.min.js.',true);return}
  mp.code=code;mp.isHost=false;mp.lastDefJson=JSON.stringify(def);
- const peer=new Peer();
+ const peer=new Peer(undefined,MP_PEER_CFG);
  mp.peer=peer;
+ let connDone=false;
+ let connTimer=setTimeout(()=>{
+  if(!connDone&&mp.peer===peer){
+   mpSetStatus('Tempo esgotado ao conectar. A rede de um dos jogadores pode ter NAT restrito (firewall/operadora).',true);
+   mpLeaveRoom();
+  }
+ },15000);
  peer.on('open',id=>{
   mp.myId=id;
   const conn=peer.connect(MP_PREFIX+code,{reliable:true});
   mp.hostConn=conn;
-  conn.on('open',()=>{mp.active=true;mpUpdateUI();mpSetStatus('Conectado à sala '+code+'!')});
+  conn.on('open',()=>{
+   connDone=true;clearTimeout(connTimer);
+   mp.active=true;
+   try{
+    conn.send({
+     t:'hello',
+     name:(mp.name&&String(mp.name).trim())||'Amigo',
+     color:mp.color||MP_COLORS[1],
+     team:mp.team||'ffa',
+     faction:normFaction(mp.faction||localStorage.getItem('andarilho_faction'))
+    });
+   }catch(e){}
+   mpUpdateUI();
+   mpSetStatus('Conectado à sala '+code+'!');
+  });
+  conn.on('error',err=>{
+   clearTimeout(connTimer);
+   mpSetStatus('Falha na conexão com o Host: '+(err.type||err.message||'NAT/firewall'),true);
+  });
   conn.on('data',d=>{
    if(!d||!d.t)return;
-   if(d.t==='full'){mpSetStatus('Sala cheia (máximo 4 jogadores).',true);mpLeaveRoom()}
+   if(d.t==='full'){clearTimeout(connTimer);mpSetStatus('Sala cheia (máximo 4 jogadores).',true);mpLeaveRoom()}
    else if(d.t==='welcome'&&d.mode){mp.mode=d.mode;mpUpdateUI()}
-   else if(d.t==='pvpLobby'){mp.mode=d.mode||mp.mode;if(Array.isArray(d.players)){for(const pl2 of d.players){if(pl2.id&&pl2.id!==mp.myId)mp.peers.set(pl2.id,pl2)}}if(Array.isArray(d.bots))pvp.bots=d.bots;mpUpdateUI();if($('pvp-lobby-modal')&&!$('pvp-lobby-modal').hidden)pvpRenderLobby()}
+   else if(d.t==='pvpLobby'){
+    mp.mode=d.mode||mp.mode;
+    if(Array.isArray(d.players)){
+     const aliveIds=new Set();
+     for(const pl2 of d.players){
+      if(!pl2||!pl2.id)continue;
+      if(pl2.id===mp.myId){
+       if(pl2.team)mp.team=normPvpTeam(pl2.team);
+       if(pl2.faction)mp.faction=normFaction(pl2.faction);
+       continue;
+      }
+      aliveIds.add(pl2.id);
+      mp.peers.set(pl2.id,{
+       id:pl2.id,
+       name:pl2.name||'Amigo',
+       color:pl2.color||MP_COLORS[1],
+       team:normPvpTeam(pl2.team||'ffa'),
+       faction:normFaction(pl2.faction),
+       host:!!pl2.host
+      });
+     }
+     for(const oldId of [...mp.peers.keys()]){
+      if(!aliveIds.has(oldId))mpRemoveRemote(oldId);
+     }
+    }
+    if(Array.isArray(d.bots))pvp.bots=d.bots;
+    mpUpdateUI();
+    mpRefreshLobbyIfOpen();
+   }
    else if(d.t==='pvpArmy'){pvp.sentArmies.set(d.id,d.army||{});pvpUpdateHud()}
    else if(d.t==='pvpChoice'){pvp.choices.set(d.id,d.choice)}
    else if(d.t==='pvpNightDone'){if(pvp.doneNight)pvp.doneNight.add(d.id);pvpUpdateHud()}
@@ -12334,15 +12447,15 @@ async function mpJoinRoom(rawCode){
     else if(typeof hurtPlayer==='function')hurtPlayer(d.dmg||10,d.fx||0,d.fz||0,null);
    }
    else if(d.t==='st')mpApplySnapshot(d.id,d.s);
-   else if(d.t==='leave'){mpRemoveRemote(d.id);mpUpdateUI()}
+   else if(d.t==='leave'){mpRemoveRemote(d.id);mpUpdateUI();mpRefreshLobbyIfOpen()}
    else if(d.t==='world')mpApplyWorld(d);
    else if(d.t==='night'){if(typeof d.day==='number')day=d.day;beginNightSpawn(d.card||null,true)}
    else if(d.t==='horde')mpApplyHorde(d.list);
    else if(d.t==='kill')mpRewardClientKill(d);
   });
-  conn.on('close',()=>{mpSetStatus('Desconectado do Host.',true);mpLeaveRoom()});
+  conn.on('close',()=>{clearTimeout(connTimer);mpSetStatus('Desconectado do Host.',true);mpLeaveRoom()});
  });
- peer.on('error',err=>{mpSetStatus('Não foi possível entrar: '+(err.type||err.message),true)});
+ peer.on('error',err=>{clearTimeout(connTimer);mpSetStatus('Não foi possível entrar: '+(err.type||err.message),true)});
 }
 function updateMultiplayer(dt){
  for(const[,r]of mpRemoteMeshes){
