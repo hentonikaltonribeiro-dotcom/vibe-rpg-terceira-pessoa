@@ -104,9 +104,24 @@ ipcMain.on('win:fullscreen', (_, flag) => {
 });
 
 ipcMain.on('win:resize', (_, w, h) => {
-  if (win && !win.isDestroyed() && !win.isFullScreen()) {
-    win.setContentSize(Math.max(640, Math.round(w)), Math.max(360, Math.round(h)));
+  if (!win || win.isDestroyed()) return;
+  const applySize = () => {
+    if (!win || win.isDestroyed()) return;
+    const wa = require('electron').screen.getPrimaryDisplay().workAreaSize;
+    const nw = Math.min(wa.width, Math.max(640, Math.round(w)));
+    const nh = Math.min(wa.height, Math.max(360, Math.round(h)));
+    win.setResizable(true);
+    win.setContentSize(nw, nh, false);
     win.center();
+  };
+  if (win.isFullScreen()) {
+    win.once('leave-full-screen', () => setTimeout(applySize, 40));
+    win.setFullScreen(false);
+  } else if (win.isMaximized()) {
+    win.once('unmaximize', () => setTimeout(applySize, 40));
+    win.unmaximize();
+  } else {
+    applySize();
   }
 });
 

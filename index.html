@@ -11,7 +11,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c2b44;--panel:#000000b3}}
 :root[data-theme=dark]{--bg:#1c2b44;--panel:#000000b3}
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font:15px/1.4 system-ui,sans-serif;color:var(--ink)}
-canvas{display:block;width:100%;height:100%;cursor:none}
+canvas{display:block;width:100%;height:100%;object-fit:contain;background:#000;cursor:none}
 .hud{position:fixed;left:0;right:0;padding:12px;pointer-events:none}
 #top{top:env(safe-area-inset-top,0px);display:flex;gap:12px;align-items:center}
 #bot{display:none!important}
@@ -317,7 +317,7 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
 <div id="skbar"></div>
 <div id="interact-prompt" hidden style="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:25;padding:7px 16px;border-radius:999px;background:rgba(10,15,28,.86);border:1.5px solid #f59e0b;color:#f8fafc;font:700 14px system-ui,sans-serif;letter-spacing:.3px;box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap"></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E interagir · 1 Bola de Fogo · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.25.1 · [gemini] menu unico no Select, segurar L3 para correr, defensor fica onde estava, fix camera nos menus e 13 monstros no exercito PvP · 2026-12-31</div>
+<div id="ver">v0.25.2 · [gemini] cristal PvP 2 vidas/camadas, cursor oculto no joystick, listas com voltar/wrap-around, fix inicio PvP e resolucao · 2027-01-01</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p><button class="mbtn pri" id="btn-respawn" hidden style="margin-top:.8rem">Renascer</button></div></div>
 <div id="credits" hidden><div>
@@ -468,7 +468,7 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
  </div>
  <div class="cfg-pane" data-pane="gfx">
   <label class="cfg-row"><span>Preset gráfico</span><select id="cfg-preset"><option value="low">Baixo (PC Fraco)</option><option value="med">Médio (Equilibrado)</option><option value="high">Alto</option><option value="ultra">Ultra (PC Forte)</option><option value="custom">Personalizado</option></select></label>
-  <label class="cfg-row"><span>Resolução</span><select id="cfg-res"><option value="1024x576">1024×576</option><option value="1280x720">1280×720</option><option value="1600x900">1600×900</option><option value="1920x1080">1920×1080</option><option value="2560x1440">2560×1440</option></select></label>
+  <label class="cfg-row"><span>Resolução</span><select id="cfg-res"><option value="auto">Nativa (Ajustar à tela)</option><option value="1024x576">1024×576</option><option value="1280x720">1280×720</option><option value="1366x768">1366×768</option><option value="1440x900">1440×900</option><option value="1536x864">1536×864</option><option value="1600x900">1600×900</option><option value="1680x1050">1680×1050</option><option value="1920x1080">1920×1080</option><option value="1920x1200">1920×1200</option><option value="2560x1080">2560×1080 (Ultrawide)</option><option value="2560x1440">2560×1440</option><option value="3440x1440">3440×1440 (Ultrawide)</option><option value="3840x2160">3840×2160 (4K)</option></select></label>
   <label class="cfg-row"><span>Modo de tela</span><select id="cfg-win"><option value="win">Modo janela</option><option value="full">Tela cheia</option></select></label>
   <label class="cfg-row"><span>Sombras</span><select id="cfg-shq"><option value="off">Desligadas</option><option value="med">Médias</option><option value="high">Altas</option></select></label>
   <label class="cfg-row"><span>Qualidade de render</span><select id="cfg-dpr"><option value="1">Desempenho (1.0×)</option><option value="1.5">Equilibrado (1.5×)</option><option value="2">Alta (Nativo)</option></select></label>
@@ -529,7 +529,7 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
   <label class="cfg-row"><span>Salvamento automático</span><input type="checkbox" id="cfg-auto" checked></label>
   <small class="save-note" style="text-align:left">Suas configurações de vídeo, áudio e teclas ficam salvas neste computador.</small>
  </div>
- <button class="mbtn pri" id="btn-cfg-back" style="margin-top:12px">Voltar</button>
+ <button type="button" class="mbtn pri" id="btn-cfg-back" style="margin-top:12px">Voltar</button>
 </div></div>
 <div id="hub-menu" hidden style="position:fixed;inset:0;z-index:34;display:flex;align-items:center;justify-content:center;background:rgba(5,9,18,.76);backdrop-filter:blur(5px)" onclick="if(event.target===this&&typeof closeHubMenu==='function')closeHubMenu()">
  <div style="width:min(460px,92vw);padding:20px 22px;border-radius:16px;background:#0f172a;border:1.5px solid rgba(251,191,36,.42);box-shadow:0 22px 60px rgba(0,0,0,.72);color:#f8fafc;font-family:system-ui,sans-serif;text-align:center">
@@ -735,7 +735,7 @@ function createGltfLoader(){
 // ---------- Cena ----------
 const renderer=new T.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.shadowMap.type=T.PCFShadowMap;
 // #18 Correção de cor cinematográfica (ACES Filmic Tone Mapping + sRGB)
 renderer.outputEncoding=T.sRGBEncoding;
 renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -826,7 +826,22 @@ function updateAtmosphereFx(dt,t){
  ffGeo.attributes.position.needsUpdate=true;
  ffMat.opacity=(isNight?.92:.52)+.18*Math.sin(t*1.6);
 }
-function resize(){renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+function resize(){
+ let _c=null;try{_c=cfg}catch(e){}
+ const rawRes=(_c&&_c.res)?_c.res:'auto';
+ const parts=rawRes!=='auto'?String(rawRes).split('x').map(Number):null;
+ if(parts&&parts.length===2&&parts[0]>=640&&parts[1]>=360){
+  renderer.setPixelRatio(1);
+  renderer.setSize(parts[0],parts[1],false);
+  cam.aspect=parts[0]/parts[1];
+ }else{
+  const dprVal=Math.min(1.5,devicePixelRatio||1,(_c&&Number(_c.dpr))||1.5);
+  renderer.setPixelRatio(Math.max(1,dprVal));
+  renderer.setSize(innerWidth,innerHeight,false);
+  cam.aspect=innerWidth/innerHeight;
+ }
+ cam.updateProjectionMatrix();
+}
 addEventListener('resize',resize);resize();
 
 // ---------- Texturas procedurais (realismo cartoon) ----------
@@ -1293,9 +1308,12 @@ const CRYSTAL_X=0,CRYSTAL_Z=CZ;
 const crystalGrp=new T.Group();
 const crystalMat=new T.MeshStandardMaterial({color:0x55e8ff,emissive:0x087c9b,emissiveIntensity:1.8,metalness:.18,roughness:.2,transparent:true,opacity:.94});
 const crystalBase=tbox(2.5,.35,2.5,castleDarkMat,0,.18,0);
-const crystalCore=new T.Mesh(new T.OctahedronGeometry(1.05,1),crystalMat);
-crystalCore.position.y=1.55;crystalCore.scale.set(.72,1.45,.72);crystalCore.castShadow=true;
-crystalGrp.add(crystalBase,crystalCore);crystalGrp.position.set(CRYSTAL_X,0,CRYSTAL_Z);scene.add(crystalGrp);
+const crystalCore=new T.Mesh(new T.OctahedronGeometry(0.92,1),crystalMat);
+crystalCore.position.y=1.18;crystalCore.scale.set(.68,1.02,.68);crystalCore.castShadow=true;
+const crystalOuterMat=new T.MeshStandardMaterial({color:0x7eeeff,emissive:0x0ca5c9,emissiveIntensity:1.55,metalness:.22,roughness:.16,transparent:true,opacity:.72});
+const crystalOuter=new T.Mesh(new T.OctahedronGeometry(1.18,0),crystalOuterMat);
+crystalOuter.position.y=2.25;crystalOuter.scale.set(.74,1.25,.74);crystalOuter.castShadow=true;
+crystalGrp.add(crystalBase,crystalCore,crystalOuter);crystalGrp.position.set(CRYSTAL_X,0,CRYSTAL_Z);scene.add(crystalGrp);
 const crystalObst={x:CRYSTAL_X,z:CRYSTAL_Z,r:1.15,off:false};obst.push(crystalObst);   // o cristal agora bloqueia herói e inimigos
 const crystalLight=new T.PointLight(0x35d9ff,2.2,10);crystalLight.position.set(CRYSTAL_X,2.1,CRYSTAL_Z);scene.add(crystalLight);
 // ---------- Melhorias visuais do castelo (Muralhas, Portão, Balestras e Atiradores) ----------
@@ -2612,8 +2630,22 @@ function setGateOpen(open){
  gateOpen=!!open;gatePlat.off=gateOpen;
 }
 function setCrystalVisible(){
- const alive=crystalHp>0;crystalGrp.visible=alive;crystalLight.visible=alive;crystalObst.off=!alive;
+ const alive=crystalHp>0;
+ let lives=2;
+ try{
+  if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvpGetIsland==='function'){
+   const cid=(typeof pvp!=='undefined'&&pvp.visitingId)?pvp.visitingId:(mp.myId||'local');
+   const isl=pvpGetIsland(cid);
+   if(isl&&typeof isl.crystalLives==='number')lives=isl.crystalLives;
+  }
+ }catch(e){}
+ crystalGrp.visible=alive&&lives>0;
+ crystalLight.visible=alive&&lives>0;
+ crystalObst.off=!(alive&&lives>0);
+ crystalCore.visible=alive&&lives>=1;
+ if(typeof crystalOuter!=='undefined')crystalOuter.visible=alive&&lives>=2;
  crystalMat.emissiveIntensity=alive?1.8:.05;
+ if(typeof crystalOuterMat!=='undefined')crystalOuterMat.emissiveIntensity=alive?1.55:.05;
 }
 function applyCastleVisuals(){
  wallUpg[0].visible=def.wall>=2;wallUpg[1].visible=def.wall>=3;wallUpg[2].visible=def.wall>=4;
@@ -2994,12 +3026,45 @@ function damageCrystal(amt){
  crystalHp=Math.max(0,crystalHp-amt);crystalMat.emissiveIntensity=Math.max(.15,1.8*crystalHp/crystalMax);
  pop(CRYSTAL_X,2.9,CRYSTAL_Z,`-${Math.round(amt)}`,'#67e8f9');shake=.22;
  if(crystalHp<=0){
-  if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'&&pvp.visitingId&&typeof pvpReturnHomeIsland==='function'){
-   const loser=pvp.visitingId;
-   pvp.eliminated.add(loser);
-   gold+=250;
-   pvpReturnHomeIsland(`💥 Cristal de ${pvpNameOf(loser)} destruído! +250 ouro — você retornou ao seu castelo!`);
-   return;
+  if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'&&typeof pvp!=='undefined'){
+   const cid=pvp.visitingId||mp.myId||'local';
+   const isl=typeof pvpGetIsland==='function'?pvpGetIsland(cid):null;
+   if(isl){
+    if(typeof isl.crystalLives!=='number')isl.crystalLives=2;
+    isl.crystalLives=Math.max(0,isl.crystalLives-1);
+   }
+   const livesLeft=isl?isl.crystalLives:0;
+   if(typeof spawnVfxBurst==='function')spawnVfxBurst(CRYSTAL_X,1.8,CRYSTAL_Z,0x38bdf8,26,7.5,8,.72,1.25);
+   if(typeof playHitSound==='function')playHitSound(true);
+   shake=.65;
+   if(livesLeft>=1){
+    if(isl)isl.crystalHp=isl.crystalMax||crystalMax;
+    crystalHp=crystalMax;
+    if(typeof setCrystalVisible==='function')setCrystalVisible();
+    if(pvp.visitingId&&typeof pvpReturnHomeIsland==='function'){
+     const target=pvp.visitingId;
+     pvpReturnHomeIsland(`💥 1ª camada do cristal de ${pvpNameOf(target)} destruída! O ataque terminou — resta 1 vida.`);
+    }else if(typeof pvpMarkMyNightDone==='function'){
+     pvpMarkMyNightDone();
+     showMsg('💥 A 1ª camada do seu cristal foi destruída! O ataque terminou — resta 1 vida!');
+    }
+    updateDayHud();
+    return;
+   }else{
+    pvp.eliminated.add(cid);
+    if(pvp.visitingId&&typeof pvpReturnHomeIsland==='function'){
+     const loser=pvp.visitingId;
+     gold+=250;
+     pvpReturnHomeIsland(`💥 Cristal de ${pvpNameOf(loser)} destruído pela 2ª vez! +250 ouro — ${pvpNameOf(loser)} foi eliminado!`);
+    }else{
+     if(typeof setCrystalVisible==='function')setCrystalVisible();
+     pvp.spectator=true;
+     if(typeof pvpMarkMyNightDone==='function')pvpMarkMyNightDone();
+     showMsg('💥 Seu cristal foi destruído pela 2ª vez! Você foi eliminado e agora é espectador.');
+    }
+    updateDayHud();
+    return;
+   }
   }
   setCrystalVisible();resetRun('O cristal mágico foi destruído! A run recomeça no Dia 1.');return
  }
@@ -6916,7 +6981,7 @@ function saveToSlot(i,name){
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(slots));localStorage.setItem('andarilho_active_slot',String(i))}catch(e){}
  renderSaveSlots();
 }
-function saveG(auto){if(auto&&typeof cfg!=='undefined'&&cfg.autoSave===false)return;saveToSlot(activeSlot)}
+function saveG(auto){if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp')return;if(auto&&typeof cfg!=='undefined'&&cfg.autoSave===false)return;saveToSlot(activeSlot)}
 function applySave(v){
  if(!v||!v.at)return false;
  const val=(x,f)=>Number.isFinite(Number(x))?Number(x):f;
@@ -7000,7 +7065,7 @@ function renderSaveSlots(){
  const root=$('save-slots');if(!root)return;const slots=readSaveSlots();
  root.innerHTML=slots.map((v,i)=>`<div class="save-slot"><div><input data-save-name="${i}" value="${saveText(v?.name||`Save ${i+1}`)}" maxlength="28" placeholder="Nome do save"><small>${v?`Nv.${v.lv} · Dia ${v.day} · ${saveDate(v)}`:'Slot vazio · pronto para uma nova aventura'}</small></div><div class="save-slot-actions">${v?`<button data-save="${i}">Salvar</button><button data-load="${i}">Carregar</button><button data-del="${i}" style="background:#b91c1c">Excluir</button>`:`<button data-new="${i}">Começar novo jogo</button>`}</div></div>`).join('');
 }
-function openSaveMenu(from){savesFrom=from||(menuOpen?'menu':'pause');paused=true;started=false;$('pause').hidden=true;$('ov').hidden=true;$('saves').hidden=false;renderSaveSlots();try{document.exitPointerLock()}catch(e){}}
+function openSaveMenu(from){if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'){showMsg('Salvamento desativado no modo PvP — cada partida começa e termina sem saves.');return}savesFrom=from||(menuOpen?'menu':'pause');paused=true;started=false;$('pause').hidden=true;$('ov').hidden=true;$('saves').hidden=false;renderSaveSlots();try{document.exitPointerLock()}catch(e){}}
 function closeSaveMenu(){$('saves').hidden=true;if(savesFrom==='menu'){$('ov').hidden=false;document.body.classList.add('on-menu');menuOpen=true;updateMainMenu();startMenuFire()}else{$('pause').hidden=false}}
 function loadSaveSlot(i){const v=readSaveSlots()[i];if(!v)return;activeSlot=i;if(applySave(v)){try{localStorage.setItem('andarilho_active_slot',String(i))}catch(e){}$('saves').hidden=true;enterGame();showMsg(`Carregado: ${v.name||`Save ${i+1}`}`);hud2()}}
 function applyStats(){const a=pl.at,m0=pl.max;pl.max=100+15*a.vida+eqStat('hp');pl.smax=100+10*a.sta+eqStat('sta');pl.hp=Math.min(pl.max,pl.hp+Math.max(0,pl.max-m0));pl.stam=Math.min(pl.smax,pl.stam);updateHp()}
@@ -7515,19 +7580,17 @@ function loadCfg(){
 }
 function saveCfg(){try{localStorage.setItem('andarilho_cfg',JSON.stringify(cfg))}catch(e){}}
 function applyDisplay(){
- const [w,h]=(cfg.res||'1280x720').split('x').map(Number);
+ const rawRes=cfg.res||'auto';
+ const [w,h]=rawRes==='auto'?[screen.availWidth||innerWidth,screen.availHeight||innerHeight]:rawRes.split('x').map(Number);
  const app=window.andarilhoApp;
  if(app){
   app.setFullscreen(!!cfg.full);
-  if(!cfg.full&&w&&h)setTimeout(()=>app.setResolution(w,h),cfg.full?0:40);
+  if(!cfg.full&&w&&h)setTimeout(()=>{app.setResolution(w,h);setTimeout(resize,80)},180);
  }else{
   if(cfg.full&&!document.fullscreenElement){try{document.documentElement.requestFullscreen()}catch(e){}}
   else if(!cfg.full&&document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
  }
- const dprVal=Math.min(devicePixelRatio||1,Number(cfg.dpr)||1.5);
- renderer.setPixelRatio(Math.max(1,dprVal));
- if(w&&h&&!cfg.full)renderer.setSize(w,h,false);else resize();
- cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+ resize();
 }
 function applyFog(){
  if(!scene.fog)return;
@@ -7897,6 +7960,18 @@ $('mm-cont').onclick=()=>{
 };
 function startNewGameDirect(){
  startMenuMusic();
+ if(typeof mp!=='undefined'&&mp.active&&mp.mode==='pvp'){
+  pl.lv=1;pl.xp=0;pl.pts=0;pl.skPts=0;pl.skills={};pl.burnT=0;pl.chillT=0;
+  for(const k in pl.cds)pl.cds[k]=0;
+  pl.at={vida:0,fis:0,mag:0,sta:0,atq:0,cor:0};pl.max=100;pl.smax=100;pl.hp=100;pl.stam=100;
+  for(const s of EQ_SLOT_KEYS)eq[s]=null;
+  invBag=[];invSeq=1;selBagIdx=-1;grantStarterGear();
+  resetRun('Partida PvP iniciada! (Modo sem salvamento)');
+  updateSkBar();applyStats();
+  if($('saves'))$('saves').hidden=true;
+  enterGame();hud2();
+  return;
+ }
  const slots=readSaveSlots();
  const empty=slots.findIndex(s=>!s);
  if(empty>=0){startNewGameSlot(empty,`Save ${empty+1}`);showMsg(`Novo jogo iniciado no slot ${empty+1}!`)}
@@ -8021,7 +8096,17 @@ $('cfg-fog').onchange=e=>{cfg.fog=e.target.value;cfg.preset='custom';applyFog();
 if($('cfg-pvpdist'))$('cfg-pvpdist').onchange=e=>{cfg.pvpdist=e.target.value;cfg.preset='custom';if(typeof buildPvpArchipelago==='function'&&mp.active&&mp.mode==='pvp')buildPvpArchipelago();if($('cfg-preset'))$('cfg-preset').value='custom';saveCfg()};
 if($('cfg-fx'))$('cfg-fx').onchange=e=>{cfg.fx=e.target.value;cfg.preset='custom';applyCfg();saveCfg()};
 if($('cfg-preset'))$('cfg-preset').onchange=e=>{if(typeof applyGraphicsPreset==='function')applyGraphicsPreset(e.target.value)};
-$('cfg-res').onchange=e=>{cfg.res=e.target.value;applyDisplay();saveCfg()};
+$('cfg-res').onchange=e=>{
+ cfg.res=e.target.value;
+ applyDisplay();
+ saveCfg();
+ setTimeout(()=>{
+  if(typeof showMsg==='function'&&renderer&&renderer.domElement){
+   const cv=renderer.domElement;
+   showMsg(`Resolução aplicada: ${cv.width}×${cv.height}${cfg.full?' (Tela cheia)':' (Janela)'}`);
+  }
+ },260);
+};
 $('cfg-win').onchange=e=>{cfg.full=e.target.value==='full';applyDisplay();saveCfg()};
 $('cfg-lock').onchange=e=>{cfg.lock=e.target.checked;if(!cfg.lock)try{document.exitPointerLock()}catch(err){}else{noLock=false;requestGamePointerLock()}saveCfg()};
 $('cfg-mus').oninput=e=>{cfg.musVol=+e.target.value;$('mus-v').textContent=Math.round(cfg.musVol*100)+'%';cfg.muted=false;if($('cfg-mute'))$('cfg-mute').checked=false;startMenuMusic();updateMenuMusicVol();syncMusicBtn();saveCfg()};
@@ -8192,6 +8277,7 @@ function isNearThrone(){
 function placeHeroAtThrone(sit=false){
  pl.x=0;pl.z=sit?-61.16:-60.05;pl.y=.6;pl.visY=.6;pl.face=0;
  pl.vx=pl.vz=pl.vy=0;pl.run=0;pl.ground=true;pl.state='move';pl.sitting=!!sit;
+ if(sit){yaw=0;pitch=Math.min(pitch,.36)}
  if(typeof camY==='number')camY=pl.y+1.8;
 }
 function sitOnThrone(){
@@ -8201,6 +8287,7 @@ function sitOnThrone(){
  const wf=(isl&&!isl.isHome&&isl.localYawToWorld)?isl.localYawToWorld(0):0;
  pl.sitting=true;pl.vx=pl.vz=pl.vy=0;pl.run=0;pl.ground=true;pl.state='move';
  pl.x=wp.x;pl.z=wp.z;pl.y=.6;pl.face=wf;
+ yaw=wf;pitch=Math.min(pitch,.36);
  showMsg('Você se sentou no Trono Real. Aperte E ou ande para levantar.');
  updateDayHud();
 }
@@ -8348,7 +8435,7 @@ function resolveWallColl(ent,r,y){
  let ex=ctx.lx,ez=ctx.lz;
  for(const o of ctx.obs){if(o.off||(o.top!==undefined&&y>=o.top-.35)||(o.bot!==undefined&&y+1.9<=o.bot))continue;const dx=ex-o.x,dz=ez-o.z,d=Math.hypot(dx,dz),m=o.r+r;if(d<m&&d>0){ex=o.x+dx/d*m;ez=o.z+dz/d*m}}
  for(const p of ctx.pls){                     // bate de lado nas paredes, torres e degraus mais altos que o pé
-  if(p.off||y>=p.top-.35)continue;
+  if(p.off||y>=p.top-.50)continue;
   if(p.bot!==undefined&&y+1.9<=p.bot)continue;      // passa por baixo de lajes (andar de cima)
   const ox=p.hw+r-Math.abs(ex-p.x),oz=p.hd+r-Math.abs(ez-p.z);
   if(ox>0&&oz>0){
@@ -8378,8 +8465,8 @@ function hitCastle(px,py,pz,r){
 function floorAt(x,z,y){
  let f=terrainHeightAt(x,z);
  const ctx=_physCtx(x,z);
- for(const p of ctx.pls)if(!p.off&&Math.abs(ctx.lx-p.x)<p.hw&&Math.abs(ctx.lz-p.z)<p.hd&&y>=p.top-.35)f=Math.max(f,p.top);
- for(const o of ctx.obs)if(!o.off&&o.walkable&&Math.hypot(ctx.lx-o.x,ctx.lz-o.z)<o.r&&y>=o.top-.35)f=Math.max(f,o.top);
+ for(const p of ctx.pls)if(!p.off&&Math.abs(ctx.lx-p.x)<p.hw&&Math.abs(ctx.lz-p.z)<p.hd&&y>=p.top-.50)f=Math.max(f,p.top);
+ for(const o of ctx.obs)if(!o.off&&o.walkable&&Math.hypot(ctx.lx-o.x,ctx.lz-o.z)<o.r&&y>=o.top-.50)f=Math.max(f,o.top);
  return f;
 }
 function collide(){resolveWallColl(pl,.35,pl.y)}
@@ -10640,11 +10727,23 @@ function pvpUpdateIslandBattleFx(dt){
     }
     pvpCheckAllNightDone();
    }else if(isl.crystalHp<=0){
-    sim.done=true;sim.result='breached';
-    if(islCtx&&islCtx.combat){islCtx.combat.active=false;islCtx.combat.nightDone=true;islCtx.combat.result='breached'}
-    pvp.eliminated.add(oid);pvp.doneNight.add(oid);
-    mpBroadcast({t:'pvpNightDone',id:oid,day});
-    if(typeof showMsg==='function')showMsg(`💥 O cristal de ${sim.ownerName} foi destruído na Noite ${day}!`);
+    if(typeof isl.crystalLives!=='number')isl.crystalLives=2;
+    isl.crystalLives=Math.max(0,isl.crystalLives-1);
+    sim.done=true;
+    if(isl.crystalLives>=1){
+     isl.crystalHp=isl.crystalMax||crystalMax;
+     sim.result='layer1';
+     if(islCtx&&islCtx.combat){islCtx.combat.active=false;islCtx.combat.nightDone=true;islCtx.combat.result='layer1'}
+     pvp.doneNight.add(oid);
+     mpBroadcast({t:'pvpNightDone',id:oid,day});
+     if(typeof showMsg==='function')showMsg(`💥 A 1ª camada do cristal de ${sim.ownerName} foi destruída na Noite ${day}! (1 vida restante)`);
+    }else{
+     sim.result='breached';
+     if(islCtx&&islCtx.combat){islCtx.combat.active=false;islCtx.combat.nightDone=true;islCtx.combat.result='breached'}
+     pvp.eliminated.add(oid);pvp.doneNight.add(oid);
+     mpBroadcast({t:'pvpNightDone',id:oid,day});
+     if(typeof showMsg==='function')showMsg(`💥 O cristal de ${sim.ownerName} foi destruído pela 2ª vez na Noite ${day}! ${sim.ownerName} foi eliminado e agora é espectador.`);
+    }
     pvpCheckAllNightDone();
    }
   }
