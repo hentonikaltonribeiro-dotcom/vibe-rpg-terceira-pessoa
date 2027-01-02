@@ -317,7 +317,7 @@ body.on-menu canvas:not(#menu-fire){visibility:hidden!important;opacity:0!import
 <div id="skbar"></div>
 <div id="interact-prompt" hidden style="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:25;padding:7px 16px;border-radius:999px;background:rgba(10,15,28,.86);border:1.5px solid #f59e0b;color:#f8fafc;font:700 14px system-ui,sans-serif;letter-spacing:.3px;box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap"></div>
 <div class="hud" id="bot"><div class="box">WASD mover · Shift correr · Espaço pular · E interagir · 1 Bola de Fogo · T habilidades · P atributos · I inventário · B castelo · N noite · Esq/J atacar · Dir/K defender · Esc menu</div></div>
-<div id="ver">v0.25.5 · [gemini] TURN Metered, copia do codigo, Pronto sincronizado, combate PvP e inicio da noite · 2027-01-01</div>
+<div id="ver">v0.25.6 · [gemini] iluminacao r128, game feel no combate e GAME_DEV_RULES.md · 2027-01-01</div>
 <div id="fl"></div>
 <div id="end" hidden><div><h2>Você caiu</h2><p id="endmsg">Respawn disponível em 10s</p><button class="mbtn pri" id="btn-respawn" hidden style="margin-top:.8rem">Renascer</button></div></div>
 <div id="credits" hidden><div>
@@ -738,18 +738,19 @@ function createGltfLoader(){
 // ---------- Cena ----------
 const renderer=new T.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=T.PCFShadowMap;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
 // #18 Correção de cor cinematográfica (ACES Filmic Tone Mapping + sRGB)
 renderer.outputEncoding=T.sRGBEncoding;
 renderer.toneMapping=T.ACESFilmicToneMapping;
-renderer.toneMappingExposure=0.76;
+renderer.toneMappingExposure=0.92;
 const scene=new T.Scene();scene.background=new T.Color(0x9ec9ee);scene.fog=new T.Fog(0x9ec9ee,85,340);
 const cam=new T.PerspectiveCamera(60,1,.1,1500);
-const hemi=new T.HemisphereLight(0xf3ebdc,0x3a542d,.68);scene.add(hemi);
-const sun=new T.DirectionalLight(0xffebd0,.78);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.045;sun.shadow.radius=2.5;
-Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:95});
-scene.add(sun,sun.target);
+const hemi=new T.HemisphereLight(0xdbeafe,0x4d4637,.52);scene.add(hemi);
+const sun=new T.DirectionalLight(0xfff1d6,1.18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.032;sun.shadow.radius=2.0;
+Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:100});
+const rimLight=new T.DirectionalLight(0xcbd5e1,.34);rimLight.position.set(-28,22,-32);
+scene.add(sun,sun.target,rimLight);
 
 // #06 Céu HDRI procedural (domo gradiente + disco solar + reflexo global PMREM para metais, água e sino)
 const skyMat=new T.ShaderMaterial({
@@ -3105,8 +3106,9 @@ function updateDayNight(dt){
  scene.background.copy(DAY_SKY).lerp(NIGHT_SKY,skyMix);
  scene.fog.color.copy(scene.background);
  sun.color.copy(DAY_SUN).lerp(NIGHT_SUN,skyMix);
- sun.intensity=.78-.46*skyMix;
- hemi.intensity=.68-.38*skyMix;
+ sun.intensity=1.18-.70*skyMix;
+ hemi.intensity=.52-.28*skyMix;
+ if(typeof rimLight!=='undefined'&&rimLight)rimLight.intensity=.34-.06*skyMix;
  updateDecor(dt);
  updateAltarAndHell(dt);
  updateDayHud();
@@ -4751,12 +4753,13 @@ function hurtEnemy(E,dmg,crit,col,ignoreShield=false){
    pl.hp=Math.min(pl.max,pl.hp+heal);updateHp();
   }
  }
- // Hitstop de 2–4 quadros (~0.036s a 0.064s) para dar peso ao impacto da espada
+ // Hitstop de 2–4 quadros (~0.036s a 0.064s) + micro screen-shake para dar peso ao impacto da espada
  if(!blocked&&isSwordHit){
   const heavy=crit||pl.state==='thrust'||(pl.state==='attack'&&pl.combo>=2);
   pl.hitstop=Math.max(pl.hitstop||0,heavy?.062:.036);
+  if(typeof shake!=='undefined')shake=Math.max(shake,crit?.22:(heavy?.13:.06));
  }
- spawnVfxBurst(E.x,E.type==='spider'?.6:1.3,E.z,crit?0xffd23f:0xff8c42,crit?14:8,crit?6.5:4.5,11,.36,crit?1.15:.8);
+ spawnVfxBurst(E.x,E.type==='spider'?.6:1.3,E.z,crit?0xffd23f:0xff8c42,crit?16:9,crit?7.0:4.8,11,.38,crit?1.2:.85);
  const kb=isBoss(E)?.2:E.type==='goblin_shield'?.45:E.type==='goblin_greatsword'?.7:1,dx=E.x-pl.x,dz=E.z-pl.z,l=Math.hypot(dx,dz)||1;
  E.vx=dx/l*(crit?9:6)*kb;E.vz=dz/l*(crit?9:6)*kb;
  pop(E.x,E.type==='troll_boss'?4.6:isBoss(E)?3.2:E.type==='spider'?1.1:1.9,E.z,Math.round(dmg)+(crit?'!':''),col||(crit?'#ffd23f':'#fff'));
@@ -5058,12 +5061,14 @@ function playSwordSwing(n=0){
 }
 function playHitSound(crit=false){
  const nowMs=performance.now();if(nowMs-_lastHitSfx<45)return;_lastHitSfx=nowMs;
+ // Variação sutil de pitch para evitar repetição em combos rápidos
+ const pv=.90+Math.random()*.22;
  // Impacto seco no corpo + corte nítido de lâmina atingindo o inimigo
- _sfxTone('sine',crit?210:175,46,crit?.11:.085,crit?.32:.24);
- _sfxNoise(crit?.095:.068,crit?3200:2500,crit?360:420,crit?.32:.24,'bandpass',1.4);
- _sfxNoise(crit?.12:.08,crit?1200:900,180,crit?.24:.18,'lowpass',.9);
- _sfxTone('triangle',crit?980:640,crit?620:390,crit?.14:.065,crit?.12:.06);
- if(crit)_sfxTone('sine',1480,1040,.13,.09);
+ _sfxTone('sine',(crit?210:175)*pv,46*pv,crit?.11:.085,crit?.32:.24);
+ _sfxNoise(crit?.095:.068,(crit?3200:2500)*pv,(crit?360:420)*pv,crit?.32:.24,'bandpass',1.4);
+ _sfxNoise(crit?.12:.08,(crit?1200:900)*pv,180*pv,crit?.24:.18,'lowpass',.9);
+ _sfxTone('triangle',(crit?980:640)*pv,(crit?620:390)*pv,crit?.14:.065,crit?.12:.06);
+ if(crit)_sfxTone('sine',1480*pv,1040*pv,.13,.09);
 }
 function playDodgeSound(){
  _sfxNoise(.22,650,240,.2,'bandpass',.9);
@@ -8778,7 +8783,10 @@ function hitTest(){
    if(d<4.0&&(d<1.5||(dx*Math.sin(pl.face)+dz*Math.cos(pl.face))/(d||1)>-0.1)){
     pvp.aiHero.hitId=pl.swingId;const c=Math.random()<critCh;
     if(typeof pvpDamageAiHero==='function')pvpDamageAiHero(hDmg*(c?1.5:1),c);
-    if(typeof spawnVfxBurst==='function')spawnVfxBurst(pvp.aiHero.x,pvp.aiHero.y+1.2,pvp.aiHero.z,c?0xffd23f:0xf97316,8,5,4,.28,.65);
+    if(typeof playHitSound==='function')playHitSound(c);
+    pl.hitstop=Math.max(pl.hitstop||0,c?.062:.036);
+    if(typeof shake!=='undefined')shake=Math.max(shake,c?.20:.11);
+    if(typeof spawnVfxBurst==='function')spawnVfxBurst(pvp.aiHero.x,pvp.aiHero.y+1.2,pvp.aiHero.z,c?0xffd23f:0xf97316,c?15:9,c?6.8:5,4,.32,c?1.1:.72);
    }
   }
   if(typeof mpRemoteMeshes!=='undefined'){
@@ -8790,8 +8798,11 @@ function hitTest(){
     if(d<3.8&&Math.abs(ry-pl.y)<3.5&&(d<1.4||(dx*Math.sin(pl.face)+dz*Math.cos(pl.face))/(d||1)>0.05)){
      r._pvpHitId=pl.swingId;const c=Math.random()<critCh;
      if(typeof mpDamageRemoteHero==='function')mpDamageRemoteHero(rid,hDmg*(c?1.5:1),pl.x,pl.z,{type:'hero'});
+     if(typeof playHitSound==='function')playHitSound(c);
+     pl.hitstop=Math.max(pl.hitstop||0,c?.062:.036);
+     if(typeof shake!=='undefined')shake=Math.max(shake,c?.20:.11);
      if(typeof pop==='function')pop(rx,ry+2.4,rz,`-${Math.round(hDmg*(c?1.5:1))}`,c?'#ffd23f':'#f97316');
-     if(typeof spawnVfxBurst==='function')spawnVfxBurst(rx,ry+1.2,rz,c?0xffd23f:0xf97316,8,5,4,.28,.65);
+     if(typeof spawnVfxBurst==='function')spawnVfxBurst(rx,ry+1.2,rz,c?0xffd23f:0xf97316,c?15:9,c?6.8:5,4,.32,c?1.1:.72);
     }
    }
   }
